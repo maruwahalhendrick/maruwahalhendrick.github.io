@@ -1,0 +1,30 @@
+{
+  "name": "maruwahal-open-rd",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "sync": "node scripts/sync-github.mjs && node --experimental-strip-types scripts/generate-rss.mjs",
+    "typecheck": "tsc --noEmit",
+    "build": "npm run sync && vite build && node scripts/postbuild-ghpages.mjs",
+    "preview": "vite preview --port 4173 --host 127.0.0.1"
+  },
+  "dependencies": {
+    "@astryxdesign/core": "latest",
+    "@astryxdesign/theme-neutral": "latest",
+    "@gsap/react": "^2.1.2",
+    "@stylexjs/stylex": "^0.19.0",
+    "gsap": "^3.13.0",
+    "react": "^19.0.0",
+    "react-dom": "^19.0.0",
+    "react-router-dom": "^7.1.0"
+  },
+  "devDependencies": {
+    "@types/react": "^19.0.0",
+    "@types/react-dom": "^19.0.0",
+    "@vitejs/plugin-react": "^4.3.4",
+    "typescript": "^5.7.2",
+    "vite": "^6.0.6"
+  }
+}

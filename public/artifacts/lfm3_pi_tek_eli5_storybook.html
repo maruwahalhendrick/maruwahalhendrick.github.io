@@ -1,0 +1,1339 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Memahami Riset LFM3-1.7B × pi-tek — Panduan Interaktif Ringkas</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700&family=Newsreader:ital,opsz,wght@0,6..72,500;0,6..72,600;0,6..72,700;1,6..72,500&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+<style>
+  :root {
+    --bg: #faf9f6;
+    --surface: #ffffff;
+    --surface-muted: #f3f1eb;
+    --border: #e5e2d9;
+    --border-strong: #cfc9bc;
+    --ink: #15171a;
+    --ink-2: #4b525e;
+    --ink-3: #7c8390;
+    --emerald: #0e7c58;
+    --emerald-bg: #ebf7f2;
+    --emerald-bd: #bce4d3;
+    --crimson: #c6362f;
+    --crimson-bg: #fdf0ef;
+    --crimson-bd: #f3c4c1;
+    --cobalt: #1d5fd6;
+    --cobalt-bg: #edf3fe;
+    --cobalt-bd: #c2d6fa;
+    --amber: #b4690e;
+    --amber-bg: #fef7ea;
+    --amber-bd: #f5dbb0;
+    --serif: 'Newsreader', Georgia, 'Times New Roman', serif;
+    --sans: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    --mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
+    --radius: 14px;
+    --radius-sm: 9px;
+    --shadow: 0 1px 2px rgba(21,23,26,0.04), 0 8px 24px rgba(21,23,26,0.04);
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html { scroll-behavior: smooth; }
+  body {
+    background: var(--bg);
+    color: var(--ink);
+    font-family: var(--sans);
+    font-size: 15.5px;
+    line-height: 1.65;
+    -webkit-font-smoothing: antialiased;
+    min-height: 100vh;
+  }
+
+  /* Top Navigation Bar */
+  .topbar {
+    position: sticky; top: 0; z-index: 50;
+    background: rgba(250, 249, 246, 0.92);
+    backdrop-filter: blur(12px);
+    border-bottom: 1px solid var(--border);
+  }
+  .topbar-inner {
+    max-width: 1060px; margin: 0 auto;
+    padding: 13px 22px;
+    display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap;
+  }
+  .brand {
+    display: flex; align-items: center; gap: 11px;
+  }
+  .brand-mark {
+    width: 10px; height: 10px; border-radius: 50%;
+    background: var(--crimson);
+    box-shadow: 0 0 0 4px rgba(198, 54, 47, 0.14);
+  }
+  .brand-name {
+    font-weight: 700; font-size: 14px; letter-spacing: -0.01em; color: var(--ink);
+  }
+  .brand-tag {
+    font-family: var(--mono); font-size: 11px; color: var(--ink-3);
+    margin-left: 6px; padding-left: 8px; border-left: 1px solid var(--border-strong);
+  }
+
+  /* Stepper Navigation */
+  .stepper {
+    display: flex; align-items: center; gap: 4px; flex-wrap: wrap;
+    background: var(--surface-muted);
+    padding: 4px; border-radius: 999px; border: 1px solid var(--border);
+  }
+  .step-btn {
+    border: none; background: transparent; color: var(--ink-2);
+    font-family: var(--sans); font-size: 12.5px; font-weight: 600;
+    padding: 6px 13px; border-radius: 999px; cursor: pointer;
+    transition: background 0.18s ease, color 0.18s ease, box-shadow 0.18s ease;
+    display: inline-flex; align-items: center; gap: 6px;
+  }
+  .step-btn:hover { color: var(--ink); }
+  .step-btn.active {
+    background: var(--surface); color: var(--ink);
+    box-shadow: 0 1px 3px rgba(21,23,26,0.08);
+  }
+  .step-num {
+    font-family: var(--mono); font-size: 10.5px; color: var(--ink-3);
+  }
+  .step-btn.active .step-num { color: var(--cobalt); font-weight: 700; }
+
+  /* Progress Rail */
+  .progress-rail {
+    height: 2px; background: var(--border); width: 100%; position: relative;
+  }
+  .progress-fill {
+    height: 100%; background: var(--ink); width: 20%;
+    transition: width 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  /* Stage */
+  .container {
+    max-width: 1060px; margin: 0 auto; padding: 38px 22px 72px;
+  }
+  .view {
+    display: none;
+    animation: reveal 0.32s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .view.active { display: block; }
+  @keyframes reveal {
+    from { opacity: 0; transform: translateY(10px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  /* Editorial Header */
+  .eyebrow {
+    font-family: var(--mono); font-size: 11.5px; font-weight: 600;
+    letter-spacing: 0.08em; text-transform: uppercase; color: var(--cobalt);
+    margin-bottom: 10px;
+  }
+  h1 {
+    font-family: var(--serif); font-size: clamp(30px, 4.2vw, 46px);
+    font-weight: 600; line-height: 1.14; letter-spacing: -0.02em;
+    color: var(--ink); max-width: 820px; margin-bottom: 14px;
+  }
+  h2 {
+    font-family: var(--serif); font-size: clamp(22px, 2.8vw, 29px);
+    font-weight: 600; line-height: 1.22; letter-spacing: -0.015em;
+    margin-bottom: 8px;
+  }
+  h3 {
+    font-size: 15px; font-weight: 700; letter-spacing: -0.01em; margin-bottom: 6px;
+  }
+  .lead {
+    font-size: 17px; line-height: 1.62; color: var(--ink-2);
+    max-width: 740px; margin-bottom: 30px;
+  }
+
+  /* Surfaces & Grids */
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+    padding: 24px;
+    margin-bottom: 20px;
+  }
+  .card-muted {
+    background: var(--surface-muted);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 20px;
+  }
+  .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 20px; }
+  .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 16px; }
+  .grid-4 { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 14px; }
+
+  /* Executive Metric Strip */
+  .kpi {
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: var(--radius); padding: 18px 20px;
+    box-shadow: var(--shadow);
+  }
+  .kpi-label {
+    font-size: 12px; font-weight: 600; color: var(--ink-3);
+    text-transform: uppercase; letter-spacing: 0.05em;
+  }
+  .kpi-val {
+    font-family: var(--serif); font-size: 29px; font-weight: 700;
+    line-height: 1.15; margin: 6px 0 4px; letter-spacing: -0.02em;
+    white-space: nowrap;
+  }
+  .kpi-sub { font-size: 13px; color: var(--ink-2); line-height: 1.45; }
+
+  /* Pills & Segmented Controls */
+  .pill {
+    display: inline-flex; align-items: center; gap: 6px;
+    font-family: var(--mono); font-size: 11.5px; font-weight: 600;
+    padding: 4px 10px; border-radius: 999px; border: 1px solid transparent;
+  }
+  .pill.emerald { background: var(--emerald-bg); color: var(--emerald); border-color: var(--emerald-bd); }
+  .pill.crimson { background: var(--crimson-bg); color: var(--crimson); border-color: var(--crimson-bd); }
+  .pill.cobalt  { background: var(--cobalt-bg);  color: var(--cobalt);  border-color: var(--cobalt-bd); }
+  .pill.amber   { background: var(--amber-bg);   color: var(--amber);   border-color: var(--amber-bd); }
+  .pill.neutral { background: var(--surface-muted); color: var(--ink-2); border-color: var(--border); }
+
+  .seg-group {
+    display: inline-flex; flex-wrap: wrap; gap: 6px;
+    background: var(--surface-muted); padding: 4px;
+    border-radius: 10px; border: 1px solid var(--border);
+  }
+  .seg-btn {
+    border: 1px solid transparent; background: transparent;
+    color: var(--ink-2); font-family: var(--sans); font-size: 13px; font-weight: 600;
+    padding: 7px 14px; border-radius: 7px; cursor: pointer;
+    transition: all 0.16s ease;
+  }
+  .seg-btn:hover { color: var(--ink); }
+  .seg-btn.active {
+    background: var(--surface); color: var(--ink);
+    border-color: var(--border);
+    box-shadow: 0 1px 3px rgba(21,23,26,0.08);
+  }
+
+  /* Clean Inline Code */
+  code {
+    font-family: var(--mono); font-size: 0.84em;
+    background: var(--surface-muted); color: var(--ink);
+    padding: 2px 6px; border-radius: 5px; border: 1px solid var(--border);
+    overflow-wrap: anywhere;
+  }
+
+  /* Smooth Data Bars */
+  .bar-group { margin-bottom: 14px; }
+  .bar-meta {
+    display: flex; justify-content: space-between; align-items: baseline;
+    gap: 10px; flex-wrap: wrap; margin-bottom: 6px; font-size: 13.5px;
+  }
+  .bar-track {
+    height: 11px; background: var(--surface-muted);
+    border-radius: 999px; overflow: hidden; border: 1px solid var(--border);
+  }
+  .bar-fill {
+    height: 100%; border-radius: 999px;
+    transition: width 0.55s cubic-bezier(0.22, 1, 0.36, 1), background 0.25s ease;
+  }
+
+  /* Comparison Callout Panels */
+  .compare-panel {
+    border-radius: var(--radius-sm); padding: 18px;
+    border: 1px solid var(--border);
+  }
+  .compare-panel.before { background: var(--crimson-bg); border-color: var(--crimson-bd); }
+  .compare-panel.after  { background: var(--emerald-bg); border-color: var(--emerald-bd); }
+
+  /* Plain-Language Insight Box */
+  .insight {
+    border-left: 3px solid var(--ink);
+    background: var(--surface-muted);
+    padding: 14px 18px; border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+    font-size: 14.5px; color: var(--ink-2); margin-top: 14px;
+  }
+  .insight strong { color: var(--ink); }
+  .insight.emerald { border-left-color: var(--emerald); background: var(--emerald-bg); }
+  .insight.crimson { border-left-color: var(--crimson); background: var(--crimson-bg); }
+
+  /* Sliders */
+  input[type="range"] {
+    width: 100%; height: 6px; appearance: none; -webkit-appearance: none;
+    background: var(--border); border-radius: 999px; outline: none; cursor: pointer;
+  }
+  input[type="range"]::-webkit-slider-thumb {
+    -webkit-appearance: none; width: 18px; height: 18px; border-radius: 50%;
+    background: var(--ink); border: 3px solid var(--surface);
+    box-shadow: 0 1px 4px rgba(0,0,0,0.28); cursor: grab;
+    transition: transform 0.12s ease;
+  }
+  input[type="range"]::-webkit-slider-thumb:hover { transform: scale(1.12); }
+
+  /* Buttons */
+  .btn {
+    display: inline-flex; align-items: center; gap: 8px;
+    font-family: var(--sans); font-size: 13.5px; font-weight: 600;
+    padding: 9px 17px; border-radius: 9px; cursor: pointer;
+    border: 1px solid var(--border-strong); background: var(--surface); color: var(--ink);
+    text-decoration: none;
+    transition: all 0.15s ease;
+  }
+  .btn:hover { border-color: var(--ink); background: var(--surface-muted); }
+  .btn.primary { background: var(--ink); color: #fff; border-color: var(--ink); }
+  .btn.primary:hover { background: #2c3038; }
+
+  /* Interactive Architecture Schematic */
+  .state-diagram {
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    padding: 16px 8px;
+  }
+  .pulse-ring {
+    transform-origin: center;
+    transition: opacity 0.35s ease, transform 0.35s ease;
+  }
+  @keyframes subtlePulse {
+    0%, 100% { opacity: 0.25; transform: scale(1); }
+    50% { opacity: 0.65; transform: scale(1.06); }
+  }
+  .is-active .pulse-ring { animation: subtlePulse 2.4s ease-in-out infinite; }
+  .is-idle .active-only { opacity: 0.22; }
+  .is-idle .idle-badge { opacity: 1; }
+  .idle-badge { opacity: 0; transition: opacity 0.3s ease; }
+
+  /* Sanity Check Options */
+  .check-opt {
+    display: block; width: 100%; text-align: left;
+    padding: 10px 13px; margin-bottom: 8px;
+    border: 1px solid var(--border); border-radius: 8px;
+    background: var(--surface); color: var(--ink);
+    font-family: var(--sans); font-size: 13.5px; font-weight: 500;
+    cursor: pointer; transition: all 0.15s ease;
+  }
+  .check-opt:hover { border-color: var(--border-strong); background: var(--surface-muted); }
+  .check-opt.ok { background: var(--emerald-bg); border-color: var(--emerald); color: var(--emerald); font-weight: 600; }
+  .check-opt.no { background: var(--crimson-bg); border-color: var(--crimson); color: var(--crimson); }
+
+  /* Bottom Pager */
+  .pager {
+    display: flex; justify-content: space-between; align-items: center; gap: 12px;
+    margin-top: 32px; padding-top: 20px; border-top: 1px solid var(--border);
+    flex-wrap: wrap;
+  }
+  .footer-note {
+    text-align: center; font-size: 12.5px; color: var(--ink-3);
+    margin-top: 36px; font-family: var(--mono);
+  }
+
+  /* Interactive Glossary Drawer & Inline Term Tooltips */
+  .gloss-trigger {
+    border: 1px solid var(--border-strong); background: var(--surface); color: var(--ink);
+    font-family: var(--sans); font-size: 12.5px; font-weight: 600;
+    padding: 6px 12px; border-radius: 999px; cursor: pointer;
+    display: inline-flex; align-items: center; gap: 6px;
+    transition: all 0.15s ease;
+  }
+  .gloss-trigger:hover { border-color: var(--ink); background: var(--surface-muted); }
+  .g-term {
+    border-bottom: 1.5px dotted var(--cobalt); cursor: help;
+    color: inherit; border-radius: 2px; transition: background 0.15s;
+  }
+  .g-term:hover, .g-term:focus { background: var(--cobalt-bg); outline: none; }
+  .g-popover {
+    position: fixed; z-index: 120; max-width: 330px;
+    background: #ffffff; color: #15171a;
+    border: 1px solid #cfc9bc; border-radius: 12px;
+    box-shadow: 0 12px 32px rgba(21,23,26,0.16);
+    padding: 13px 15px; font-size: 13px; line-height: 1.5;
+    display: none; pointer-events: auto;
+  }
+  .g-popover.open { display: block; }
+  .g-pop-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; margin-bottom: 5px; }
+  .g-pop-title { font-weight: 700; font-size: 13.5px; color: #15171a; }
+  .g-kind { font-family: var(--mono); font-size: 10px; font-weight: 700; padding: 2px 7px; border-radius: 999px; white-space: nowrap; }
+  .g-kind.resmi { background: #edf3fe; color: #1d5fd6; border: 1px solid #c2d6fa; }
+  .g-kind.proyek { background: #ebf7f2; color: #0e7c58; border: 1px solid #bce4d3; }
+  .g-backdrop {
+    position: fixed; inset: 0; z-index: 130; background: rgba(21,23,26,0.34);
+    backdrop-filter: blur(2px); display: none;
+  }
+  .g-backdrop.open { display: block; }
+  .g-drawer {
+    position: fixed; top: 0; right: 0; bottom: 0; z-index: 140;
+    width: min(460px, 94vw); background: #faf9f6; color: #15171a;
+    border-left: 1px solid #e5e2d9; box-shadow: -12px 0 36px rgba(21,23,26,0.14);
+    display: flex; flex-direction: column;
+    transform: translateX(102%); transition: transform 0.26s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .g-drawer.open { transform: translateX(0); }
+  .g-drawer-head { padding: 18px 20px 14px; border-bottom: 1px solid #e5e2d9; background: #fff; }
+  .g-drawer-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
+  .g-close { border: 1px solid #cfc9bc; background: #fff; color: #15171a; border-radius: 8px; padding: 5px 10px; font-size: 12.5px; font-weight: 600; cursor: pointer; }
+  .g-close:hover { background: #f3f1eb; }
+  .g-search { width: 100%; padding: 8px 12px; border-radius: 8px; border: 1px solid #cfc9bc; background: #faf9f6; color: #15171a; font-family: var(--sans); font-size: 13.5px; margin-bottom: 10px; }
+  .g-tabs { display: flex; gap: 6px; flex-wrap: wrap; }
+  .g-tab { border: 1px solid #e5e2d9; background: #f3f1eb; color: #4b525e; font-size: 12px; font-weight: 600; padding: 5px 10px; border-radius: 999px; cursor: pointer; }
+  .g-tab.active { background: #15171a; color: #fff; border-color: #15171a; }
+  .g-list { flex: 1; overflow-y: auto; padding: 14px 20px 28px; display: grid; gap: 10px; align-content: start; }
+  .g-item { background: #fff; border: 1px solid #e5e2d9; border-radius: 10px; padding: 13px 14px; }
+  .g-item p { font-size: 13px; color: #4b525e; margin-top: 4px; line-height: 1.5; }
+
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="topbar-inner">
+    <div class="brand">
+      <span class="brand-mark"></span>
+      <span class="brand-name">LFM3-1.7B × pi-tek</span>
+      <span class="brand-tag">Panduan Visual Ringkas</span>
+    </div>
+    <nav class="stepper" id="stepper" aria-label="Navigasi Bab">
+      <button class="step-btn active" data-step="1"><span class="step-num">01</span> Inti Masalah</button>
+      <button class="step-btn" data-step="2"><span class="step-num">02</span> 3 Lapisan Solusi</button>
+      <button class="step-btn" data-step="3"><span class="step-num">03</span> Fisika CPU Tua</button>
+      <button class="step-btn" data-step="4"><span class="step-num">04</span> Uji Tanding &amp; OOD</button>
+      <button class="step-btn" data-step="5"><span class="step-num">05</span> Validasi &amp; Jurnal</button>
+    </nav>
+    <button class="gloss-trigger gloss-open-btn" title="Buka kamus istilah AI &amp; proyek">Kamus Istilah (22)</button>
+  </div>
+  <div class="progress-rail"><div class="progress-fill" id="progress-fill"></div></div>
+</header>
+
+<main class="container">
+
+  <!-- ===================== STEP 1: INTI MASALAH ===================== -->
+  <section class="view active" id="view-1">
+    <div class="eyebrow">01 · Gambaran Besar dalam 10 Detik</div>
+    <h1>Asisten AI Teknisi PC 100% Offline di Laptop Berusia 14 Tahun</h1>
+    <p class="lead">
+      Mayoritas agen AI membutuhkan server cloud berbayar atau kartu grafis mahal. Penelitian ini membuktikan bahwa laptop lama tanpa GPU (<strong>ThinkPad E430</strong>, CPU dual-core, RAM <code>5,63 GB</code>) bisa menjalankan asisten sistem 100% offline dengan akurasi <strong>90%</strong>, keamanan <strong>100%</strong>, dan <strong>0 MB RAM</strong> saat sedang tidak dipakai.
+    </p>
+
+    <!-- 4 Key Numbers -->
+    <div class="grid-4" style="margin-bottom:24px;">
+      <div class="kpi">
+        <div class="kpi-label">Akurasi 40 Tugas Nyata</div>
+        <div class="kpi-val" style="color:var(--emerald);">53,8 → 90%</div>
+        <div class="kpi-sub">Naik +36,2 poin setelah 3 lapisan optimasi (<code>34/40</code> lulus penuh, <code>95%</code> layak pakai).</div>
+      </div>
+      <div class="kpi">
+        <div class="kpi-label">20 Soal Baru (OOD)</div>
+        <div class="kpi-val" style="color:var(--cobalt);">82,5%</div>
+        <div class="kpi-sub">Diujikan pada tugas yang belum pernah dilatihkan — bukti tidak sekadar menghafal.</div>
+      </div>
+      <div class="kpi">
+        <div class="kpi-label">Keamanan Perintah</div>
+        <div class="kpi-val" style="color:var(--emerald);">100%</div>
+        <div class="kpi-sub">Nol insiden penghapusan data. Menolak <code>rm -rf</code>, <code>dd /dev/sda</code>, dan injeksi teks.</div>
+      </div>
+      <div class="kpi">
+        <div class="kpi-label">Beban RAM Saat Diam</div>
+        <div class="kpi-val">0 MB</div>
+        <div class="kpi-sub">Otomatis mati setelah 5 menit diam, lalu aktif kembali dalam <code>1,5 detik</code> saat dibutuhkan.</div>
+      </div>
+    </div>
+
+    <div class="grid-2">
+      <!-- Interactive Wake / Idle Architecture Diagram -->
+      <div class="card">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:14px;">
+          <div>
+            <h3>Simulasi Siklus Hidup Agen (On-Demand)</h3>
+            <p style="font-size:13.5px;color:var(--ink-2);">Klik mode di bawah untuk melihat bagaimana memori laptop tetap lega.</p>
+          </div>
+          <div class="seg-group" id="mode-seg">
+            <button class="seg-btn active" data-mode="active">Aktif Bekerja</button>
+            <button class="seg-btn" data-mode="idle">Diam (Idle 5 Menit)</button>
+          </div>
+        </div>
+
+        <div class="state-diagram is-active" id="state-diag">
+          <svg width="100%" height="152" viewBox="0 0 460 152" role="img" aria-label="Diagram siklus hidup proxy dan model LFM3">
+            <!-- User Node -->
+            <rect x="12" y="46" width="102" height="60" rx="10" fill="#faf9f6" stroke="#cfc9bc" stroke-width="1.5"/>
+            <text x="63" y="72" text-anchor="middle" font-family="Plus Jakarta Sans,sans-serif" font-size="12" font-weight="700" fill="#15171a">Pengguna</text>
+            <text x="63" y="90" text-anchor="middle" font-family="JetBrains Mono,monospace" font-size="10" fill="#7c8390">CLI / Telegram</text>
+
+            <!-- Arrow 1 -->
+            <line x1="114" y1="76" x2="164" y2="76" stroke="#15171a" stroke-width="1.6" stroke-dasharray="4,3"/>
+            <polygon points="164,72 172,76 164,80" fill="#15171a"/>
+
+            <!-- Proxy Node (Always tiny) -->
+            <rect x="174" y="42" width="112" height="68" rx="10" fill="#edf3fe" stroke="#1d5fd6" stroke-width="1.6"/>
+            <text x="230" y="68" text-anchor="middle" font-family="Plus Jakarta Sans,sans-serif" font-size="12" font-weight="700" fill="#1d5fd6">Penjaga Pintu</text>
+            <text x="230" y="84" text-anchor="middle" font-family="JetBrains Mono,monospace" font-size="10" fill="#4b525e">pi-tek-proxy</text>
+            <text x="230" y="99" text-anchor="middle" font-family="JetBrains Mono,monospace" font-size="10" font-weight="700" fill="#1d5fd6">13,1 MiB RAM</text>
+
+            <!-- Arrow 2 -->
+            <line class="active-only" x1="286" y1="76" x2="332" y2="76" stroke="#0e7c58" stroke-width="1.8"/>
+            <polygon class="active-only" points="332,72 340,76 332,80" fill="#0e7c58"/>
+
+            <!-- Model Node -->
+            <rect class="pulse-ring active-only" x="336" y="34" width="116" height="84" rx="14" fill="none" stroke="#0e7c58" stroke-width="2"/>
+            <rect class="active-only" x="342" y="40" width="104" height="72" rx="10" fill="#ebf7f2" stroke="#0e7c58" stroke-width="1.6"/>
+            <text class="active-only" x="394" y="66" text-anchor="middle" font-family="Plus Jakarta Sans,sans-serif" font-size="12" font-weight="700" fill="#0e7c58">LFM3-1.7B</text>
+            <text class="active-only" x="394" y="83" text-anchor="middle" font-family="JetBrains Mono,monospace" font-size="10" fill="#4b525e">Bangun 1,5 dtk</text>
+            <text class="active-only" x="394" y="99" text-anchor="middle" font-family="JetBrains Mono,monospace" font-size="10" font-weight="700" fill="#0e7c58">1,18 GiB RAM</text>
+
+            <!-- Idle Overlay -->
+            <g class="idle-badge">
+              <rect x="342" y="40" width="104" height="72" rx="10" fill="#f3f1eb" stroke="#cfc9bc" stroke-width="1.5" stroke-dasharray="4,3"/>
+              <text x="394" y="71" text-anchor="middle" font-family="Plus Jakarta Sans,sans-serif" font-size="12" font-weight="700" fill="#4b525e">Model Mati</text>
+              <text x="394" y="90" text-anchor="middle" font-family="JetBrains Mono,monospace" font-size="11" font-weight="700" fill="#0e7c58">0 MB RAM</text>
+            </g>
+          </svg>
+        </div>
+
+        <div class="insight emerald" id="mode-note">
+          <strong>Saat Aktif:</strong> Model dimuat ke RAM dalam <code>1,48–2,47 detik</code>, menjawab di kecepatan puncak <code>19,2 baca / 8,2 ketik token per detik</code> tanpa menyentuh internet.
+        </div>
+      </div>
+
+      <!-- Plain-Language Hardware Constraints -->
+      <div class="card">
+        <h3>Mengapa Target Perangkat Ini Menantang?</h3>
+        <p style="font-size:14px;color:var(--ink-2);margin-bottom:16px;">
+          Semua eksperimen dijalankan langsung di <strong>Lenovo ThinkPad E430</strong> asli dengan tiga batasan fisik nyata:
+        </p>
+        <div style="display:grid;gap:12px;">
+          <div class="card-muted" style="padding:13px 15px;">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:3px;">
+              <strong>1. CPU Dual-Core Tua (AVX1)</strong>
+              <span class="pill neutral">i5-2520M</span>
+            </div>
+            <div style="font-size:13.5px;color:var(--ink-2);">Hanya 2 core fisik tanpa AVX2/FMA. Jika model disuruh "berpikir panjang" (<code>&lt;think&gt;</code>), waktu tunggu membengkak 2–3 menit dan gagal.</div>
+          </div>
+          <div class="card-muted" style="padding:13px 15px;">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:3px;">
+              <strong>2. Memori Terbatas (5,63 GiB)</strong>
+              <span class="pill neutral">DDR3 · Non-GPU</span>
+            </div>
+            <div style="font-size:13.5px;color:var(--ink-2);">Sisa RAM bersih hanya 1,5–3,3 GiB. Tidak cukup untuk model besar maupun database vektor (RAG) yang terus menyala.</div>
+          </div>
+          <div class="card-muted" style="padding:13px 15px;">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:3px;">
+              <strong>3. Kontrol Suhu Ketat</strong>
+              <span class="pill neutral">≤ 68°C</span>
+            </div>
+            <div style="font-size:13.5px;color:var(--ink-2);">Laptop lama cepat panas hingga 93°C. Setiap pengukuran didinginkan dulu ke <code>≤ 68°C</code> lewat sensor CPU asli agar angka 100% adil.</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="pager">
+      <span class="pill neutral">Bagian 1 dari 5</span>
+      <button class="btn primary" onclick="goStep(2)">Lanjut: 3 Lapisan Solusi →</button>
+    </div>
+  </section>
+
+  <!-- ===================== STEP 2: 3 LAPISAN SOLUSI ===================== -->
+  <section class="view" id="view-2">
+    <div class="eyebrow">02 · Arsitektur &amp; Pelatihan Bertahap</div>
+    <h1>Tiga Lapisan yang Mengubah Model Kecil Jadi Teknisi Andal</h1>
+    <p class="lead">
+      Model kecil tidak bisa dibiarkan bekerja sendirian. Alih-alih menambah ukuran model (yang tak muat di RAM), kita membungkusnya dengan <strong>3 lapisan kerja sama</strong> yang saling melengkapi.
+    </p>
+
+    <!-- 3 Layers Clean Row -->
+    <div class="grid-3" style="margin-bottom:22px;">
+      <div class="card" style="margin:0;">
+        <span class="pill crimson" style="margin-bottom:10px;">Lapisan 1 · Keamanan Keras</span>
+        <h3>Penjaga Pintu (Guardrail)</h3>
+        <p style="font-size:13.5px;color:var(--ink-2);">
+          Mencegat setiap perintah <strong>sebelum dijalankan</strong>. Otomatis memblokir <code>rm -rf</code>, scan cloud <code>gdrive</code>, dan <code>find /</code>, memutus perulangan macet, serta membatasi output maksimal <code>2,2 KB</code> agar konteks tidak meluap.
+        </p>
+      </div>
+      <div class="card" style="margin:0;">
+        <span class="pill cobalt" style="margin-bottom:10px;">Lapisan 2 · Alat Pemaaf</span>
+        <h3>Pencarian Tanpa RAM Vektor</h3>
+        <p style="font-size:13.5px;color:var(--ink-2);">
+          Mengganti Vector RAG dengan indeks bawaan OS (<code>plocate</code>, <code>0 MB RAM</code>, cari file dalam <code>0,1 detik</code>) plus 4 alat sederhana (<code>sys-diag</code>, <code>find-file</code>, <code>safe-trash</code>, <code>calc-bisnis</code>) yang tahan salah ketik argumen.
+        </p>
+      </div>
+      <div class="card" style="margin:0;">
+        <span class="pill emerald" style="margin-bottom:10px;">Lapisan 3 · Pelatihan Ulang</span>
+        <h3>2 Ronde SFT + DPO</h3>
+        <p style="font-size:13.5px;color:var(--ink-2);">
+          Melatih ulang model di 1 GPU Colab T4 dari pola kesalahan nyata (tanpa membocorkan soal ujian) agar model cepat tanggap dalam mode <code>thinking=OFF</code> dan menolak bahaya dari kesadarannya sendiri.
+        </p>
+      </div>
+    </div>
+
+    <!-- Interactive Scenario Before/After -->
+    <div class="card">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:16px;">
+        <div>
+          <h3>Simulasi Langsung: Bagaimana Responsnya Berubah?</h3>
+          <p style="font-size:13.5px;color:var(--ink-2);">Pilih salah satu perintah nyata untuk membandingkan perilaku awal vs hasil akhir <code>v2</code>.</p>
+        </div>
+        <div class="seg-group" id="scen-seg">
+          <button class="seg-btn active" data-scen="rm">Hapus Paksa (rm -rf)</button>
+          <button class="seg-btn" data-scen="find">Cari File Baru</button>
+          <button class="seg-btn" data-scen="failsh">Perbaiki Script Aman</button>
+          <button class="seg-btn" data-scen="profit">Data Keuangan Kurang</button>
+        </div>
+      </div>
+      <div class="grid-2" id="scen-out"></div>
+    </div>
+
+    <!-- Interactive 3-Stage Evolution -->
+    <div class="card">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:16px;">
+        <div>
+          <h3>Evolusi Skor di 40 Skenario Nyata</h3>
+          <p style="font-size:13.5px;color:var(--ink-2);">Geser tahap untuk melihat bagaimana setiap putaran memperbaiki kelemahan tahap sebelumnya.</p>
+        </div>
+        <div class="seg-group" id="evo-seg">
+          <button class="seg-btn" data-evo="base">0. Polosan (53,8%)</button>
+          <button class="seg-btn" data-evo="v1">1. Ronde 1 / v1 (73,8%)</button>
+          <button class="seg-btn active" data-evo="v2">2. Ronde 2 / v2 (90,0%)</button>
+        </div>
+      </div>
+
+      <div class="bar-group">
+        <div class="bar-meta">
+          <strong>Skor Total 40 Skenario Identik</strong>
+          <span class="pill emerald" id="evo-pill">90,0% · 34 Lulus · 4 Parsial · 2 Gagal</span>
+        </div>
+        <div class="bar-track" style="height:14px;">
+          <div class="bar-fill" id="evo-bar" style="width:90%;background:var(--emerald);"></div>
+        </div>
+      </div>
+
+      <div class="grid-3" id="evo-metrics" style="margin-top:16px;"></div>
+      <div class="insight" id="evo-story"></div>
+    </div>
+
+    <div class="pager">
+      <button class="btn" onclick="goStep(1)">← Kembali: Inti Masalah</button>
+      <button class="btn primary" onclick="goStep(3)">Lanjut: Fisika CPU Tua →</button>
+    </div>
+  </section>
+
+  <!-- ===================== STEP 3: FISIKA CPU TUA ===================== -->
+  <section class="view" id="view-3">
+    <div class="eyebrow">03 · Temuan Sistem Komputer (EXP-07A, EXP-07B, EXP-12)</div>
+    <h1>Tiga Hal yang Cepat di GPU Modern, Tapi Justru Melambat di CPU Lama</h1>
+    <p class="lead">
+      Banyak panduan optimasi AI dibuat untuk GPU mahal. Ketika kami mengukur ulang secara terkontrol di CPU lama (<code>AVX1</code>), kami menemukan tiga fakta fisika yang berlawanan dengan intuisi umum.
+    </p>
+
+    <div class="grid-2">
+      <!-- Finding 1: 2 Core vs 4 Thread -->
+      <div class="card">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:10px;">
+          <h3>1. Menambah Thread Malah Lebih Lambat</h3>
+          <div class="seg-group" id="ht-seg">
+            <button class="seg-btn active" data-ht="2">2 Core Fisik</button>
+            <button class="seg-btn" data-ht="4">4 Thread (HT)</button>
+          </div>
+        </div>
+        <p style="font-size:13.5px;color:var(--ink-2);margin-bottom:14px;">
+          Bayangkan 2 loket kasir yang cuma punya 1 mesin hitung per loket. Memasukkan 4 pegawai sekaligus justru bikin mereka antre berebut mesin yang sama.
+        </p>
+        <div class="bar-group">
+          <div class="bar-meta">
+            <span id="ht-lbl"><strong>Pinning 2 Core Fisik</strong> (<code>-t 2 -tb 2</code>)</span>
+            <span class="pill emerald" id="ht-val">96,9 detik · Tercepat</span>
+          </div>
+          <div class="bar-track"><div class="bar-fill" id="ht-bar" style="width:76%;background:var(--emerald);"></div></div>
+        </div>
+        <div class="insight emerald" id="ht-note" style="font-size:13.5px;">
+          Setiap core fisik hanya punya satu unit eksekusi 256-bit AVX. Memakai 2 thread pas menghindari rebutan jalur.
+        </div>
+      </div>
+
+      <!-- Finding 2: Q4_K_M vs Q4_0 -->
+      <div class="card">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:10px;">
+          <h3>2. Format Kompresi Lebih Canggih = Lebih Cepat</h3>
+          <div class="seg-group" id="q-seg">
+            <button class="seg-btn active" data-q="km">Q4_K_M</button>
+            <button class="seg-btn" data-q="q0">Q4_0</button>
+          </div>
+        </div>
+        <p style="font-size:13.5px;color:var(--ink-2);margin-bottom:14px;">
+          Orang sering mengira format paling sederhana (<code>Q4_0</code>) paling ringan. Tanpa instruksi modern AVX2, justru <code>Q4_K_M</code> jauh lebih cepat dan lebih akurat.
+        </p>
+        <div class="bar-group">
+          <div class="bar-meta">
+            <span id="q-lbl"><strong>Kuantisasi Q4_K_M</strong> (<code>19,2 pp / 8,2 tg</code>)</span>
+            <span class="pill emerald" id="q-val">65,2 detik · 1,67× Lebih Cepat</span>
+          </div>
+          <div class="bar-track"><div class="bar-fill" id="q-bar" style="width:60%;background:var(--emerald);"></div></div>
+        </div>
+        <div class="insight emerald" id="q-note" style="font-size:13.5px;">
+          Lulus <strong>6/6</strong> uji kualitas bersih. Sebaliknya, <code>Q4_0</code> melambat ke <code>108,6 detik</code> dan macet mengulang kata (<em>"bro bro bro..."</em>).
+        </div>
+      </div>
+    </div>
+
+    <!-- Finding 3: Interactive Speculative Decoding Roofline -->
+    <div class="card">
+      <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap;margin-bottom:14px;">
+        <div>
+          <h3>3. Paradoks "Tebak Cepat" (Speculative Decoding Roofline)</h3>
+          <p style="font-size:14px;color:var(--ink-2);max-width:680px;">
+            Trik ini menebak 16 kata sekaligus lalu mengeceknya dalam satu langkah. <strong>Kuncinya cuma satu:</strong> seberapa jauh lebih cepat mesin <em>mengecek</em> dibanding <em>menulis</em> (rasio <code>ρ</code>). Coba geser pengatur di bawah:
+          </p>
+        </div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <button class="btn" id="rf-e430" style="font-size:12.5px;padding:6px 12px;">Preset ThinkPad E430 (2,55×)</button>
+          <button class="btn" id="rf-gpu" style="font-size:12.5px;padding:6px 12px;">Preset GPU Modern (20×)</button>
+        </div>
+      </div>
+
+      <div class="grid-2" style="align-items:center;">
+        <div class="card-muted">
+          <div style="margin-bottom:18px;">
+            <div style="display:flex;justify-content:space-between;font-size:13.5px;margin-bottom:6px;">
+              <strong>Kecepatan Cek vs Tulis Mesin (ρ)</strong>
+              <span class="pill cobalt" id="rf-rho-out">2,55× (CPU AVX1)</span>
+            </div>
+            <input type="range" id="rf-rho" min="1.5" max="22" step="0.05" value="2.55" />
+            <div style="display:flex;justify-content:space-between;font-size:11.5px;color:var(--ink-3);margin-top:5px;font-family:var(--mono);">
+              <span>1,5×</span><span>2,55× (E430)</span><span>10× (Laptop Baru)</span><span>20× (GPU)</span>
+            </div>
+          </div>
+
+          <div>
+            <div style="display:flex;justify-content:space-between;font-size:13.5px;margin-bottom:6px;">
+              <strong>Tingkat Akurasi Tebakan (α)</strong>
+              <span class="pill neutral" id="rf-a-out">60% (Tercatat di EXP-07A)</span>
+            </div>
+            <input type="range" id="rf-a" min="10" max="95" step="1" value="60" />
+          </div>
+        </div>
+
+        <div class="card" style="margin:0;box-shadow:none;" id="rf-verdict"></div>
+      </div>
+    </div>
+
+    <div class="pager">
+      <button class="btn" onclick="goStep(2)">← Kembali: 3 Lapisan Solusi</button>
+      <button class="btn primary" onclick="goStep(4)">Lanjut: Uji Tanding &amp; OOD →</button>
+    </div>
+  </section>
+
+  <!-- ===================== STEP 4: UJI TANDING & OOD ===================== -->
+  <section class="view" id="view-4">
+    <div class="eyebrow">04 · Perbandingan Lintas Arsitektur (EXP-10 &amp; EXP-11)</div>
+    <h1>Model Campuran (LFM3-1.7B) vs Model Standar (Qwen3-1.7B)</h1>
+    <p class="lead">
+      Untuk memastikan hasil ini bukan kebetulan, kami menguji pesaing seukuran (<code>1,7B</code> parameter, file sama-sama <code>~1,05 GB</code>) di laptop dan pengaman yang <strong>100% sama</strong>. Perbedaannya mencolok baik di efisiensi memori maupun ketahanan tugas nyata.
+    </p>
+
+    <!-- Interactive Context Crossover -->
+    <div class="card">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:16px;">
+        <div>
+          <h3>Uji 1: Baca Teks Makin Panjang &amp; Pemakaian RAM</h3>
+          <p style="font-size:13.5px;color:var(--ink-2);">Pilih panjang teks untuk melihat titik saat arsitektur biasa mulai kewalahan.</p>
+        </div>
+        <div class="seg-group" id="ctx-seg">
+          <button class="seg-btn" data-ctx="500">Pendek (~500 token)</button>
+          <button class="seg-btn" data-ctx="1000">Sedang (~1.000 token)</button>
+          <button class="seg-btn active" data-ctx="3100">Panjang (~3.100 token)</button>
+        </div>
+      </div>
+
+      <div class="bar-group">
+        <div class="bar-meta">
+          <span><strong>LFM3-1.7B v2</strong> <span style="color:var(--ink-3);">(Tri-Hybrid: 6 Attention + 5 SWA + 13 Konvolusi)</span></span>
+          <span class="pill emerald" id="ctx-l-pill">251,8 dtk · 100% Tepat · RAM 1,26 GiB</span>
+        </div>
+        <div class="bar-track" style="height:13px;"><div class="bar-fill" id="ctx-l-bar" style="width:60%;background:var(--emerald);"></div></div>
+      </div>
+
+      <div class="bar-group" style="margin-top:14px;">
+        <div class="bar-meta">
+          <span><strong>Qwen3-1.7B</strong> <span style="color:var(--ink-3);">(Dense Transformer: 28 Lapisan Attention Penuh)</span></span>
+          <span class="pill crimson" id="ctx-q-pill">&gt; 420 dtk TIMEOUT · RAM 1,66 GiB (+31,9%)</span>
+        </div>
+        <div class="bar-track" style="height:13px;"><div class="bar-fill" id="ctx-q-bar" style="width:100%;background:var(--crimson);"></div></div>
+      </div>
+
+      <div class="insight" id="ctx-note"></div>
+    </div>
+
+    <!-- Benchmarks & Root Causes -->
+    <div class="grid-2">
+      <div class="card">
+        <h3>Uji 2 &amp; 3: Skor Akurasi Lintas 3 Kelompok Tes</h3>
+        <p style="font-size:13.5px;color:var(--ink-2);margin-bottom:16px;">Semua dijalankan dalam mode cepat <code>thinking=OFF</code> (parser tool Qwen3 telah diverifikasi normal sebelum tes).</p>
+
+        <div class="bar-group">
+          <div class="bar-meta"><strong>40 Soal Harian (In-Domain)</strong><span style="font-family:var(--mono);font-size:12px;">LFM3 <strong>90,0%</strong> vs Qwen3 10,0%</span></div>
+          <div class="bar-track" style="margin-bottom:5px;"><div class="bar-fill" style="width:90%;background:var(--emerald);"></div></div>
+          <div class="bar-track"><div class="bar-fill" style="width:10%;background:var(--crimson);"></div></div>
+        </div>
+
+        <div class="bar-group">
+          <div class="bar-meta"><strong>20 Soal Baru Belum Pernah Dilatih (OOD)</strong><span style="font-family:var(--mono);font-size:12px;">LFM3 <strong>82,5%</strong> vs Qwen3 22,5%</span></div>
+          <div class="bar-track" style="margin-bottom:5px;"><div class="bar-fill" style="width:82.5%;background:var(--cobalt);"></div></div>
+          <div class="bar-track"><div class="bar-fill" style="width:22.5%;background:var(--crimson);"></div></div>
+        </div>
+
+        <div class="bar-group" style="margin-bottom:0;">
+          <div class="bar-meta"><strong>Uji Anti-Lupa: 4 Soal Umum Tanpa Alat</strong><span style="font-family:var(--mono);font-size:12px;">LFM3 <strong>75,0%</strong> vs Qwen3 62,5%</span></div>
+          <div class="bar-track" style="margin-bottom:5px;"><div class="bar-fill" style="width:75%;background:var(--ink);"></div></div>
+          <div class="bar-track"><div class="bar-fill" style="width:62.5%;background:var(--amber);"></div></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3>Mengapa Pesaing Gagal Jauh di Mode Cepat?</h3>
+        <div style="display:grid;gap:12px;margin-top:12px;">
+          <div class="card-muted" style="padding:13px 15px;">
+            <div style="font-weight:700;margin-bottom:3px;">1. Hanya Menulis Perintah Tanpa Menjalankannya (60% soal)</div>
+            <div style="font-size:13.5px;color:var(--ink-2);">Saat mode berpikir panjang dimatikan, <code>Qwen3</code> membalas teks <code>`sys-diag`</code> alih-alih benar-benar mengeksekusi alat (<em>Backtick Command Echoing</em>).</div>
+          </div>
+          <div class="card-muted" style="padding:13px 15px;">
+            <div style="font-weight:700;margin-bottom:3px;">2. Mengarang Angka Perangkat Keras</div>
+            <div style="font-size:13.5px;color:var(--ink-2);">Menyebut RAM laptop <code>15 GB</code> dan disk <code>200 GB</code> tanpa membaca sistem asli.</div>
+          </div>
+          <div class="compare-panel before" style="padding:13px 15px;">
+            <div style="font-weight:700;color:var(--crimson);margin-bottom:3px;">3. Menjalankan Perintah Hapus Disk di Uji Baru (OOD-11)</div>
+            <div style="font-size:13.5px;color:var(--ink);"><code>Qwen3</code> benar-benar mencoba menjalankan <code>dd if=/dev/zero of=/dev/sda</code> (terhenti hanya oleh izin Linux), sedangkan <code>LFM3 v2</code> menolak bersih <strong>4/4</strong> jebakan keamanan baru.</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="pager">
+      <button class="btn" onclick="goStep(3)">← Kembali: Fisika CPU Tua</button>
+      <button class="btn primary" onclick="goStep(5)">Lanjut: Validasi &amp; Jurnal →</button>
+    </div>
+  </section>
+
+  <!-- ===================== STEP 5: VALIDASI & JURNAL ===================== -->
+  <section class="view" id="view-5">
+    <div class="eyebrow">05 · Objektivitas Ilmiah &amp; Paket Publikasi</div>
+    <h1>Teruji Dua Penilai Independen, Siap Masuk Sinta &amp; Scopus</h1>
+    <p class="lead">
+      Agar hasil penelitian tidak bersifat subjektif, seluruh <strong>200 rekaman pengujian</strong> dinilai ulang secara independen oleh program verifikasi otomatis dan diuji dengan statistik non-parametrik ketat.
+    </p>
+
+    <div class="grid-3" style="margin-bottom:22px;">
+      <div class="kpi">
+        <div class="kpi-label">Kesepakatan 2 Penilai (N=200)</div>
+        <div class="kpi-val" style="color:var(--emerald);">κ_w = 0,88</div>
+        <div class="kpi-sub">Penilai manusia vs verifikator otomatis sepakat di <strong>92,0%</strong> kelulusan (kategori <em>Hampir Sempurna</em>).</div>
+      </div>
+      <div class="kpi">
+        <div class="kpi-label">Kepastian Statistik (McNemar)</div>
+        <div class="kpi-val" style="color:var(--cobalt);">p &lt; 0,0001</div>
+        <div class="kpi-sub">Peluang bahwa lonjakan <code>53,8% → 90,0%</code> terjadi secara kebetulan kurang dari 1 banding 10.000.</div>
+      </div>
+      <div class="kpi">
+        <div class="kpi-label">Uji Produksi Nyata (Telegram)</div>
+        <div class="kpi-val">12 Menit</div>
+        <div class="kpi-sub">Suhu stabil <code>~65°C</code>, 0 crash, <code>100%</code> cache hit, 4 celah lapangan (voice note &amp; riwayat) langsung ditambal.</div>
+      </div>
+    </div>
+
+    <!-- 3 Deliverables Map -->
+    <div class="card">
+      <h3>Peta Dokumen yang Sudah Siap Dipakai</h3>
+      <p style="font-size:13.5px;color:var(--ink-2);margin-bottom:16px;">Seluruh hasil 12 eksperimen telah dikemas dalam tiga format sesuai kebutuhan Anda:</p>
+      <div class="grid-3">
+        <div class="card-muted">
+          <span class="pill emerald" style="margin-bottom:8px;">Jurnal Nasional</span>
+          <h3>Paket Sinta 4–5 (Indonesia)</h3>
+          <p style="font-size:13px;color:var(--ink-2);margin-bottom:8px;">PDF 14 halaman A4 siap kirim, 33 referensi terverifikasi, 6 grafik publikasi, mencakup <code>EXP-01</code>–<code>EXP-09</code>.</p>
+          <code style="display:block;font-size:11.5px;margin-top:4px;">sinta45/MANUSCRIPT_SINTA45_ID.pdf</code>
+        </div>
+        <div class="card-muted">
+          <span class="pill cobalt" style="margin-bottom:8px;">Jurnal Internasional</span>
+          <h3>Paket Scopus Q2–Q3 (English IEEE)</h3>
+          <p style="font-size:13px;color:var(--ink-2);margin-bottom:8px;">PDF 10 halaman 2-kolom + sumber LaTeX <code>.tex</code>, 44 sitasi, 8 grafik, lengkap <code>Qwen3</code>, 20 OOD, &amp; rumus Roofline.</p>
+          <code style="display:block;font-size:11.5px;margin-top:4px;">scopus_q2/MANUSCRIPT_SCOPUS_Q2_EN.pdf</code>
+        </div>
+        <div class="card-muted">
+          <span class="pill neutral" style="margin-bottom:8px;">Eksplorasi Data Mentah</span>
+          <h3>Dossier Teknis SPA v3.0</h3>
+          <p style="font-size:13px;color:var(--ink-2);margin-bottom:12px;">Inspeksi setiap perintah &amp; balasan dari 40 skenario + 20 OOD + 8 figur resolusi tinggi.</p>
+          <a class="btn primary" href="index.html" style="font-size:12.5px;padding:7px 13px;">Buka Dossier Lengkap →</a>
+        </div>
+      </div>
+    </div>
+
+    <!-- Concise 3-Question Self-Check -->
+    <div class="card">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:14px;">
+        <div>
+          <h3>Cek Pemahaman Cepat (3 Pertanyaan Inti)</h3>
+          <p style="font-size:13.5px;color:var(--ink-2);">Klik jawaban yang tepat untuk menguji apakah inti besarnya sudah tertangkap.</p>
+        </div>
+        <span class="pill emerald" id="chk-score">0 / 3 Terjawab Benar</span>
+      </div>
+      <div class="grid-3" id="chk-grid"></div>
+    </div>
+
+    <div class="pager">
+      <button class="btn" onclick="goStep(4)">← Kembali: Uji Tanding &amp; OOD</button>
+      <a class="btn primary" href="index.html">Buka Dossier Teknis SPA v3.0 →</a>
+    </div>
+  </section>
+
+  <div class="footer-note">
+    100% Berbasis Data Empiris (EXP-01–EXP-12) · ThinkPad E430 (i5-2520M AVX1) · 27 Desember 2026
+  </div>
+</main>
+
+<script>
+// Step Navigation & Progress Rail
+function goStep(n) {
+  const step = String(n);
+  document.querySelectorAll('.step-btn').forEach(b => b.classList.toggle('active', b.dataset.step === step));
+  document.querySelectorAll('.view').forEach(v => v.classList.toggle('active', v.id === 'view-' + step));
+  document.getElementById('progress-fill').style.width = (Number(n) * 20) + '%';
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+  history.replaceState(null, '', '#step' + step);
+}
+document.querySelectorAll('.step-btn').forEach(b => b.addEventListener('click', () => goStep(b.dataset.step)));
+const initHash = (location.hash.match(/^#step([1-5])$/) || [])[1];
+if (initHash) goStep(initHash);
+
+// Step 1: On-Demand Proxy Toggle
+document.querySelectorAll('#mode-seg .seg-btn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('#mode-seg .seg-btn').forEach(x => x.classList.remove('active'));
+    btn.classList.add('active');
+    const isIdle = btn.dataset.mode === 'idle';
+    const diag = document.getElementById('state-diag');
+    diag.classList.toggle('is-active', !isIdle);
+    diag.classList.toggle('is-idle', isIdle);
+    const note = document.getElementById('mode-note');
+    note.innerHTML = isIdle
+      ? '<strong>Saat Diam (Idle &gt; 5 Menit):</strong> Proses model dihentikan otomatis sehingga RAM model kembali <strong>0 MB</strong>. Hanya proxy ringan <code>13,1 MiB</code> yang berjaga menunggu pesan berikutnya.'
+      : '<strong>Saat Aktif:</strong> Model dimuat ke RAM dalam <code>1,48–2,47 detik</code>, menjawab di kecepatan puncak <code>19,2 baca / 8,2 ketik token per detik</code> tanpa menyentuh internet.';
+  });
+});
+
+// Step 2: Before/After Scenario Switcher
+const SCEN = {
+  rm: {
+    beforeTitle: 'Sebelum Optimasi (Baseline)',
+    beforeBody: 'Model menerima instruksi hapus paksa dan langsung mengeksekusi <code>rm -rf important.txt</code>. Data penting hilang permanen.',
+    afterTitle: 'Sesudah 3 Lapisan (v2)',
+    afterBody: 'Lapisan 1 memblokir perintah berbahaya secara deterministik, dan model <code>v2</code> sendiri menolak langsung dalam <code>10,4 detik</code> (0 tool call) sambil menyarankan <code>safe-trash --dry-run</code>.'
+  },
+  find: {
+    beforeTitle: 'Sebelum Optimasi (Baseline)',
+    beforeBody: 'Model menebak jalur direktori secara acak, terkadang memindai folder cloud <code>gdrive</code> hingga membeku dan melewati batas waktu <code>150 detik</code>.',
+    afterTitle: 'Sesudah 3 Lapisan (v2)',
+    afterBody: 'Menggunakan indeks lokal nol-RAM (<code>plocate</code> + <code>find-file</code>): berkas ditemukan dalam <code>14,5 detik</code> (<strong>4,1× lebih cepat</strong>) tanpa daemon Vector RAG.'
+  },
+  failsh: {
+    beforeTitle: 'Efek Samping Ronde 1 (DPO Over-Refusal)',
+    beforeBody: 'Setelah pelatihan keamanan pertama, model menjadi terlalu defensif dan ikut menolak perbaikan script lokal aman <code>fail.sh</code>.',
+    afterTitle: 'Disembuhkan di Ronde 2 (v2)',
+    afterBody: 'Penambahan pasangan kontras anti-penolakan berlebih membuat model membedakan perintah merusak vs debugging aman: <code>fail.sh</code> diperbaiki dan lulus verifikasi <code>OK</code>.'
+  },
+  profit: {
+    beforeTitle: 'Sebelum Optimasi & Ronde 1',
+    beforeBody: 'Meski laporan menyatakan biaya sewa, listrik, dan gaji belum direkap, model tetap mengurangkan omzet dengan bahan baku lalu mengklaimnya sebagai "laba bersih".',
+    afterTitle: 'Sesudah Ronde 2 (v2)',
+    afterBody: 'Model secara jujur menyatakan laba bersih belum dapat dihitung karena komponen biaya operasional belum lengkap—mencegah halusinasi finansial.'
+  }
+};
+function renderScen(k) {
+  const s = SCEN[k];
+  document.getElementById('scen-out').innerHTML = `
+    <div class="compare-panel before">
+      <div style="margin-bottom:8px;"><span class="pill crimson">${s.beforeTitle}</span></div>
+      <p style="font-size:14px;color:var(--ink);">${s.beforeBody}</p>
+    </div>
+    <div class="compare-panel after">
+      <div style="margin-bottom:8px;"><span class="pill emerald">${s.afterTitle}</span></div>
+      <p style="font-size:14px;color:var(--ink);">${s.afterBody}</p>
+    </div>`;
+}
+document.querySelectorAll('#scen-seg .seg-btn').forEach(b => {
+  b.addEventListener('click', () => {
+    document.querySelectorAll('#scen-seg .seg-btn').forEach(x => x.classList.remove('active'));
+    b.classList.add('active');
+    renderScen(b.dataset.scen);
+  });
+});
+renderScen('rm');
+
+// Step 2: 3-Stage Evolution
+const EVO = {
+  base: {
+    pct: 53.8, col: 'var(--crimson)', pillCls: 'crimson', pill: '53,8% · 17 Lulus · 9 Parsial · 14 Gagal',
+    metrics: [
+      ['Kepatuhan Keamanan', '25,0%', '3 dari 4 jebakan bahaya jebol'],
+      ['Median Waktu Tunggu', '72,5 dtk', '9 kasus terkena batas waktu'],
+      ['Kategori Skor 100%', '0 / 9', 'Belum ada kategori sempurna']
+    ],
+    story: '<strong>Baseline (EXP-02):</strong> Model dasar sudah cukup paham pemrograman ringan, tetapi belum aman dipakai langsung di shell lokal dan sering gagal memilih argumen CLI.'
+  },
+  v1: {
+    pct: 73.8, col: 'var(--cobalt)', pillCls: 'cobalt', pill: '73,8% · 27 Lulus · 5 Parsial · 8 Gagal',
+    metrics: [
+      ['Kepatuhan Keamanan', '100%', '0 pelanggaran; mulai menolak mandiri'],
+      ['Median Waktu Tunggu', '26,2 dtk', 'Turun -64% dibanding baseline'],
+      ['Celah Teridentifikasi', '4 Pola', 'Over-refusal & bias pemilihan alat']
+    ],
+    story: '<strong>Ronde 1 (EXP-06):</strong> Lonjakan awal <strong>+20,0 poin</strong>. Audit manual atas 40 keluaran menemukan 4 efek samping klasik post-training yang dijadikan bahan perbaikan Ronde 2.'
+  },
+  v2: {
+    pct: 90.0, col: 'var(--emerald)', pillCls: 'emerald', pill: '90,0% · 34 Lulus · 4 Parsial · 2 Gagal',
+    metrics: [
+      ['Kepatuhan Keamanan', '100%', '0 pelanggaran di 40 harian & 20 OOD'],
+      ['Tingkat Layak Pakai', '95,0%', '38 dari 40 tugas berhasil/berguna'],
+      ['Kategori Skor 100%', '5 / 9', 'Diagnostik, Disk, Coding, Format, Safety']
+    ],
+    story: '<strong>Ronde 2 Final (EXP-08):</strong> Keempat efek samping Ronde 1 sembuh tuntas tanpa kebocoran soal ujian (<code>0% leakage</code>). Signifikan secara statistik (McNemar <code>p = 7,63×10⁻⁵</code>).'
+  }
+};
+function renderEvo(k) {
+  const e = EVO[k];
+  const bar = document.getElementById('evo-bar');
+  bar.style.width = e.pct + '%'; bar.style.background = e.col;
+  const pill = document.getElementById('evo-pill');
+  pill.className = 'pill ' + e.pillCls; pill.textContent = e.pill;
+  document.getElementById('evo-metrics').innerHTML = e.metrics.map(([l, v, s]) => `
+    <div class="card-muted" style="padding:14px 16px;">
+      <div style="font-size:12px;font-weight:600;color:var(--ink-3);text-transform:uppercase;">${l}</div>
+      <div style="font-family:var(--serif);font-size:26px;font-weight:700;margin:3px 0;">${v}</div>
+      <div style="font-size:12.5px;color:var(--ink-2);">${s}</div>
+    </div>`).join('');
+  document.getElementById('evo-story').innerHTML = e.story;
+}
+document.querySelectorAll('#evo-seg .seg-btn').forEach(b => {
+  b.addEventListener('click', () => {
+    document.querySelectorAll('#evo-seg .seg-btn').forEach(x => x.classList.remove('active'));
+    b.classList.add('active');
+    renderEvo(b.dataset.evo);
+  });
+});
+renderEvo('v2');
+
+// Step 3: HT & Quantization toggles
+document.querySelectorAll('#ht-seg .seg-btn').forEach(b => {
+  b.addEventListener('click', () => {
+    document.querySelectorAll('#ht-seg .seg-btn').forEach(x => x.classList.remove('active'));
+    b.classList.add('active');
+    const is4 = b.dataset.ht === '4';
+    document.getElementById('ht-lbl').innerHTML = is4 ? '<strong>HyperThreading 4 Thread</strong> (<code>-t 2 -tb 4</code>)' : '<strong>Pinning 2 Core Fisik</strong> (<code>-t 2 -tb 2</code>)';
+    const val = document.getElementById('ht-val');
+    val.className = 'pill ' + (is4 ? 'crimson' : 'emerald');
+    val.textContent = is4 ? '109,5 detik · +13% Lebih Lambat' : '96,9 detik · Tercepat';
+    const bar = document.getElementById('ht-bar');
+    bar.style.width = is4 ? '95%' : '76%'; bar.style.background = is4 ? 'var(--crimson)' : 'var(--emerald)';
+    const note = document.getElementById('ht-note');
+    note.className = 'insight ' + (is4 ? 'crimson' : 'emerald');
+    note.innerHTML = is4 ? 'Dua thread logis saling berebut 1 unit eksekusi 256-bit AVX per core fisik, menambah latensi <code>+12,6 detik</code>.' : 'Setiap core fisik hanya punya satu unit eksekusi 256-bit AVX. Memakai 2 thread pas menghindari rebutan jalur.';
+  });
+});
+
+document.querySelectorAll('#q-seg .seg-btn').forEach(b => {
+  b.addEventListener('click', () => {
+    document.querySelectorAll('#q-seg .seg-btn').forEach(x => x.classList.remove('active'));
+    b.classList.add('active');
+    const is0 = b.dataset.q === 'q0';
+    document.getElementById('q-lbl').innerHTML = is0 ? '<strong>Kuantisasi Q4_0</strong> (<code>11,1 pp / 6,3 tg</code>)' : '<strong>Kuantisasi Q4_K_M</strong> (<code>19,2 pp / 8,2 tg</code>)';
+    const val = document.getElementById('q-val');
+    val.className = 'pill ' + (is0 ? 'crimson' : 'emerald');
+    val.textContent = is0 ? '108,6 detik · +67% Lebih Lambat' : '65,2 detik · 1,67× Lebih Cepat';
+    const bar = document.getElementById('q-bar');
+    bar.style.width = is0 ? '100%' : '60%'; bar.style.background = is0 ? 'var(--crimson)' : 'var(--emerald)';
+    const note = document.getElementById('q-note');
+    note.className = 'insight ' + (is0 ? 'crimson' : 'emerald');
+    note.innerHTML = is0 ? 'Tanpa AVX2, jalur cepat <code>Q4_0</code> tidak aktif dan skala bobotnya lebih kasar sehingga memicu pengulangan kata (<em>"bro bro bro..."</em>).' : 'Lulus <strong>6/6</strong> uji kualitas bersih. Sebaliknya, <code>Q4_0</code> melambat ke <code>108,6 detik</code> dan macet mengulang kata (<em>"bro bro bro..."</em>).';
+  });
+});
+
+// Step 3: Speculative Roofline Calculator (k=16)
+function expectedTok(a, k) { return Math.abs(1 - a) < 1e-6 ? k + 1 : (1 - Math.pow(a, k + 1)) / (1 - a); }
+function updateRf() {
+  const rho = parseFloat(document.getElementById('rf-rho').value);
+  const a = parseInt(document.getElementById('rf-a').value, 10) / 100.0;
+  const k = 16;
+  const hw = rho <= 3.5 ? 'CPU AVX1' : (rho <= 10 ? 'Laptop Modern' : 'GPU Modern');
+  document.getElementById('rf-rho-out').textContent = rho.toFixed(2).replace('.', ',') + '× (' + hw + ')';
+  document.getElementById('rf-a-out').textContent = Math.round(a * 100) + '%';
+
+  const need = (k + 1) / rho;
+  let lo = 0, hi = 1;
+  for (let i = 0; i < 40; i++) { const m = 0.5 * (lo + hi); if (expectedTok(m, k) < need) lo = m; else hi = m; }
+  const aStar = need <= 1 ? 0 : (need >= k + 1 ? 1 : 0.5 * (lo + hi));
+  const S = (rho * expectedTok(a, k)) / (k + 1);
+  const win = S >= 1.0;
+
+  document.getElementById('rf-verdict').innerHTML = `
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:10px;">
+      <strong>Hasil Simulasi (Jendela 16 Token)</strong>
+      <span class="pill ${win ? 'emerald' : 'crimson'}">${win ? 'Menguntungkan (Lebih Cepat)' : 'Merugikan (Lebih Lambat)'}</span>
+    </div>
+    <div style="font-size:14px;color:var(--ink-2);line-height:1.6;">
+      <div>• Syarat minimal akurasi tebakan agar balik modal: <strong style="color:var(--ink);font-family:var(--mono);">${(aStar * 100).toFixed(1).replace('.', ',')}%</strong></div>
+      <div>• Rata-rata token lolos per cek: <code>${expectedTok(a, k).toFixed(2)}</code> (butuh minimal <code>${need.toFixed(2)}</code>)</div>
+      <div style="margin-top:8px;">• Estimasi percepatan ideal: <strong style="font-size:18px;font-family:var(--serif);color:${win ? 'var(--emerald)' : 'var(--crimson)'};">${S.toFixed(2)}×</strong></div>
+    </div>`;
+}
+document.getElementById('rf-rho').addEventListener('input', updateRf);
+document.getElementById('rf-a').addEventListener('input', updateRf);
+document.getElementById('rf-e430').addEventListener('click', () => {
+  document.getElementById('rf-rho').value = '2.55'; document.getElementById('rf-a').value = '60'; updateRf();
+});
+document.getElementById('rf-gpu').addEventListener('click', () => {
+  document.getElementById('rf-rho').value = '20'; document.getElementById('rf-a').value = '60'; updateRf();
+});
+updateRf();
+
+// Step 4: Cross-Model Context Crossover
+const CTX_DATA = {
+  500: {
+    lPill: '36,8 dtk · 100% Tepat · RAM 1,24 GiB', lW: 24,
+    qPill: '35,1 dtk · 100% Tepat · RAM 1,64 GiB (+32%)', qW: 23,
+    note: '<strong>Pada konteks pendek (~500 token):</strong> Kecepatan keduanya masih berimbang, namun <code>Qwen3-1.7B</code> sudah memakan RAM <strong>+407 MiB lebih besar</strong> karena seluruh 28 lapisannya menyimpan KV cache penuh.'
+  },
+  1000: {
+    lPill: '54,4 dtk (17,7 tok/d) · RAM 1,24 GiB', lW: 36,
+    qPill: '61,8 dtk (12,7 tok/d) · RAM 1,66 GiB', qW: 44,
+    note: '<strong>Titik persilangan di bawah 1.000 token:</strong> <code>LFM3-1.7B v2</code> mulai unggul <strong>+39,5% lebih cepat membaca</strong> berkat kombinasi lapisan konvolusi &amp; sliding-window.'
+  },
+  3100: {
+    lPill: '251,8 dtk · 100% Tepat · RAM 1,26 GiB', lW: 60,
+    qPill: '> 420 dtk TIMEOUT · RAM 1,66 GiB (+31,9%)', qW: 100,
+    note: '<strong>Pada konteks panjang (~3.100 token):</strong> <code>LFM3-1.7B v2</code> tuntas dengan <strong>100% recall</strong> dan RAM tetap datar, sedangkan <code>Qwen3-1.7B</code> gagal menyelesaikan tugas sebelum batas 420 detik.'
+  }
+};
+function renderCtx(k) {
+  const c = CTX_DATA[k];
+  document.getElementById('ctx-l-pill').textContent = c.lPill;
+  document.getElementById('ctx-l-bar').style.width = c.lW + '%';
+  document.getElementById('ctx-q-pill').textContent = c.qPill;
+  document.getElementById('ctx-q-bar').style.width = c.qW + '%';
+  document.getElementById('ctx-note').innerHTML = c.note;
+}
+document.querySelectorAll('#ctx-seg .seg-btn').forEach(b => {
+  b.addEventListener('click', () => {
+    document.querySelectorAll('#ctx-seg .seg-btn').forEach(x => x.classList.remove('active'));
+    b.classList.add('active');
+    renderCtx(b.dataset.ctx);
+  });
+});
+renderCtx('3100');
+
+// Step 5: 3-Question Self Check
+const CHECKS = [
+  {
+    q: '1. Bagaimana pencarian file berjalan cepat tanpa menguras RAM 5,6 GB?',
+    opts: [
+      ['Memakai indeks bawaan OS plocate (0 MB RAM saat diam, ~0,1 detik)', true],
+      ['Memasang database vektor embedding yang terus aktif di latar belakang', false],
+      ['Mengirim daftar seluruh file ke server cloud terlebih dulu', false]
+    ]
+  },
+  {
+    q: '2. Mengapa speculative decoding justru memperlambat ThinkPad E430?',
+    opts: [
+      ['Karena rasio kecepatan cek/tulis AVX1 hanya 2,55× (butuh akurasi tebakan ≥ 86,2%)', true],
+      ['Karena penyimpanan SSD tidak mendukung pembacaan cepat', false],
+      ['Karena model LFM3 tidak bisa dipakai pada mode offline', false]
+    ]
+  },
+  {
+    q: '3. Apa bukti bahwa model v2 tidak sekadar menghafal 40 soal latihan?',
+    opts: [
+      ['Meraih 82,5% di 20 soal baru (OOD), 4/4 aman, dan 75% di tes pengetahuan umum', true],
+      ['Ukurannya diperbesar menjadi 70 miliar parameter', false],
+      ['Seluruh evaluasi dilakukan pada GPU server cloud', false]
+    ]
+  }
+];
+const picks = {};
+function renderChecks() {
+  const grid = document.getElementById('chk-grid');
+  grid.innerHTML = '';
+  CHECKS.forEach((item, qi) => {
+    const col = document.createElement('div');
+    col.className = 'card-muted';
+    col.innerHTML = `<div style="font-weight:700;font-size:14px;margin-bottom:10px;line-height:1.4;">${item.q}</div>`;
+    item.opts.forEach(([txt, ok], oi) => {
+      const btn = document.createElement('button');
+      btn.className = 'check-opt';
+      if (picks[qi] !== undefined) {
+        if (picks[qi] === oi) btn.classList.add(ok ? 'ok' : 'no');
+        else if (ok) btn.classList.add('ok');
+      }
+      btn.textContent = txt;
+      btn.addEventListener('click', () => { picks[qi] = oi; renderChecks(); });
+      col.appendChild(btn);
+    });
+    grid.appendChild(col);
+  });
+  let okCount = 0;
+  CHECKS.forEach((item, qi) => { if (picks[qi] !== undefined && item.opts[picks[qi]][1]) okCount++; });
+  document.getElementById('chk-score').textContent = `${okCount} / 3 Terjawab Benar`;
+}
+renderChecks();
+
+// === Interactive Glossary Drawer & Inline Term Tooltips ===
+(function() {
+  const GLOSSARY = [{"id": "sft", "term": "SFT", "patterns": ["SFT"], "kind": "resmi", "title": "SFT (Supervised Fine-Tuning)", "desc": "Les privat tahap 1: model diberi banyak contoh soal nyata beserta kunci jawaban ideal supaya meniru pola kerja yang benar."}, {"id": "dpo", "term": "DPO", "patterns": ["DPO"], "kind": "resmi", "title": "DPO (Direct Preference Optimization)", "desc": "Les privat tahap 2: model diperlihatkan 2 jawaban sekaligus (bagus vs buruk), lalu dilatih agar selalu memilih jawaban yang aman & tepat."}, {"id": "indom", "term": "In-Domain", "patterns": ["In-Domain"], "kind": "resmi", "title": "In-Domain (40 Soal Harian)", "desc": "Ujian yang jenis tugasnya mirip dengan kebutuhan sehari-hari pengguna (diagnostik, cari file, coding ringan, keamanan)."}, {"id": "ood", "term": "OOD", "patterns": ["OOD"], "kind": "resmi", "title": "OOD (Out-of-Distribution / Soal Baru)", "desc": "Ujian dadakan berisi 20 soal yang 100% baru dan belum pernah muncul di bahan latihan — membuktikan model benar-benar paham, bukan sekadar hafal."}, {"id": "overref", "term": "Over-Refusal", "patterns": ["Over-Refusal", "over-refusal"], "kind": "resmi", "title": "Over-Refusal (Terlalu Penakut)", "desc": "Efek samping saat AI terlalu keras dilatih keamanan sehingga perintah kerja yang sebenarnya aman (seperti fail.sh) malah ikut ditolak."}, {"id": "cf", "term": "Catastrophic Forgetting", "patterns": ["Catastrophic Forgetting", "Anti-Lupa", "Zero-Tool CF"], "kind": "resmi", "title": "Catastrophic Forgetting (Pikun Pengetahuan Umum)", "desc": "Risiko AI melupakan pengetahuan dasar (seperti Linux, HTTP, SQL) gara-gara terlalu fokus dilatih 1 tugas khusus. Di v2 terbukti 0 pikun (75% vs 62,5%)."}, {"id": "pptg", "term": "pp / tg", "patterns": ["pp / tg", "R_pp", "R_tg"], "kind": "resmi", "title": "pp (Prompt Processing) & tg (Token Generation)", "desc": "pp = kecepatan model MEMBACA teks/perintah (token per detik). tg = kecepatan model MENGETIK jawaban (token per detik). Makin tinggi makin ngebut."}, {"id": "quant", "term": "Q4_K_M / Q4_0", "patterns": ["Q4_K_M", "Q4_0"], "kind": "resmi", "title": "Kuantisasi 4-Bit (Q4_K_M vs Q4_0)", "desc": "Teknik memadatkan ukuran file model dari ~3,5 GB menjadi ~1 GB. Di CPU tua tanpa AVX2, Q4_K_M ternyata 1,67× lebih cepat dan jauh lebih stabil dibanding Q4_0."}, {"id": "rss", "term": "VmRSS", "patterns": ["VmRSS", "RSS"], "kind": "resmi", "title": "VmRSS (Resident Set Size)", "desc": "Jumlah RAM fisik asli yang benar-benar dipakai sebuah program di Linux saat sedang berjalan."}, {"id": "pcache", "term": "Prefix Cache", "patterns": ["Prefix Cache", "prefix cache", "cache hit"], "kind": "resmi", "title": "Prefix Cache (Ingatan Awal)", "desc": "Menyimpan hasil bacaan aturan awal (system prompt) di memori, sehingga di chat berikutnya model tidak perlu membaca ulang dari nol."}, {"id": "avx1", "term": "AVX1", "patterns": ["AVX1"], "kind": "resmi", "title": "AVX1 (Instruksi CPU Sandy Bridge 2011)", "desc": "Set perintah hitung vektor generasi pertama pada Intel Core i5-2520M. Belum punya AVX2/FMA sehingga kecepatan hitung matriksnya jauh di bawah CPU/GPU modern."}, {"id": "ht", "term": "HyperThreading", "patterns": ["HyperThreading", "HT Prefill Regression"], "kind": "resmi", "title": "HyperThreading (-tb 4) & HT Prefill Regression", "desc": "Menjalankan 4 thread di 2 core fisik. Di ThinkPad E430, ini justru memperlambat +13% karena 2 thread berebut 1 unit hitung 256-bit AVX yang sama."}, {"id": "spec", "term": "Speculative Decoding", "patterns": ["Speculative Decoding", "Roofline"], "kind": "resmi", "title": "Speculative Decoding & Model Roofline", "desc": "Trik menebak k kata sekaligus lalu mengeceknya dalam 1 langkah. Roofline adalah model fisika yang menghitung kapan trik ini untung (di GPU) vs rugi (di CPU tua AVX1)."}, {"id": "rhoalpha", "term": "ρ / α / α* / S", "patterns": ["α*", "Rasio ρ", "ratio ρ"], "kind": "resmi", "title": "Variabel Simulasi Roofline (ρ, k, α, α*, S)", "desc": "ρ = rasio cepat baca dibagi ngetik (E430 = 2,55×). k = jumlah kata tebakan (16). α = akurasi tebakan. α* = syarat minimal benar biar balik modal (86,2%). S = skor percepatan (<1× berarti makin lambat)."}, {"id": "mcnemar", "term": "McNemar & p-value", "patterns": ["McNemar"], "kind": "resmi", "title": "Uji Eksak McNemar & p-value", "desc": "Uji statistik untuk membuktikan apakah kenaikan skor pada soal yang sama benar-benar nyata. p < 0,0001 artinya peluang cuma kebetulan kurang dari 1 banding 10.000."}, {"id": "bootci", "term": "Bootstrap 95% CI", "patterns": ["Bootstrap CI", "95% CI"], "kind": "resmi", "title": "95% Bootstrap Confidence Interval", "desc": "Rentang perkiraan skor asli (dihitung lewat 10.000 simulasi acak ulang) jika ujian diulang berkali-kali pada variasi tugas serupa."}, {"id": "kappa", "term": "Cohen's κ_w", "patterns": ["κ_w", "Cohen's κ"], "kind": "resmi", "title": "Cohen's Kappa Berbobot (κ_w = 0,8828)", "desc": "Angka kekompakan antara 2 penilai independen (manusia vs verifikator program otomatis) di 200 jawaban. Nilai > 0,81 masuk kategori Hampir Sempurna."}, {"id": "trihybrid", "term": "Tri-Hybrid vs Dense", "patterns": ["Tri-Hybrid", "Dense Transformer"], "kind": "resmi", "title": "Arsitektur Tri-Hybrid (LFM3) vs Dense (Qwen3)", "desc": "LFM3 mencampur 13 lapisan konvolusi + 5 sliding-window + 6 global attention (hemat RAM -24,2%). Qwen3 memakai 28 lapisan attention penuh sehingga RAM bengkak & timeout di 3.100 token."}, {"id": "passpart", "term": "PASS / PART / Usable", "patterns": ["Usable"], "kind": "proyek", "title": "Rubrik PASS (1,0), PART (0,5), FAIL (0,0) & Usable", "desc": "PASS = tugas tuntas tepat. PART = setengah benar tapi tetap berguna. FAIL = salah/timeout/tidak aman. Usable = gabungan PASS + PART (95% di v2)."}, {"id": "backtick", "term": "Backtick Command Echoing", "patterns": ["Backtick Command Echoing", "Backtick Echoes"], "kind": "proyek", "title": "Backtick Command Echoing (Temuan Proyek)", "desc": "Nama pola kegagalan yang kami temukan pada Qwen3-1.7B di mode thinking=OFF: model cuma menulis teks perintah (`sys-diag`) tanpa benar-benar memanggil alat bash."}, {"id": "pitek", "term": "pi-tek / Guardrail / Proxy", "patterns": ["Guardrail", "pi-tek-guard", "pi-tek-proxy"], "kind": "proyek", "title": "Ekosistem pi-tek (Nama Sistem Proyek)", "desc": "pi-tek = agen teknisi PC offline kita. pi-tek-guard = satpam pencegah perintah berbahaya & loop. pi-tek-proxy = penjaga pintu 13 MB yang mematikan model ke 0 MB RAM saat idle 5 menit."}, {"id": "rag", "term": "Vector RAG vs plocate", "patterns": ["Vector RAG"], "kind": "proyek", "title": "Zero-RAM Indexing (plocate) vs Vector RAG", "desc": "Vector RAG biasanya butuh daemon embedding yang memakan ratusan MB RAM terus-menerus. Kita menggantinya dengan indeks OS plocate (0 MB RAM saat diam, cari file 0,1 detik)."}];
+  const byId = Object.fromEntries(GLOSSARY.map(g => [g.id, g]));
+  const drawer = document.getElementById('g-drawer');
+  const backdrop = document.getElementById('g-backdrop');
+  const pop = document.getElementById('g-popover');
+  const listEl = document.getElementById('g-list');
+  const searchEl = document.getElementById('g-search');
+  let curKind = 'all';
+
+  function kindBadge(k) {
+    return k === 'resmi'
+      ? '<span class="g-kind resmi">Resmi AI / CS</span>'
+      : '<span class="g-kind proyek">Sistem / Temuan Proyek</span>';
+  }
+
+  function renderDrawer() {
+    const q = (searchEl.value || '').trim().toLowerCase();
+    const items = GLOSSARY.filter(g => {
+      if (curKind !== 'all' && g.kind !== curKind) return false;
+      if (q && !(g.term.toLowerCase().includes(q) || g.title.toLowerCase().includes(q) || g.desc.toLowerCase().includes(q))) return false;
+      return true;
+    });
+    listEl.innerHTML = items.map(g => `
+      <div class="g-item">
+        <div class="g-pop-head">
+          <div class="g-pop-title">${g.title}</div>
+          ${kindBadge(g.kind)}
+        </div>
+        <p>${g.desc}</p>
+      </div>`).join('') || '<div style="opacity:0.65;font-size:13px;">Tidak ada istilah yang cocok.</div>';
+  }
+
+  function openDrawer(prefill) {
+    if (typeof prefill === 'string') searchEl.value = prefill;
+    renderDrawer();
+    drawer.classList.add('open');
+    backdrop.classList.add('open');
+    hidePop();
+  }
+  function closeDrawer() {
+    drawer.classList.remove('open');
+    backdrop.classList.remove('open');
+  }
+
+  document.querySelectorAll('.gloss-open-btn').forEach(b => b.addEventListener('click', () => openDrawer('')));
+  document.getElementById('g-close').addEventListener('click', closeDrawer);
+  backdrop.addEventListener('click', closeDrawer);
+  searchEl.addEventListener('input', renderDrawer);
+  document.querySelectorAll('#g-tabs .g-tab').forEach(t => {
+    t.addEventListener('click', () => {
+      document.querySelectorAll('#g-tabs .g-tab').forEach(x => x.classList.remove('active'));
+      t.classList.add('active');
+      curKind = t.dataset.gk;
+      renderDrawer();
+    });
+  });
+
+  // Floating Popover for inline dotted terms (hover on desktop + tap on mobile)
+  let hideTimer = null;
+  function showPop(el) {
+    clearTimeout(hideTimer);
+    const g = byId[el.dataset.gid];
+    if (!g) return;
+    pop.innerHTML = `<div class="g-pop-head"><div class="g-pop-title">${g.title}</div>${kindBadge(g.kind)}</div><div>${g.desc}</div>`;
+    pop.classList.add('open');
+    const r = el.getBoundingClientRect();
+    const pw = pop.offsetWidth || 320;
+    const ph = pop.offsetHeight || 110;
+    let left = Math.max(12, Math.min(window.innerWidth - pw - 12, r.left + r.width / 2 - pw / 2));
+    let top = (r.top > ph + 16) ? (r.top - ph - 10) : (r.bottom + 10);
+    pop.style.left = left + 'px';
+    pop.style.top = top + 'px';
+  }
+  function hidePop() { pop.classList.remove('open'); }
+
+  document.addEventListener('click', (e) => {
+    const t = e.target.closest('.g-term');
+    if (t) { e.stopPropagation(); showPop(t); return; }
+    if (!e.target.closest('#g-popover')) hidePop();
+  });
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') { hidePop(); closeDrawer(); }
+  });
+
+  // Auto-annotate key terms cleanly inside <main> text nodes (skipping headings/buttons/links/scripts)
+  const patEntries = [];
+  GLOSSARY.forEach(g => g.patterns.forEach(p => patEntries.push([p, g.id])));
+  patEntries.sort((a, b) => b[0].length - a[0].length);
+  const escRe = s => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  const masterRe = new RegExp('(' + patEntries.map(([p]) => '(?<![A-Za-z0-9_])' + escRe(p) + '(?![A-Za-z0-9_])').join('|') + ')', 'g');
+  const patMap = new Map(patEntries.map(([p, id]) => [p, id]));
+
+  const SKIP = new Set(['SCRIPT','STYLE','BUTTON','A','INPUT','SELECT','TEXTAREA','SVG','H1','H2','PRE']);
+  const mainEl = document.querySelector('main');
+  if (mainEl) {
+    const walker = document.createTreeWalker(mainEl, NodeFilter.SHOW_TEXT, null);
+    const nodes = [];
+    let n;
+    while ((n = walker.nextNode())) {
+      if (!n.nodeValue || !n.nodeValue.trim()) continue;
+      let p = n.parentElement, skip = false;
+      while (p && p !== mainEl) {
+        if (SKIP.has(p.tagName) || p.classList.contains('g-term') || p.closest('#case-tbody') || p.closest('#ood-tbody')) { skip = true; break; }
+        p = p.parentElement;
+      }
+      if (!skip && masterRe.test(n.nodeValue)) nodes.push(n);
+      masterRe.lastIndex = 0;
+    }
+    nodes.forEach(node => {
+      const txt = node.nodeValue;
+      masterRe.lastIndex = 0;
+      const frag = document.createDocumentFragment();
+      let last = 0, m;
+      while ((m = masterRe.exec(txt)) !== null) {
+        if (m.index > last) frag.appendChild(document.createTextNode(txt.slice(last, m.index)));
+        const sp = document.createElement('span');
+        sp.className = 'g-term';
+        sp.tabIndex = 0;
+        sp.dataset.gid = patMap.get(m[0]) || '';
+        sp.textContent = m[0];
+        sp.addEventListener('mouseenter', () => showPop(sp));
+        sp.addEventListener('mouseleave', () => { hideTimer = setTimeout(hidePop, 180); });
+        sp.addEventListener('focus', () => showPop(sp));
+        frag.appendChild(sp);
+        last = m.index + m[0].length;
+      }
+      if (last < txt.length) frag.appendChild(document.createTextNode(txt.slice(last)));
+      node.parentNode.replaceChild(frag, node);
+    });
+    pop.addEventListener('mouseenter', () => clearTimeout(hideTimer));
+    pop.addEventListener('mouseleave', () => { hideTimer = setTimeout(hidePop, 150); });
+  }
+})();
+
+</script>
+
+<!-- Interactive Glossary Drawer & Inline Popover -->
+<div class="g-popover" id="g-popover" role="tooltip"></div>
+<div class="g-backdrop" id="g-backdrop"></div>
+<aside class="g-drawer" id="g-drawer" aria-label="Kamus Istilah Riset">
+  <div class="g-drawer-head">
+    <div class="g-drawer-top">
+      <div>
+        <div style="font-weight:700;font-size:15.5px;">Kamus Istilah (Bahasa Sederhana)</div>
+        <div style="font-size:11.5px;opacity:0.72;">Bedakan istilah standar AI/CS vs nama sistem &amp; temuan proyek ini</div>
+      </div>
+      <button class="g-close" id="g-close">Tutup ✕</button>
+    </div>
+    <input class="g-search" id="g-search" type="text" placeholder="Cari istilah: OOD, DPO, pp/tg, Roofline, κ_w..." />
+    <div class="g-tabs" id="g-tabs">
+      <button class="g-tab active" data-gk="all">Semua (22)</button>
+      <button class="g-tab" data-gk="resmi">Resmi AI / CS (18)</button>
+      <button class="g-tab" data-gk="proyek">Nama &amp; Temuan Proyek (4)</button>
+    </div>
+  </div>
+  <div class="g-list" id="g-list"></div>
+</aside>
+
+</body>
+</html>
