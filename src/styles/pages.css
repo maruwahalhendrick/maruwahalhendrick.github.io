@@ -731,3 +731,17 @@
 .mh-key-metric-note {
   display: block;
 }
+
+/* Crisp direct background on active ELI5/Forensic button for WCAG AA contrast */
+.mh-depth-btn.active {
+  background-color: var(--mh-emerald);
+  color: var(--mh-paper) !important;
+}
+.mh-depth-slide.forensic ~ .mh-depth-btn.active {
+  background-color: var(--mh-brass-text);
+  color: var(--mh-paper) !important;
+}
+
+.mh-work-title-strip {
+  padding-top: 40px;
+}

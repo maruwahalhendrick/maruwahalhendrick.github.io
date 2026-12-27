@@ -102,33 +102,6 @@ export default function BenchmarkExplorer({ models, lang }: Props) {
   const ramGiB = parseFloat(ramCeiling);
   const ramCeilingMb = ramGiB * 1024;
 
-  useGSAP(
-    () => {
-      const ctx = gsap.context(() => {
-        const state = Flip.getState(document.querySelectorAll<HTMLElement>('.mh-bench-bar'));
-        // Trigger a flip on sort/config/ram changes so bars glide
-        gsap.to({}, { duration: 0.01, onComplete: () => {
-          Flip.from(state, {
-            duration: 0.5,
-            ease: 'power2.inOut',
-            absolute: true,
-          });
-        }});
-        // Animate bar widths on mount
-        document.querySelectorAll<HTMLElement>('.mh-bench-bar').forEach((bar) => {
-          const width = bar.dataset.width || '0';
-          gsap.fromTo(
-            bar,
-            { width: '0%' },
-            { width, duration: 0.6, ease: 'power2.out' },
-          );
-        });
-      });
-      return () => ctx.revert();
-    },
-    [configMode, ramCeiling, sortBy]
-  );
-
   const handleConfigToggle = useCallback((next: typeof configMode) => {
     setConfigMode(next);
   }, []);
@@ -144,7 +117,7 @@ export default function BenchmarkExplorer({ models, lang }: Props) {
   const handleCopy = useCallback(() => {
     const selected = sortedModels[0];
     if (!selected) return;
-    const cmd = MODEL_CMDS[selected.name]?.[configMode] || MODEL_CMDS[selected.name]?.default || '';
+    const cmd = getModelCmd(selected.name, configMode);
     if (!cmd) return;
     navigator.clipboard.writeText(cmd).then(() => {
       setCopyIcon('check');
@@ -158,16 +131,16 @@ export default function BenchmarkExplorer({ models, lang }: Props) {
   const getGenSpeed = (m: BenchmarkModelRow) =>
     configMode === CONFIG_OPTIMAL ? m.genTokSecOptimal : m.genTokSecDefault;
 
-  const getMaxBarWidth = () => {
-    const speeds = sortedModels.map((m) => getGenSpeed(m));
-    const max = Math.max(...speeds, 1);
-    return max;
-  };
-
   const computeBarWidth = (m: BenchmarkModelRow) => {
-    const max = getMaxBarWidth();
-    const val = getGenSpeed(m);
-    return Math.round((val / max) * 100);
+    if (sortBy === 'peakRam') {
+      const maxRam = Math.max(...sortedModels.map((x) => getPeakRam(x)), 1);
+      return Math.max(12, Math.round((getPeakRam(m) / maxRam) * 100));
+    }
+    if (sortBy === 'textScore') {
+      return Math.max(12, Math.round((m.textScore190 / 190) * 100));
+    }
+    const maxSpeed = Math.max(...sortedModels.map((x) => getGenSpeed(x)), 1);
+    return Math.max(12, Math.round((getGenSpeed(m) / maxSpeed) * 100));
   };
 
   const fitsInRam = (m: BenchmarkModelRow) => getPeakRam(m) <= ramCeilingMb;

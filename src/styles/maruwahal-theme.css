@@ -196,3 +196,89 @@ button, input {
     transition-duration: 0.01ms !important;
   }
 }
+
+/* ==========================================================================
+   FORCE ARCHIVAL LIGHT SCHEME & UNIFY META ASTRYX TOKENS
+   Guarantees WCAG AA (>= 4.5:1) contrast even when OS/browser is in Dark Mode
+   ========================================================================== */
+:root,
+html,
+html[data-theme="light"],
+[data-astryx-theme],
+[data-astryx-theme="neutral"] {
+  color-scheme: light !important;
+  --mh-brass-text: #6B4815;
+  --color-text-primary: var(--mh-ink) !important;
+  --color-text-secondary: var(--mh-ink-soft) !important;
+  --color-text-muted: var(--mh-ink-muted) !important;
+  --color-background-primary: var(--mh-paper) !important;
+  --color-background-secondary: var(--mh-paper-hi) !important;
+  --color-border: var(--mh-ink-hairline) !important;
+}
+
+.mh-app,
+.mh-top-nav,
+.mh-footer,
+.mh-home-page,
+.mh-page-shell {
+  color: var(--mh-ink);
+}
+
+/* Prevent browser dark-mode gray native button chrome */
+button {
+  background-color: transparent;
+  color: inherit;
+}
+
+button:not(:disabled):active {
+  transform: scale(0.98);
+}
+
+/* Ensure headings on Warm Linen ALWAYS use crisp dark ink */
+.mh-app h1,
+.mh-app h2,
+.mh-app h3,
+.mh-app h4,
+.mh-footer-line,
+.mh-footer-links a {
+  color: var(--mh-ink);
+}
+
+/* Preserve inverse linen ink strictly inside Deep Forest dark surfaces */
+.mh-forest-halftone,
+.mh-forest-halftone h1,
+.mh-forest-halftone h2,
+.mh-forest-halftone h3,
+.mh-stage-shell,
+.mh-stage-shell h1,
+.mh-stage-shell h2,
+.mh-stage-shell h3,
+.mh-artifact-bar,
+.mh-artifact-bar h1,
+.mh-hero-bottom {
+  color: var(--mh-inv-text);
+}
+
+.mh-btn-primary,
+.mh-hero-cta {
+  background-color: var(--mh-emerald);
+  color: var(--mh-paper);
+}
+
+.mh-lang-btn.active,
+.mh-filter-tab.active,
+.mh-bench-toggle.active {
+  background-color: var(--mh-emerald);
+  color: var(--mh-paper);
+}
+
+.mh-lab-link,
+.mh-scrubber-item {
+  background-color: transparent !important;
+  border: none;
+}
+
+.mh-work-number,
+.mh-scrubber-item.active .mh-scrubber-label {
+  color: var(--mh-brass-text) !important;
+}

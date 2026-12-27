@@ -202,7 +202,7 @@ function AppShell() {
 
 export default function App() {
   return (
-    <Theme theme={neutralTheme}>
+    <Theme theme={neutralTheme} mode="light">
       <HashRouter>
         <LangProvider>
           <AppShell />
