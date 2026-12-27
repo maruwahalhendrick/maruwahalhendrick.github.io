@@ -28,6 +28,7 @@ type Props = {
   syncedRepo?: SyncedRepo;
   lang: Lang;
   expanded: boolean;
+  pointerNorm?: { x: number; y: number };
   onToggleExpand: () => void;
   onOpenWork: (slug: string) => void;
   onOpenArtifact?: (artifactSlug: string) => void;
@@ -138,30 +139,30 @@ const latencyBarsSvg = () => `
   <rect width="640" height="340" fill="#0E2B1A" rx="4"/>
   <text x="20" y="30" fill="#EBE4D2" font-family="JetBrains Mono, monospace" font-size="12" font-weight="600" letter-spacing="0.06em">CPU throughput — 4 models (t/s)</text>
   <text x="20" y="46" fill="#B78946" font-family="JetBrains Mono, monospace" font-size="11">ThinkPad E430 · i5-2520M · llama.cpp b12606</text>
-  <g transform="translate(60, 60)">
-    <text x="0" y="-10" fill="#EBE4D2" font-family="JetBrains Mono, monospace" font-size="10" text-anchor="end">t/s</text>
-    <line x1="0" y1="0" x2="0" y2="220" stroke="#B78946" stroke-width="1.5"/>
-    <line x1="0" y1="220" x2="560" y2="220" stroke="#B78946" stroke-width="1.5"/>
-    <!-- bars -->
-    <g transform="translate(60, 0)">
-      <rect x="0" y="180" width="70" height="40" fill="url(#barGrad)" rx="2"/>
-      <text x="35" y="200" fill="#EBE4D2" font-family="JetBrains Mono, monospace" font-size="11" text-anchor="middle">LFM3</text>
-      <text x="35" y="216" fill="#B78946" font-family="JetBrains Mono, monospace" font-size="10" text-anchor="middle">7.02</text>
+  <g transform="translate(56, 74)">
+    <text x="-10" y="10" fill="#EBE4D2" font-family="JetBrains Mono, monospace" font-size="10" text-anchor="end">t/s</text>
+    <line x1="0" y1="0" x2="0" y2="210" stroke="#B78946" stroke-width="1.5"/>
+    <line x1="0" y1="210" x2="540" y2="210" stroke="#B78946" stroke-width="1.5"/>
+    <!-- proportional bars (max 8.5 t/s -> 200px) -->
+    <g transform="translate(46, 0)">
+      <rect x="0" y="28" width="76" height="182" fill="url(#barGrad)" rx="2"/>
+      <text x="38" y="18" fill="#DFBA78" font-family="JetBrains Mono, monospace" font-size="11" font-weight="700" text-anchor="middle">7.61</text>
+      <text x="38" y="232" fill="#EBE4D2" font-family="JetBrains Mono, monospace" font-size="11" text-anchor="middle">Qwen3-1.7B</text>
     </g>
-    <g transform="translate(170, 0)">
-      <rect x="0" y="164" width="70" height="56" fill="url(#barGrad)" rx="2"/>
-      <text x="35" y="184" fill="#EBE4D2" font-family="JetBrains Mono, monospace" font-size="11" text-anchor="middle">Qwen3</text>
-      <text x="35" y="200" fill="#B78946" font-family="JetBrains Mono, monospace" font-size="10" text-anchor="middle">7.61</text>
+    <g transform="translate(166, 0)">
+      <rect x="0" y="42" width="76" height="168" fill="url(#barGrad)" rx="2"/>
+      <text x="38" y="32" fill="#DFBA78" font-family="JetBrains Mono, monospace" font-size="11" font-weight="700" text-anchor="middle">7.02</text>
+      <text x="38" y="232" fill="#EBE4D2" font-family="JetBrains Mono, monospace" font-size="11" text-anchor="middle">LFM3-1.7B</text>
     </g>
-    <g transform="translate(280, 0)">
-      <rect x="0" y="195" width="70" height="25" fill="url(#barGrad)" rx="2"/>
-      <text x="35" y="215" fill="#EBE4D2" font-family="JetBrains Mono, monospace" font-size="11" text-anchor="middle">Qwen3.5</text>
-      <text x="35" y="231" fill="#B78946" font-family="JetBrains Mono, monospace" font-size="10" text-anchor="middle">5.82</text>
+    <g transform="translate(286, 0)">
+      <rect x="0" y="71" width="76" height="139" fill="url(#barGrad)" rx="2"/>
+      <text x="38" y="61" fill="#DFBA78" font-family="JetBrains Mono, monospace" font-size="11" font-weight="700" text-anchor="middle">5.82</text>
+      <text x="38" y="232" fill="#EBE4D2" font-family="JetBrains Mono, monospace" font-size="11" text-anchor="middle">Qwen3.5-2B</text>
     </g>
-    <g transform="translate(390, 0)">
-      <rect x="0" y="208" width="70" height="12" fill="url(#barGrad)" rx="2"/>
-      <text x="35" y="228" fill="#EBE4D2" font-family="JetBrains Mono, monospace" font-size="11" text-anchor="middle">Gemma4</text>
-      <text x="35" y="244" fill="#B78946" font-family="JetBrains Mono, monospace" font-size="10" text-anchor="middle">4.44</text>
+    <g transform="translate(406, 0)">
+      <rect x="0" y="104" width="76" height="106" fill="url(#barGrad)" rx="2"/>
+      <text x="38" y="94" fill="#DFBA78" font-family="JetBrains Mono, monospace" font-size="11" font-weight="700" text-anchor="middle">4.44</text>
+      <text x="38" y="232" fill="#EBE4D2" font-family="JetBrains Mono, monospace" font-size="11" text-anchor="middle">Gemma 4 E2B</text>
     </g>
   </g>
 </svg>
@@ -276,12 +277,14 @@ export default function SpatialVisualStage({
   syncedRepo,
   lang,
   expanded,
+  pointerNorm,
   onToggleExpand,
   onOpenWork,
   onOpenArtifact,
 }: Props) {
   const stageRef = useRef<HTMLDivElement>(null);
   const diagramRef = useRef<HTMLDivElement>(null);
+  const headerRef = useRef<HTMLDivElement>(null);
   const prevSlugRef = useRef<string | undefined>(undefined);
 
   useGSAP(
@@ -290,22 +293,31 @@ export default function SpatialVisualStage({
         typeof window !== 'undefined' &&
         window.matchMedia('(prefers-reduced-motion: reduce)').matches;
       if (prevSlugRef.current !== undefined && prevSlugRef.current !== work.slug && !reduced) {
-        // Emil Kowalski blur-bridged crossfade + crisp ease-out (zero ease-in!)
+        // Emil Kowalski crisp blur-bridged crossfade (<240ms, strong ease-out)
         gsap.fromTo(
           diagramRef.current,
-          { opacity: 0.25, scale: 0.97, filter: 'blur(4px)' },
-          { opacity: 1, scale: 1, filter: 'blur(0px)', duration: 0.24, ease: 'power3.out' }
+          { opacity: 0.2, scale: 0.97, filter: 'blur(4px)' },
+          { opacity: 1, scale: 1, filter: 'blur(0px)', duration: 0.22, ease: 'power3.out', overwrite: 'auto' }
+        );
+        gsap.fromTo(
+          headerRef.current,
+          { opacity: 0.35, y: 6 },
+          { opacity: 1, y: 0, duration: 0.2, ease: 'power3.out', overwrite: 'auto' }
         );
         gsap.fromTo(
           '.mh-aperture',
-          { scale: 0.92, opacity: 0.45 },
-          { scale: 1.04, opacity: 0, duration: 0.22, ease: 'power3.out' }
+          { scale: 0.94, opacity: 0.38 },
+          { scale: 1.03, opacity: 0, duration: 0.2, ease: 'power3.out', overwrite: 'auto' }
         );
       }
       prevSlugRef.current = work.slug;
     },
     { scope: stageRef, dependencies: [work.slug] }
   );
+
+  // Subtle GPU parallax on the diagram following pointer inside Works Index
+  const px = pointerNorm ? pointerNorm.x * 6 : 0;
+  const py = pointerNorm ? pointerNorm.y * 4 : 0;
 
   const handleToggleExpand = useCallback(() => {
     onToggleExpand();
@@ -333,18 +345,35 @@ export default function SpatialVisualStage({
       <div className="mh-crop-mark br" />
       <div className="mh-aperture" aria-hidden="true" />
       <div className="mh-stage-surface">
-        <button
-          type="button"
-          className="mh-expand-btn"
-          onClick={handleToggleExpand}
-          aria-expanded={expanded}
-        >
-          {expanded ? icons.close : icons.expand}
-          <span className="mh-mono" style={{ fontSize: '10px', marginLeft: 6 }}>
-            {expanded ? t(lang, 'close') : t(lang, 'expand')}
-          </span>
-        </button>
-        <div ref={diagramRef} className="mh-visual-diagram" dangerouslySetInnerHTML={{ __html: diagramSvg }} />
+        <div className="mh-stage-topbar">
+          <div ref={headerRef} className="mh-stage-live-header">
+            <span className="mh-stage-kicker mh-tabular">
+              {work.number} · {work.category.toUpperCase()} · {work.date}
+            </span>
+            <h3 className="mh-stage-title mh-serif">{work.title[lang]}</h3>
+            <p className="mh-stage-summary">{work.summary[lang]}</p>
+          </div>
+          <button
+            type="button"
+            className="mh-expand-btn"
+            onClick={handleToggleExpand}
+            aria-expanded={expanded}
+          >
+            {expanded ? icons.close : icons.expand}
+            <span className="mh-mono" style={{ fontSize: '10px', marginLeft: 6 }}>
+              {expanded ? t(lang, 'close') : t(lang, 'expand')}
+            </span>
+          </button>
+        </div>
+        <div
+          ref={diagramRef}
+          className="mh-visual-diagram"
+          style={{
+            transform: `translate3d(${px.toFixed(1)}px, ${py.toFixed(1)}px, 0)`,
+            transition: 'transform 180ms var(--mh-ease-out)',
+          }}
+          dangerouslySetInnerHTML={{ __html: diagramSvg }}
+        />
         <div className="mh-metrics-strip">
           {work.keyMetrics.map((m) => (
             <div key={m.label.en} className="mh-metric">
