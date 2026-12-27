@@ -31,16 +31,16 @@ const CACHED_REPOS = [
     topics: ['edge-ai', 'offline', 'llama-server', 'thinkpad', '0mb-idle', 'typescript']
   },
   {
-    name: 'qwen35-hermes-finetune',
-    fullName: 'maruwahalhendrick/qwen35-hermes-finetune',
-    description: 'Qwen3.5-2B Hermes-style fine-tuning recipe on Colab T4, merged to Q4_K_M GGUF for edge deployment.',
-    htmlUrl: 'https://github.com/maruwahalhendrick/qwen35-hermes-finetune',
-    homepage: null,
-    language: 'Python',
+    name: 'nemotron-gemini-compare',
+    fullName: 'maruwahalhendrick/nemotron-gemini-compare',
+    description: 'Comparison report of NVIDIA Nemotron 3 Ultra / 3.5 Super VL vs Google Gemini 3.8 Flash / 3.1 Pro across coding, reasoning, multimodal, cost, and speed.',
+    htmlUrl: 'https://github.com/maruwahalhendrick/nemotron-gemini-compare',
+    homepage: 'https://maruwahalhendrick.github.io/nemotron-gemini-compare/',
+    language: 'HTML',
     stars: 0,
     forks: 0,
-    updatedAt: '2026-11-18T00:00:00Z',
-    topics: ['qwen', 'fine-tune', 'hermes', 'colab', 'gguf', 'edge-ai']
+    updatedAt: '2026-12-20T04:31:03Z',
+    topics: ['nemotron', 'gemini', 'benchmark', 'llm-comparison']
   },
   {
     name: 'fashionia-nicole',

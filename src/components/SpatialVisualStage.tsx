@@ -184,35 +184,35 @@ const eli5CardsSvg = () => `
 </svg>
 `;
 
-// 5. LoRA / SFT Training Curve (Crisp white background)
+// 5. Nemotron vs Gemini Side-by-Side Comparison (Crisp white background, real numbers)
 const loraCurveSvg = () => `
-<svg viewBox="0 0 600 280" width="100%" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="SFT training and eval curve">
+<svg viewBox="0 0 600 280" width="100%" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Nemotron 3.5 Super VL vs Gemini 3.8 Flash and 3.1 Pro comparison">
   <rect width="600" height="280" fill="#FFFFFF" rx="4"/>
-  <text x="24" y="28" fill="#0A180F" font-family="JetBrains Mono, monospace" font-size="13" font-weight="700">Qwen3.5-2B Hermes SFT Pipeline (Colab T4)</text>
-  <text x="24" y="46" fill="#086B3E" font-family="JetBrains Mono, monospace" font-size="11">23-Minute LoRA Fine-Tune → FP16 Merge → Q4_K_M GGUF (1,222 MB)</text>
+  <text x="24" y="28" fill="#0A180F" font-family="JetBrains Mono, monospace" font-size="13" font-weight="700">Nemotron 3.5 Super VL vs Gemini 3.8 Flash / 3.1 Pro</text>
+  <text x="24" y="46" fill="#086B3E" font-family="JetBrains Mono, monospace" font-size="11">Open Weights Speed &amp; Cost vs Closed Frontier Accuracy</text>
 
-  <g stroke="#E6E4DD" stroke-width="1">
-    <line x1="68" y1="84" x2="564" y2="84"/>
-    <line x1="68" y1="132" x2="564" y2="132"/>
-    <line x1="68" y1="180" x2="564" y2="180"/>
-  </g>
-  <line x1="68" y1="74" x2="68" y2="228" stroke="#0A180F" stroke-width="1.5"/>
-  <line x1="68" y1="228" x2="564" y2="228" stroke="#0A180F" stroke-width="1.5"/>
+  <!-- Metric 1: SWE-bench Verified -->
+  <text x="24" y="84" fill="#0A180F" font-family="JetBrains Mono, monospace" font-size="11" font-weight="700">SWE-bench Verified</text>
+  <rect x="210" y="72" width="234" height="16" rx="2" fill="#086B3E"/>
+  <text x="454" y="84" fill="#0A180F" font-family="JetBrains Mono, monospace" font-size="10.5" font-weight="700">80.6% Gemini 3.1 Pro</text>
+  <rect x="210" y="92" width="206" height="16" rx="2" fill="#8A6229"/>
+  <text x="426" y="104" fill="#6B4815" font-family="JetBrains Mono, monospace" font-size="10.5" font-weight="600">71.1% Nemotron 3.5</text>
 
-  <g fill="#475569" font-family="JetBrains Mono, monospace" font-size="10" text-anchor="end">
-    <text x="60" y="88">95%</text>
-    <text x="60" y="136">75%</text>
-    <text x="60" y="184">50%</text>
-  </g>
+  <!-- Metric 2: GPQA Diamond -->
+  <text x="24" y="144" fill="#0A180F" font-family="JetBrains Mono, monospace" font-size="11" font-weight="700">GPQA Diamond</text>
+  <rect x="210" y="132" width="276" height="16" rx="2" fill="#086B3E"/>
+  <text x="494" y="144" fill="#0A180F" font-family="JetBrains Mono, monospace" font-size="10.5" font-weight="700">95.3% Flash</text>
+  <rect x="210" y="152" width="259" height="16" rx="2" fill="#8A6229"/>
+  <text x="477" y="164" fill="#6B4815" font-family="JetBrains Mono, monospace" font-size="10.5" font-weight="600">89.5% Nemotron</text>
 
-  <path d="M 88 212 C 180 184, 280 128, 392 102 C 455 88, 505 86, 544 85" fill="none" stroke="#086B3E" stroke-width="3"/>
-  <circle cx="392" cy="102" r="5.5" fill="#086B3E" stroke="#FFFFFF" stroke-width="2"/>
-  <rect x="330" y="114" width="210" height="24" rx="3" fill="#EEF7F2" stroke="#086B3E" stroke-width="1"/>
-  <text x="340" y="130" fill="#086B3E" font-family="JetBrains Mono, monospace" font-size="10.5" font-weight="700">Zero-Leakage Eval Peak</text>
+  <!-- Metric 3: Inference Speed (tok/s) -->
+  <text x="24" y="204" fill="#0A180F" font-family="JetBrains Mono, monospace" font-size="11" font-weight="700">Inference Speed</text>
+  <rect x="210" y="192" width="290" height="16" rx="2" fill="#086B3E"/>
+  <text x="508" y="204" fill="#086B3E" font-family="JetBrains Mono, monospace" font-size="10.5" font-weight="700">375.5 t/s</text>
+  <rect x="210" y="212" width="66" height="16" rx="2" fill="#475569"/>
+  <text x="284" y="224" fill="#334155" font-family="JetBrains Mono, monospace" font-size="10.5" font-weight="600">84 t/s Gemini 3.8 Flash</text>
 
-  <text x="88" y="252" fill="#475569" font-family="JetBrains Mono, monospace" font-size="10">Base Model</text>
-  <text x="320" y="252" fill="#475569" font-family="JetBrains Mono, monospace" font-size="10" text-anchor="middle">SFT Round 1–2</text>
-  <text x="544" y="252" fill="#475569" font-family="JetBrains Mono, monospace" font-size="10" text-anchor="end">Merged Q4_K_M</text>
+  <text x="24" y="260" fill="#475569" font-family="JetBrains Mono, monospace" font-size="10">Input price / 1M: Nemotron 3.5 $0.15 · Gemini 3.8 Flash $0.75 · Gemini 3.1 Pro $2.00</text>
 </svg>
 `;
 

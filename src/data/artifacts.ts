@@ -32,5 +32,21 @@ export const ARTIFACTS: ArtifactItem[] = [
     relatedWorkSlug: 'pi-tek-edge-agent',
     date: '2026-11-24',
     formatLabel: 'Standalone HTML'
+  },
+  {
+    slug: 'nemotron-gemini-compare',
+    title: {
+      en: 'Nemotron vs Gemini Model Comparison',
+      id: 'Perbandingan Model AI: Nemotron vs Gemini'
+    },
+    description: {
+      en: 'Published December 20, 2026 comparison of NVIDIA Nemotron 3 Ultra / 3.5 Super VL vs Google Gemini 3.8 Flash / 3.1 Pro across specs, coding, reasoning, multimodal, pricing, and throughput.',
+      id: 'Laporan perbandingan 20 Desember 2026 antara NVIDIA Nemotron 3 Ultra / 3.5 Super VL dan Google Gemini 3.8 Flash / 3.1 Pro mencakup spesifikasi, coding, reasoning, multimodal, harga, dan kecepatan.'
+    },
+    filePath: './artifacts/nemotron_gemini_compare.html',
+    fileSizeLabel: '14 KB',
+    relatedWorkSlug: 'nemotron-gemini-compare',
+    date: '2026-12-20',
+    formatLabel: 'Standalone HTML'
   }
 ];

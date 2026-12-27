@@ -4,7 +4,7 @@
     <title>Maruwahal Hendrick — Open R&amp;D</title>
     <link>https://maruwahalhendrick.github.io/maruwahal-open-rd</link>
     <description>Independent Open R&amp;D: edge AI, offline language models, deterministic systems on legacy hardware.</description>
-    <lastBuildDate>Sun, 27 Dec 2026 13:36:50 GMT</lastBuildDate>
+    <lastBuildDate>Sun, 27 Dec 2026 14:10:31 GMT</lastBuildDate>
     <managingEditor>Maruwahal Hendrick</managingEditor>
     <webMaster>Maruwahal Hendrick</webMaster>
     <atom:link href="https://maruwahalhendrick.github.io/maruwahal-open-rd/rss.xml" rel="self" type="application/rss+xml" />
@@ -42,20 +42,12 @@
     <category>ELI5</category><category>pi-tek</category><category>offline-ai</category><category>storybook</category><category>visual-guide</category>
   </item>
   <item>
-    <title>Qwen3.5-2B Hermes-Style Fine-Tune</title>
-    <link>https://github.com/maruwahalhendrick/qwen35-hermes-finetune</link>
-    <guid isPermaLink="true">https://github.com/maruwahalhendrick/qwen35-hermes-finetune</guid>
-    <pubDate>Wed, 18 Nov 2026 00:00:00 GMT</pubDate>
-    <description>Fine-tuning recipe for Qwen3.5-2B using Hermes-style system prompting on Colab T4. Training pipeline: FP16 merge → Q4_K_M quantization. Output model optimized for edge deployment on CPU-only hardware with tool-calling and system instruction following.</description>
-    <category>Qwen3.5-2B</category><category>fine-tune</category><category>Hermes</category><category>Colab T4</category><category>Q4_K_M</category><category>GGUF</category>
-  </item>
-  <item>
-    <title>Deterministic Motion Paintings</title>
-    <link>https://maruwahalhendrick.github.io/maruwahal-open-rd/works/deterministic-motion-paintings</link>
-    <guid isPermaLink="true">https://maruwahalhendrick.github.io/maruwahal-open-rd/works/deterministic-motion-paintings</guid>
-    <pubDate>Sun, 15 Nov 2026 00:00:00 GMT</pubDate>
-    <description>Deterministic generative art system producing motion paintings with fixed seeds and reproducible output. Features astrolabe grid compositions, brass/copper hardware aesthetics, and archival risograph textures. No AI models involved — pure code-driven animation.</description>
-    <category>generative-art</category><category>deterministic</category><category>motion-painting</category><category>astrolabe</category><category>code-driven</category>
+    <title>Nemotron vs Gemini: Open vs Closed Frontier Benchmark</title>
+    <link>https://github.com/maruwahalhendrick/nemotron-gemini-compare</link>
+    <guid isPermaLink="true">https://github.com/maruwahalhendrick/nemotron-gemini-compare</guid>
+    <pubDate>Sun, 20 Dec 2026 00:00:00 GMT</pubDate>
+    <description>Structured comparison of NVIDIA open-weight models (Nemotron 3 Ultra 550B/55B, Nemotron 3.5 Super VL 120B/12B) against Google closed models (Gemini 3.8 Flash, Gemini 3.1 Pro). Compares coding, reasoning, multimodal scores, inference speed, and API pricing.</description>
+    <category>Nemotron</category><category>Gemini</category><category>benchmark</category><category>MoE</category><category>open-weights</category><category>comparison</category>
   </item>
   <item>
     <title>DeltaNet `--cache-ram 0` fixes Qwen3.5-2B RAM bloat</title>

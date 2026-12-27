@@ -267,96 +267,63 @@ export const WORKS: WorkItem[] = [
     ]
   },
   {
-    slug: 'qwen35-hermes-finetune',
+    slug: 'nemotron-gemini-compare',
     number: '05',
     category: 'paper',
-    hasInteractiveArtifact: false,
-    repoName: 'qwen35-hermes-finetune',
-    repoUrl: 'https://github.com/maruwahalhendrick/qwen35-hermes-finetune',
-    liveUrl: undefined,
-    date: '2026-11-18',
+    hasInteractiveArtifact: true,
+    artifactSlug: 'nemotron-gemini-compare',
+    repoName: 'nemotron-gemini-compare',
+    repoUrl: 'https://github.com/maruwahalhendrick/nemotron-gemini-compare',
+    liveUrl: 'https://maruwahalhendrick.github.io/nemotron-gemini-compare/',
+    date: '2026-12-20',
     title: {
-      en: 'Qwen3.5-2B Hermes-Style Fine-Tune',
-      id: 'Fine-Tune Qwen3.5-2B Gaya Hermes'
+      en: 'Nemotron vs Gemini: Open vs Closed Frontier Benchmark',
+      id: 'Perbandingan Model AI: Nemotron vs Gemini'
     },
     subtitle: {
-      en: 'Colab T4 fine-tuning recipe for Qwen3.5-2B with Hermes-style system prompting, merged to Q4_K_M GGUF',
-      id: 'Resep fine-tuning Colab T4 untuk Qwen3.5-2B dengan system prompting gaya Hermes, digabung ke Q4_K_M GGUF'
+      en: 'Nemotron 3 Ultra & 3.5 Super VL vs Gemini 3.8 Flash & 3.1 Pro across coding, reasoning, multimodal, cost, and speed',
+      id: 'Nemotron 3 Ultra & 3.5 Super VL vs Gemini 3.8 Flash & 3.1 Pro pada coding, reasoning, multimodal, biaya, dan kecepatan'
     },
     summary: {
-      en: 'Fine-tuning recipe for Qwen3.5-2B using Hermes-style system prompting on Colab T4. Training pipeline: FP16 merge → Q4_K_M quantization. Output model optimized for edge deployment on CPU-only hardware with tool-calling and system instruction following.',
-      id: 'Resep fine-tuning Qwen3.5-2B menggunakan system prompting gaya Hermes pada Colab T4. Pipeline pelatihan: FP16 merge → quantisasi Q4_K_M. Model output dioptimalkan untuk deployment edge pada hardware CPU-only dengan pemanggilan alat dan pengikutan instruksi sistem.'
+      en: 'Structured comparison of NVIDIA open-weight models (Nemotron 3 Ultra 550B/55B, Nemotron 3.5 Super VL 120B/12B) against Google closed models (Gemini 3.8 Flash, Gemini 3.1 Pro). Compares coding, reasoning, multimodal scores, inference speed, and API pricing.',
+      id: 'Perbandingan terstruktur model open-weight NVIDIA (Nemotron 3 Ultra 550B/55B, Nemotron 3.5 Super VL 120B/12B) melawan model tertutup Google (Gemini 3.8 Flash, Gemini 3.1 Pro) dari sisi coding, reasoning, multimodal, kecepatan, dan biaya.'
     },
-    tags: ['Qwen3.5-2B', 'fine-tune', 'Hermes', 'Colab T4', 'Q4_K_M', 'GGUF'],
-    headlineStat: '23-minute Colab T4 recipe',
-    hardwareTarget: 'Colab T4 GPU → Q4_K_M GGUF for CPU-only deployment',
-    bibtex: '@software{maruwahal2026qwen35hermes,\n  title={Qwen3.5-2B Hermes-Style Fine-Tune},\n  author={Maruwahal Hendrick},\n  year={2026},\n  url={https://github.com/maruwahalhendrick/qwen35-hermes-finetune}\n}',
-    installCmd: 'git clone https://github.com/maruwahalhendrick/qwen35-hermes-finetune.git\ncd qwen35-hermes-finetune',
+    tags: ['Nemotron', 'Gemini', 'benchmark', 'MoE', 'open-weights', 'comparison'],
+    headlineStat: '375.5 tok/s · 5× cheaper input',
+    hardwareTarget: 'Cloud & Open-Weight API Comparison (1M Context)',
+    bibtex: '@misc{maruwahal2026nemotrongemini,\n  title={AI Model Comparison: Nemotron 3 Ultra / 3.5 Super VL vs Gemini 3.8 Flash / 3.1 Pro},\n  author={Maruwahal Hendrick},\n  year={2026},\n  url={https://github.com/maruwahalhendrick/nemotron-gemini-compare}\n}',
     keyMetrics: [
-      { label: { en: 'Training time', id: 'Waktu pelatihan' }, value: '23 min' },
-      { label: { en: 'Hardware', id: 'Perangkat keras' }, value: 'Colab T4', note: { en: 'FP16 merge → Q4_K_M', id: 'FP16 merge → Q4_K_M' } },
-      { label: { en: 'Output quant', id: 'Output quant' }, value: 'Q4_K_M GGUF', note: { en: '~1,222 MB', id: '~1,222 MB' } }
+      { label: { en: 'Fastest speed', id: 'Kecepatan tertinggi' }, value: '375.5 tok/s', note: { en: 'Nemotron 3.5 Super VL (4.5×)', id: 'Nemotron 3.5 Super VL (4,5×)' } },
+      { label: { en: 'Lowest input cost', id: 'Biaya input termurah' }, value: '$0.15 / 1M', note: { en: '5× cheaper than Gemini 3.8 Flash', id: '5× lebih murah dari Gemini 3.8 Flash' } },
+      { label: { en: 'Top SWE-bench', id: 'SWE-bench tertinggi' }, value: '80.6%', note: { en: 'Gemini 3.1 Pro (80.0% Flash)', id: 'Gemini 3.1 Pro (80,0% Flash)' } },
+      { label: { en: 'Top GPQA Diamond', id: 'GPQA Diamond tertinggi' }, value: '95.3%', note: { en: 'Gemini 3.8 Flash vs 89.52%', id: 'Gemini 3.8 Flash vs 89,52%' } }
     ],
     visualKind: 'lora-curve',
     sections: [
       {
-        id: 'method',
-        heading: { en: 'Fine-tuning method', id: 'Metode fine-tuning' },
+        id: 'coding-reasoning',
+        heading: { en: 'Raw performance: Coding & reasoning', id: 'Performa mentah: Coding & reasoning' },
         eli5: {
-          en: 'We took the Qwen3.5-2B model and taught it to follow Hermes-style system instructions using a Colab T4 GPU. The result is a model that is good at using tools and following system directions, then compressed to Q4_K_M so it can run on old laptops.',
-          id: 'Kami mengambil model Qwen3.5-2B dan mengajarinya untuk mengikuti instruksi sistem gaya Hermes menggunakan GPU Colab T4. Hasilnya adalah model yang baik dalam menggunakan alat dan mengikuti arahan sistem, lalu dikompresi ke Q4_K_M sehingga dapat berjalan di laptop lama.'
+          en: 'Google Gemini 3.8 Flash and Gemini 3.1 Pro score noticeably higher on hard coding, terminal tasks, and science reasoning. They are stronger when you need maximum accuracy on difficult tasks.',
+          id: 'Google Gemini 3.8 Flash dan Gemini 3.1 Pro unggul jelas pada tugas coding sulit, terminal, dan penalaran sains. Keduanya lebih kuat saat akurasi maksimal menjadi prioritas utama.'
         },
         forensic: {
-          en: 'Training pipeline on Colab T4: LoRA fine-tune on Hermes-style system prompt dataset, FP16 merge of adapter weights, then Q4_K_M quantization via llama.cpp. Output GGUF ~1,222 MB. Optimized for tool-calling and system instruction following on CPU-only edge hardware. See posttrain/COLAB_T4_GUIDE.md for the exact 23-minute recipe.',
-          id: 'Pipeline pelatihan pada Colab T4: LoRA fine-tune pada dataset system prompt gaya Hermes, FP16 merge bobot adapter, lalu quantisasi Q4_K_M melalui llama.cpp. Output GGUF ~1,222 MB. Dioptimalkan untuk pemanggilan alat dan pengikutan instruksi sistem pada perangkat keras edge CPU-only. Lihat posttrain/COLAB_T4_GUIDE.md untuk resep 23 menit yang tepat.'
+          en: 'Gemini 3.1 Pro leads SWE-bench Verified (80.6%) and SWE-bench Pro (54.2%), while Gemini 3.8 Flash leads Terminal-Bench 2.1 (89.4%), GPQA Diamond (95.3%), HLE (54.9%), and LiveBench Coding (73.3 vs 33.7). Nemotron 3.5 Super VL reaches 71.10% SWE-bench Verified and 89.52% GPQA Diamond despite having only 12B active parameters.',
+          id: 'Gemini 3.1 Pro memimpin SWE-bench Verified (80,6%) dan SWE-bench Pro (54,2%), sedangkan Gemini 3.8 Flash memimpin Terminal-Bench 2.1 (89,4%), GPQA Diamond (95,3%), HLE (54,9%), dan LiveBench Coding (73,3 vs 33,7). Nemotron 3.5 Super VL mencapai 71,10% SWE-bench Verified dan 89,52% GPQA Diamond meski hanya mengaktifkan 12B parameter.'
         },
         diagramType: 'lora-curve'
-      }
-    ]
-  },
-  {
-    slug: 'deterministic-motion-paintings',
-    number: '06',
-    category: 'interactive',
-    hasInteractiveArtifact: false,
-    repoName: undefined,
-    repoUrl: undefined,
-    liveUrl: undefined,
-    date: '2026-11-15',
-    title: {
-      en: 'Deterministic Motion Paintings',
-      id: 'Lukisan Gerak Deterministik'
-    },
-    subtitle: {
-      en: 'Code-generated generative art: deterministic animation system with astrolabe grid and brass/copper hardware aesthetics',
-      id: 'Seni generatif generated by code: sistem animasi deterministik dengan grid astrolabe dan estetika hardware brass/tembaga'
-    },
-    summary: {
-      en: 'Deterministic generative art system producing motion paintings with fixed seeds and reproducible output. Features astrolabe grid compositions, brass/copper hardware aesthetics, and archival risograph textures. No AI models involved — pure code-driven animation.',
-      id: 'Sistem seni generatif deterministik yang menghasilkan lukisan gerak dengan seed tetap dan output yang dapat direproduksi. Fitur komposisi grid astrolabe, estetika hardware brass/tembaga, dan tekstur risograph arsip. Tidak ada model AI yang terlibat — animasi driven by code murni.'
-    },
-    tags: ['generative-art', 'deterministic', 'motion-painting', 'astrolabe', 'code-driven'],
-    headlineStat: 'Code-driven, no AI',
-    hardwareTarget: 'Any modern browser with Canvas 2D / WebGL',
-    keyMetrics: [
-      { label: { en: 'AI models used', id: 'Model AI yang digunakan' }, value: '0', note: { en: 'Pure code-driven animation', id: 'Animasi driven by code murni' } },
-      { label: { en: 'Deterministic seed', id: 'Seed deterministik' }, value: 'Fixed', note: { en: 'Reproducible output', id: 'Output yang dapat direproduksi' } },
-      { label: { en: 'Visual style', id: 'Gaya visual' }, value: 'Astrolabe grid', note: { en: 'Brass / copper / risograph', id: 'Brass / tembaga / risograph' } }
-    ],
-    visualKind: 'astrolabe-grid',
-    sections: [
+      },
       {
-        id: 'system',
-        heading: { en: 'Deterministic animation system', id: 'Sistem animasi deterministik' },
+        id: 'cost-speed-openness',
+        heading: { en: 'Cost, speed & open-weight trade-offs', id: 'Biaya, kecepatan & trade-off open-weight' },
         eli5: {
-          en: 'These paintings are made by code, not by AI. Every time you run the same code with the same starting number (seed), you get the exact same picture. The art uses astrolabe grids and brass/copper colors to look like old scientific instruments.',
-          id: 'Lukisan ini dibuat oleh code, bukan oleh AI. Setiap kali Anda menjalankan code yang sama dengan angka awal (seed) yang sama, Anda mendapatkan gambar yang sama persis. Seni menggunakan grid astrolabe dan warna brass/tembaga untuk terlihat seperti alat ilmiah lama.'
+          en: 'NVIDIA Nemotron 3.5 Super VL is roughly 4.5 times faster and 5 times cheaper per input token than Gemini 3.8 Flash — plus its weights are open, so you can self-host or fine-tune it for high-volume workflows.',
+          id: 'NVIDIA Nemotron 3.5 Super VL sekitar 4,5 kali lebih cepat dan 5 kali lebih murah per token input dibanding Gemini 3.8 Flash — ditambah bobotnya terbuka (OpenMDW 1.1) sehingga bisa di-host sendiri untuk volume tinggi.'
         },
         forensic: {
-          en: 'Deterministic motion painting system using Canvas 2D / WebGL with fixed PRNG seeds. Composition engine places astrolabe grid elements with brass (#B78946) and copper accents over Warm Linen (#EBE4D2) background with archival risograph grain. Output is fully reproducible given the same seed. No LLM, no diffusion model, no external assets.',
-          id: 'Sistem lukisan gerak deterministik menggunakan Canvas 2D / WebGL dengan PRNG seed tetap. Mesin komposisi menempatkan elemen grid astrolabe dengan aksen brass (#B78946) dan copper di latar Warm Linen (#EBE4D2) dengan tekstur risograph arsip. Output sepenuhnya dapat direproduksi dengan seed yang sama. Tidak ada LLM, tidak ada model difusi, tidak ada aset eksternal.'
-        },
-        diagramType: 'motion-grid'
+          en: 'Nemotron 3.5 Super VL (120B total / 12B active MoE + Mamba-Transformer, distilled from Nemotron 3 Ultra 550B/55B) runs at 375.5 tok/s vs 84 tok/s on Gemini 3.8 Flash, priced at $0.15/$0.50 per 1M tokens vs $0.75/$3.75 (Flash) and $2.00/$12.00 (Pro). Note: some published benchmarks use different evaluation harnesses (e.g. Terminal-Bench 2.1 vs 2.0), so raw deltas require harness awareness.',
+          id: 'Nemotron 3.5 Super VL (120B total / 12B aktif MoE + Mamba-Transformer, distilasi dari Nemotron 3 Ultra 550B/55B) melaju di 375,5 tok/s dibanding 84 tok/s pada Gemini 3.8 Flash, dengan harga $0,15/$0,50 per 1M token dibanding $0,75/$3,75 (Flash) dan $2,00/$12,00 (Pro). Catatan: sebagian benchmark memakai harness berbeda (mis. Terminal-Bench 2.1 vs 2.0), sehingga perbandingan 1:1 perlu memperhatikan konteks harness.'
+        }
       }
     ]
   }
