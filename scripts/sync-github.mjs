@@ -1,4 +1,4 @@
-import { writeFileSync } from 'node:fs';
+import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 
 const OUT_PATH = 'src/generated/github-repos.json';
 const TIMEOUT_MS = 8000;
@@ -129,6 +129,17 @@ async function main() {
   }
 
   if (!payload) {
+    if (existsSync(OUT_PATH)) {
+      try {
+        const existing = JSON.parse(readFileSync(OUT_PATH, 'utf8'));
+        if (Array.isArray(existing?.repos) && existing.repos.length > CACHED_REPOS.length) {
+          console.log(`preserving existing ${existing.repos.length} synced repos in ${OUT_PATH}`);
+          process.exit(0);
+        }
+      } catch {
+        // fall through to cached fallback
+      }
+    }
     payload = fallbackPayload('network-or-api-failure');
   }
 

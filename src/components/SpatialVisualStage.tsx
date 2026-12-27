@@ -185,7 +185,7 @@ const eli5CardsSvg = () => `
 `;
 
 // 5. Nemotron vs Gemini Side-by-Side Comparison (Crisp white background, real numbers)
-const loraCurveSvg = () => `
+const nemotronGeminiSvg = () => `
 <svg viewBox="0 0 600 280" width="100%" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Nemotron 3.5 Super VL vs Gemini 3.8 Flash and 3.1 Pro comparison">
   <rect width="600" height="280" fill="#FFFFFF" rx="4"/>
   <text x="24" y="28" fill="#0A180F" font-family="JetBrains Mono, monospace" font-size="13" font-weight="700">Nemotron 3.5 Super VL vs Gemini 3.8 Flash / 3.1 Pro</text>
@@ -257,8 +257,8 @@ const getDiagramSvg = (kind: WorkItem['visualKind']): string => {
       return latencyBarsSvg();
     case 'eli5-cards':
       return eli5CardsSvg();
-    case 'lora-curve':
-      return loraCurveSvg();
+    case 'nemotron-gemini':
+      return nemotronGeminiSvg();
     case 'astrolabe-grid':
     default:
       return astrolabeGridSvg();

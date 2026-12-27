@@ -298,7 +298,7 @@ export const WORKS: WorkItem[] = [
       { label: { en: 'Top SWE-bench', id: 'SWE-bench tertinggi' }, value: '80.6%', note: { en: 'Gemini 3.1 Pro (80.0% Flash)', id: 'Gemini 3.1 Pro (80,0% Flash)' } },
       { label: { en: 'Top GPQA Diamond', id: 'GPQA Diamond tertinggi' }, value: '95.3%', note: { en: 'Gemini 3.8 Flash vs 89.52%', id: 'Gemini 3.8 Flash vs 89,52%' } }
     ],
-    visualKind: 'lora-curve',
+    visualKind: 'nemotron-gemini',
     sections: [
       {
         id: 'coding-reasoning',
@@ -311,7 +311,7 @@ export const WORKS: WorkItem[] = [
           en: 'Gemini 3.1 Pro leads SWE-bench Verified (80.6%) and SWE-bench Pro (54.2%), while Gemini 3.8 Flash leads Terminal-Bench 2.1 (89.4%), GPQA Diamond (95.3%), HLE (54.9%), and LiveBench Coding (73.3 vs 33.7). Nemotron 3.5 Super VL reaches 71.10% SWE-bench Verified and 89.52% GPQA Diamond despite having only 12B active parameters.',
           id: 'Gemini 3.1 Pro memimpin SWE-bench Verified (80,6%) dan SWE-bench Pro (54,2%), sedangkan Gemini 3.8 Flash memimpin Terminal-Bench 2.1 (89,4%), GPQA Diamond (95,3%), HLE (54,9%), dan LiveBench Coding (73,3 vs 33,7). Nemotron 3.5 Super VL mencapai 71,10% SWE-bench Verified dan 89,52% GPQA Diamond meski hanya mengaktifkan 12B parameter.'
         },
-        diagramType: 'lora-curve'
+        diagramType: 'nemotron-gemini-accuracy'
       },
       {
         id: 'cost-speed-openness',
@@ -323,7 +323,8 @@ export const WORKS: WorkItem[] = [
         forensic: {
           en: 'Nemotron 3.5 Super VL (120B total / 12B active MoE + Mamba-Transformer, distilled from Nemotron 3 Ultra 550B/55B) runs at 375.5 tok/s vs 84 tok/s on Gemini 3.8 Flash, priced at $0.15/$0.50 per 1M tokens vs $0.75/$3.75 (Flash) and $2.00/$12.00 (Pro). Note: some published benchmarks use different evaluation harnesses (e.g. Terminal-Bench 2.1 vs 2.0), so raw deltas require harness awareness.',
           id: 'Nemotron 3.5 Super VL (120B total / 12B aktif MoE + Mamba-Transformer, distilasi dari Nemotron 3 Ultra 550B/55B) melaju di 375,5 tok/s dibanding 84 tok/s pada Gemini 3.8 Flash, dengan harga $0,15/$0,50 per 1M token dibanding $0,75/$3,75 (Flash) dan $2,00/$12,00 (Pro). Catatan: sebagian benchmark memakai harness berbeda (mis. Terminal-Bench 2.1 vs 2.0), sehingga perbandingan 1:1 perlu memperhatikan konteks harness.'
-        }
+        },
+        diagramType: 'nemotron-gemini-efficiency'
       }
     ]
   }

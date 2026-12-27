@@ -5,6 +5,7 @@ import gsap from 'gsap';
 import { Flip } from 'gsap/Flip';
 import ReadingScrubber from '../components/ReadingScrubber';
 import BenchmarkExplorer from '../components/BenchmarkExplorer';
+import NemotronCompareExplorer from '../components/NemotronCompareExplorer';
 import {
   BenchmarkModelRow,
   Lang,
@@ -137,6 +138,175 @@ const DiagramMotionGrid = () => (
   </svg>
 );
 
+const DiagramNemotronAccuracy = () => {
+  const groups = [
+    {
+      name: 'SWE-bench Verified',
+      bars: [
+        { val: 80.6, label: '80.6%', color: '#086B3E' },
+        { val: 80.0, label: '80.0%', color: '#158B55' },
+        { val: 71.1, label: '71.1%', color: '#8A6229' },
+        { val: 70.7, label: '70.7%', color: '#475569' },
+      ],
+    },
+    {
+      name: 'GPQA Diamond',
+      bars: [
+        { val: 94.3, label: '94.3%', color: '#086B3E' },
+        { val: 95.3, label: '95.3%', color: '#158B55' },
+        { val: 89.52, label: '89.5%', color: '#8A6229' },
+        { val: 86.11, label: '86.1%', color: '#475569' },
+      ],
+    },
+    {
+      name: 'Terminal-Bench 2.1*',
+      bars: [
+        { val: 68.5, label: '68.5% (TB 2.0)', color: '#086B3E' },
+        { val: 89.4, label: '89.4%', color: '#158B55' },
+        { val: 60.67, label: '60.7%', color: '#8A6229' },
+        { val: 56.4, label: '56.4%', color: '#475569' },
+      ],
+    },
+  ];
+
+  const legend = [
+    { label: 'Gemini 3.1 Pro', color: '#086B3E', x: 16 },
+    { label: 'Gemini 3.8 Flash', color: '#158B55', x: 152 },
+    { label: 'Nemotron 3.5 Super VL', color: '#8A6229', x: 304 },
+    { label: 'Nemotron 3 Ultra', color: '#475569', x: 486 },
+  ];
+
+  return (
+    <svg width="100%" viewBox="0 0 640 310" role="img" aria-label="Coding and reasoning benchmark accuracy across Nemotron and Gemini models">
+      <rect width="640" height="310" fill="#FFFFFF" rx="3" />
+      <text x="16" y="22" fontFamily="JetBrains Mono, monospace" fontSize="11.5" fontWeight="700" fill="#0A180F">
+        Coding &amp; Reasoning Accuracy (% — Higher is Better)
+      </text>
+
+      {/* Clean horizontal legend */}
+      <g>
+        {legend.map((item) => (
+          <g key={item.label}>
+            <rect x={item.x} y="34" width="10" height="10" rx="2" fill={item.color} />
+            <text x={item.x + 15} y="43" fontFamily="JetBrains Mono, monospace" fontSize="9.5" fontWeight="600" fill="#0A180F">
+              {item.label}
+            </text>
+          </g>
+        ))}
+      </g>
+
+      {/* Subtle gridlines */}
+      {[0, 25, 50, 75, 100].map((pct) => {
+        const x = 176 + pct * 3.5;
+        return (
+          <g key={pct}>
+            <line x1={x} y1="60" x2={x} y2="278" stroke="#E6E4DD" strokeWidth="1" />
+            <text x={x} y="292" fontFamily="JetBrains Mono, monospace" fontSize="9" fill="#64748B" textAnchor="middle">
+              {pct}%
+            </text>
+          </g>
+        );
+      })}
+      <line x1="176" y1="60" x2="176" y2="278" stroke="#0A180F" strokeWidth="1.2" />
+
+      {groups.map((g, gi) => {
+        const baseY = 68 + gi * 72;
+        return (
+          <g key={g.name}>
+            <text x="166" y={baseY + 30} fontFamily="JetBrains Mono, monospace" fontSize="10.5" fontWeight="700" fill="#0A180F" textAnchor="end">
+              {g.name}
+            </text>
+            {g.bars.map((b, bi) => {
+              const y = baseY + bi * 14;
+              const w = Math.max(4, b.val * 3.5);
+              return (
+                <g key={`${g.name}-${bi}`}>
+                  <rect x="176" y={y} width={w} height="10" rx="2" fill={b.color} />
+                  <text x={176 + w + 7} y={y + 8.5} fontFamily="JetBrains Mono, monospace" fontSize="9.5" fontWeight="700" fill="#0A180F">
+                    {b.label}
+                  </text>
+                </g>
+              );
+            })}
+          </g>
+        );
+      })}
+
+      <text x="16" y="306" fontFamily="JetBrains Mono, monospace" fontSize="8.5" fill="#64748B">
+        *Gemini 3.1 Pro score reported on Terminal-Bench 2.0 (68.5%); other models on Terminal-Bench 2.1.
+      </text>
+    </svg>
+  );
+};
+
+const DiagramNemotronEfficiency = () => {
+  const speedRows = [
+    { name: 'Nemotron 3.5 Super VL', val: 375.5, label: '375.5 t/s', color: '#086B3E' },
+    { name: 'Nemotron 3 Ultra', val: 164, label: '164 t/s', color: '#158B55' },
+    { name: 'Gemini 3.1 Pro', val: 90, label: '~90 t/s', color: '#8A6229' },
+    { name: 'Gemini 3.8 Flash', val: 84, label: '84 t/s', color: '#475569' },
+  ];
+
+  const costRows = [
+    { name: 'Nemotron 3.5 Super VL', val: 0.15, label: '$0.15', color: '#086B3E' },
+    { name: 'Nemotron 3 Ultra', val: 0.55, label: '$0.55', color: '#158B55' },
+    { name: 'Gemini 3.8 Flash', val: 0.75, label: '$0.75', color: '#8A6229' },
+    { name: 'Gemini 3.1 Pro', val: 2.0, label: '$2.00', color: '#475569' },
+  ];
+
+  return (
+    <svg width="100%" viewBox="0 0 640 248" role="img" aria-label="Inference speed and input cost efficiency comparison">
+      <rect width="640" height="248" fill="#FFFFFF" rx="3" />
+
+      {/* Left panel: Speed */}
+      <rect x="12" y="12" width="302" height="202" rx="4" fill="#F8F7F4" stroke="#E2E0D8" strokeWidth="1" />
+      <text x="26" y="34" fontFamily="JetBrains Mono, monospace" fontSize="11" fontWeight="700" fill="#0A180F">
+        Inference Speed (Higher = Faster)
+      </text>
+      {speedRows.map((row, idx) => {
+        const y = 58 + idx * 38;
+        const barW = Math.round((row.val / 375.5) * 195);
+        return (
+          <g key={row.name}>
+            <text x="26" y={y} fontFamily="JetBrains Mono, monospace" fontSize="9.5" fontWeight="600" fill="#334155">
+              {row.name}
+            </text>
+            <rect x="26" y={y + 6} width={barW} height="13" rx="2" fill={row.color} />
+            <text x={26 + barW + 8} y={y + 16} fontFamily="JetBrains Mono, monospace" fontSize="10" fontWeight="700" fill="#0A180F">
+              {row.label}
+            </text>
+          </g>
+        );
+      })}
+
+      {/* Right panel: Cost */}
+      <rect x="326" y="12" width="302" height="202" rx="4" fill="#F8F7F4" stroke="#E2E0D8" strokeWidth="1" />
+      <text x="340" y="34" fontFamily="JetBrains Mono, monospace" fontSize="11" fontWeight="700" fill="#0A180F">
+        Input Cost / 1M Tokens (Lower = Cheaper)
+      </text>
+      {costRows.map((row, idx) => {
+        const y = 58 + idx * 38;
+        const barW = Math.max(14, Math.round((row.val / 2.0) * 200));
+        return (
+          <g key={row.name}>
+            <text x="340" y={y} fontFamily="JetBrains Mono, monospace" fontSize="9.5" fontWeight="600" fill="#334155">
+              {row.name}
+            </text>
+            <rect x="340" y={y + 6} width={barW} height="13" rx="2" fill={row.color} />
+            <text x={340 + barW + 8} y={y + 16} fontFamily="JetBrains Mono, monospace" fontSize="10" fontWeight="700" fill="#0A180F">
+              {row.label}
+            </text>
+          </g>
+        );
+      })}
+
+      <text x="320" y="234" fontFamily="JetBrains Mono, monospace" fontSize="9.5" fontWeight="600" fill="#086B3E" textAnchor="middle">
+        Nemotron 3.5 Super VL: 4.5× faster &amp; 5× cheaper input than Gemini 3.8 Flash · OpenMDW 1.1
+      </text>
+    </svg>
+  );
+};
+
 const DIAGRAM_COMPONENTS: Record<string, React.ComponentType<{}>> = {
   'ram-curve': DiagramRamCurve,
   'latency-bars': DiagramLatencyBars,
@@ -144,7 +314,43 @@ const DIAGRAM_COMPONENTS: Record<string, React.ComponentType<{}>> = {
   'avx-penalty': DiagramAvxPenalty,
   'motion-grid': DiagramMotionGrid,
   'eli5-cards': DiagramThreeLayer,
-  'lora-curve': DiagramRamCurve,
+  'nemotron-gemini-accuracy': DiagramNemotronAccuracy,
+  'nemotron-gemini-efficiency': DiagramNemotronEfficiency,
+};
+
+const DIAGRAM_CAPTIONS: Record<string, { en: string; id: string }> = {
+  'ram-curve': {
+    en: 'FIG · Peak RAM Budget Curve (ThinkPad E430)',
+    id: 'FIG · Kurva Batas Peak RAM (ThinkPad E430)',
+  },
+  'latency-bars': {
+    en: 'FIG · CPU Generation Throughput (4 Models)',
+    id: 'FIG · Kecepatan Generasi CPU (4 Model)',
+  },
+  'three-layer': {
+    en: 'FIG · Three-Layer Offline Edge Architecture',
+    id: 'FIG · Arsitektur Edge Offline Tiga Lapisan',
+  },
+  'avx-penalty': {
+    en: 'FIG · Sandy Bridge AVX1 Latency Penalty',
+    id: 'FIG · Penalti Latensi Sandy Bridge AVX1',
+  },
+  'motion-grid': {
+    en: 'FIG · Deterministic Procedural Grid',
+    id: 'FIG · Grid Prosedural Deterministik',
+  },
+  'eli5-cards': {
+    en: 'FIG · Three-Layer Offline Architecture Overview',
+    id: 'FIG · Ringkasan Arsitektur Offline Tiga Lapisan',
+  },
+  'nemotron-gemini-accuracy': {
+    en: 'FIG 01 · Coding & Reasoning Accuracy (4 Models)',
+    id: 'FIG 01 · Akurasi Coding & Penalaran (4 Model)',
+  },
+  'nemotron-gemini-efficiency': {
+    en: 'FIG 02 · Inference Speed & Input API Cost',
+    id: 'FIG 02 · Kecepatan Inferensi & Biaya Input API',
+  },
 };
 
 type Props = {
@@ -176,33 +382,28 @@ export default function WorkDetailPage({
   const containerRef = useRef<HTMLDivElement>(null);
   const sectionRefs = useRef<Map<string, HTMLElement>>(new Map());
 
-  // Scroll progress + active section tracking
+  // Scroll progress + active section tracking against window scroll
   useEffect(() => {
-    const el = containerRef.current;
-    if (!el) return;
     const onScroll = () => {
-      const scrollTop = el.scrollTop;
-      const scrollHeight = el.scrollHeight;
-      const clientHeight = el.clientHeight;
-      const progress = scrollHeight > clientHeight ? (scrollTop / (scrollHeight - clientHeight)) * 100 : 0;
+      const scrollTop = window.scrollY;
+      const docHeight = document.documentElement.scrollHeight - window.innerHeight;
+      const progress = docHeight > 0 ? (scrollTop / docHeight) * 100 : 0;
       setScrollProgress(progress);
 
       let nearestId: string | null = null;
-      let nearestTop = 300;
+      let nearestTop = 260;
       sectionRefs.current.forEach((refEl, sectionId) => {
         const rect = refEl.getBoundingClientRect();
-        const containerRect = el.getBoundingClientRect();
-        const offsetTop = rect.top - containerRect.top;
-        if (offsetTop >= -100 && offsetTop < nearestTop) {
+        if (rect.top >= -140 && rect.top < nearestTop) {
           nearestId = sectionId;
-          nearestTop = offsetTop;
+          nearestTop = rect.top;
         }
       });
       if (nearestId) setActiveSectionId(nearestId);
     };
     onScroll();
-    el.addEventListener('scroll', onScroll, { passive: true });
-    return () => el.removeEventListener('scroll', onScroll);
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => window.removeEventListener('scroll', onScroll);
   }, [work]);
 
   // Smooth depth transition without absolute-positioning overlap
@@ -275,9 +476,9 @@ export default function WorkDetailPage({
         progress={scrollProgress}
         onJump={(id) => {
           const refEl = sectionRefs.current.get(id);
-          if (refEl && containerRef.current) {
-            const offset = refEl.getBoundingClientRect().top + containerRef.current.scrollTop;
-            containerRef.current.scrollTo({ top: offset - 80, behavior: 'smooth' });
+          if (refEl) {
+            const top = refEl.getBoundingClientRect().top + window.scrollY - 120;
+            window.scrollTo({ top: Math.max(0, top), behavior: 'smooth' });
           }
         }}
       />
@@ -346,7 +547,9 @@ export default function WorkDetailPage({
             </div>
             {section.diagramType && SectionDiagram && (
               <div className="mh-diagram-wrap">
-                <div className="mh-diagram-caption">{section.diagramType}</div>
+                <div className="mh-diagram-caption">
+                  {DIAGRAM_CAPTIONS[section.diagramType]?.[lang] || section.diagramType}
+                </div>
                 <SectionDiagram />
               </div>
             )}
@@ -377,6 +580,9 @@ export default function WorkDetailPage({
         {/* Benchmark Explorer for specific works */}
         {(work.slug === 'edge-llm-thinkpad-benchmark' || work.slug === 'lfm3-pi-tek-study') && (
           <BenchmarkExplorer models={benchmarks} lang={lang} />
+        )}
+        {work.slug === 'nemotron-gemini-compare' && (
+          <NemotronCompareExplorer lang={lang} />
         )}
       </div>
 

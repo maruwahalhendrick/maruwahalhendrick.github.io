@@ -763,3 +763,134 @@
   font-weight: 700;
   margin-bottom: 10px !important;
 }
+
+/* Interactive 4-Model Nemotron vs Gemini Comparison Explorer */
+.mh-compare-explorer {
+  margin: 36px 0 12px;
+  background: #FFFFFF;
+  border: 1px solid rgba(10, 24, 15, 0.18);
+  border-top: 3px solid var(--mh-emerald);
+  border-radius: 3px;
+  padding: 20px;
+}
+
+.mh-compare-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  flex-wrap: wrap;
+  gap: 14px;
+  margin-bottom: 16px;
+}
+
+.mh-compare-kicker {
+  display: block;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--mh-emerald);
+  margin-bottom: 4px;
+}
+
+.mh-compare-title {
+  font-size: 22px;
+  line-height: 1.2;
+  color: var(--mh-ink);
+}
+
+.mh-compare-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.mh-compare-tab {
+  border: 1px solid var(--mh-ink-border);
+  background: #F8F7F4;
+  color: var(--mh-ink);
+  font-size: 11px;
+  font-weight: 600;
+  padding: 6px 11px;
+  border-radius: 2px;
+  cursor: pointer;
+  transition: background-color 150ms var(--mh-ease-out), color 150ms var(--mh-ease-out), border-color 150ms var(--mh-ease-out);
+}
+
+.mh-compare-tab:hover {
+  border-color: var(--mh-emerald);
+  color: var(--mh-emerald);
+}
+
+.mh-compare-tab.active {
+  background: var(--mh-emerald);
+  border-color: var(--mh-emerald);
+  color: #FFFFFF;
+}
+
+.mh-compare-table-wrap {
+  width: 100%;
+  overflow-x: auto;
+  border: 1px solid rgba(10, 24, 15, 0.12);
+  border-radius: 2px;
+}
+
+.mh-compare-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 12px;
+  background: #FFFFFF;
+}
+
+.mh-compare-table th {
+  background: #0E2B1A;
+  color: #EBE4D2;
+  text-align: left;
+  padding: 10px 11px;
+  font-size: 10.5px;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  white-space: nowrap;
+}
+
+.mh-compare-table td {
+  padding: 10px 11px;
+  border-bottom: 1px solid #EAE7DF;
+  color: #0A180F;
+  vertical-align: middle;
+}
+
+.mh-compare-table tbody tr:nth-child(even) {
+  background: #FAF9F6;
+}
+
+.mh-compare-metric {
+  font-weight: 700;
+  color: #0A180F;
+}
+
+.mh-compare-table td.is-win {
+  background: #EEF7F2;
+  color: #086B3E;
+  font-weight: 700;
+}
+
+.mh-compare-leader {
+  font-weight: 700;
+  color: #086B3E;
+  white-space: nowrap;
+}
+
+.mh-compare-note {
+  margin-top: 14px;
+  padding: 12px 14px;
+  background: #FAF6EE;
+  border-left: 3px solid #8A6229;
+  font-size: 11.5px;
+  line-height: 1.55;
+  color: #334155;
+}
+
+.mh-compare-note strong {
+  color: #6B4815;
+}

@@ -18,7 +18,15 @@ export interface DepthSection {
   heading: LocalizedText;
   eli5: LocalizedText;
   forensic: LocalizedText;
-  diagramType?: 'ram-curve' | 'latency-bars' | 'three-layer' | 'avx-penalty' | 'motion-grid' | 'eli5-cards' | 'lora-curve';
+  diagramType?:
+    | 'ram-curve'
+    | 'latency-bars'
+    | 'three-layer'
+    | 'avx-penalty'
+    | 'motion-grid'
+    | 'eli5-cards'
+    | 'nemotron-gemini-accuracy'
+    | 'nemotron-gemini-efficiency';
   codeSnippet?: {
     label: string;
     code: string;
@@ -44,7 +52,13 @@ export interface WorkItem {
   bibtex?: string;
   installCmd?: string;
   keyMetrics: KeyMetric[];
-  visualKind: 'ram-curve' | 'latency-bars' | 'three-layer' | 'eli5-cards' | 'lora-curve' | 'astrolabe-grid';
+  visualKind:
+    | 'ram-curve'
+    | 'latency-bars'
+    | 'three-layer'
+    | 'eli5-cards'
+    | 'nemotron-gemini'
+    | 'astrolabe-grid';
   sections: DepthSection[];
 }
 
