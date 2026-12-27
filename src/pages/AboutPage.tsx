@@ -32,18 +32,38 @@ export default function AboutPage({ lang, repos, syncedAt }: Props) {
       <section className="mh-about-section">
         <h2 className="mh-about-section-title">{t(lang, 'methodology')}</h2>
         <ul className="mh-about-list">
-          <li>Real hardware constraints: ThinkPad E430 (Intel Core i5-2520M, 5.63 GiB RAM, no GPU) &amp; ARM64 edge boards</li>
-          <li>Every claim backed by raw kernel telemetry, reproducible CLI flags, and public repositories</li>
-          <li>Dual-depth publications: plain-language visual explainers paired with full forensic technical dossiers</li>
+          {lang === 'id' ? (
+            <>
+              <li>Batasan perangkat keras nyata: ThinkPad E430 (Intel Core i5-2520M, 5,63 GiB RAM, tanpa GPU) &amp; perangkat edge ARM64</li>
+              <li>Setiap klaim didukung telemetri kernel mentah, flag CLI yang dapat direproduksi, dan repositori publik</li>
+              <li>Publikasi dua kedalaman: panduan visual bahasa sederhana dipasangkan dengan dossier teknis forensik lengkap</li>
+            </>
+          ) : (
+            <>
+              <li>Real hardware constraints: ThinkPad E430 (Intel Core i5-2520M, 5.63 GiB RAM, no GPU) &amp; ARM64 edge boards</li>
+              <li>Every claim backed by raw kernel telemetry, reproducible CLI flags, and public repositories</li>
+              <li>Dual-depth publications: plain-language visual explainers paired with full forensic technical dossiers</li>
+            </>
+          )}
         </ul>
       </section>
 
       <section className="mh-about-section">
         <h2 className="mh-about-section-title">{t(lang, 'deployedOn')}</h2>
         <ul className="mh-about-list">
-          <li>Static GitHub Pages build from <code>github.com/maruwahalhendrick</code></li>
-          <li>Build-time GitHub Actions syncs repository stats and builds RSS 2.0 feed automatically</li>
-          <li>Last synced: {syncedAt.includes('T') ? `${syncedAt.slice(0, 10)} UTC` : syncedAt}</li>
+          {lang === 'id' ? (
+            <>
+              <li>Build statis GitHub Pages dari <code>github.com/maruwahalhendrick</code></li>
+              <li>Sinkronisasi statistik repositori dan pembuatan feed RSS 2.0 otomatis saat build</li>
+              <li>Terakhir disinkronkan: {syncedAt.includes('T') ? `${syncedAt.slice(0, 10)} UTC` : syncedAt}</li>
+            </>
+          ) : (
+            <>
+              <li>Static GitHub Pages build from <code>github.com/maruwahalhendrick</code></li>
+              <li>Build-time GitHub Actions syncs repository stats and builds RSS 2.0 feed automatically</li>
+              <li>Last synced: {syncedAt.includes('T') ? `${syncedAt.slice(0, 10)} UTC` : syncedAt}</li>
+            </>
+          )}
         </ul>
       </section>
 

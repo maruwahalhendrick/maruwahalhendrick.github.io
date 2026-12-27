@@ -180,7 +180,7 @@ export const WORKS: WorkItem[] = [
       id: 'Benchmark lengkap 4 LLM bobot terbuka yang berjalan CPU-only pada ThinkPad E430 (Intel Core i5-2520M, 5.63 GiB RAM). Termasuk telemetri memori/kecepatan mentah, evaluasi 20 tugas dunia nyata, skor teks dan vision, dan dek slide interaktif. Tidak ada GPU, tidak ada cloud, sepenuhnya offline.'
     },
     tags: ['benchmark', 'ThinkPad E430', 'llama.cpp', 'CPU-only', 'Gemma 4', 'Qwen3', 'LFM3'],
-    headlineStat: '1,70.0 text score (Gemma 4 E2B)',
+    headlineStat: '170.0 text score (Gemma 4 E2B)',
     hardwareTarget: 'ThinkPad E430 (Intel Core i5-2520M, 5.63 GiB DDR3 RAM)',
     bibtex: '@software{maruwahal2026edgellmthinkpad,\n  title={Edge LLM ThinkPad E430 Benchmark},\n  author={Maruwahal Hendrick},\n  year={2026},\n  url={https://github.com/maruwahalhendrick/edge-llm-thinkpad-benchmark}\n}',
     keyMetrics: [
