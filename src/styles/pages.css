@@ -751,3 +751,15 @@
 .mh-work-title-strip {
   padding-top: 40px;
 }
+
+/* Pure white publication-grade diagram frames on WorkDetailPage */
+.mh-diagram-wrap {
+  background: #FFFFFF !important;
+  border: 1px solid rgba(10, 24, 15, 0.16) !important;
+  padding: 18px !important;
+}
+.mh-diagram-caption {
+  color: var(--mh-emerald) !important;
+  font-weight: 700;
+  margin-bottom: 10px !important;
+}

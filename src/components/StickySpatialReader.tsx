@@ -21,7 +21,7 @@ const t = (lang: Lang, key: string) => {
       en: 'Point to any work to inspect its diagram & metrics live — click to read.',
       id: 'Arahkan kursor ke karya mana saja untuk melihat diagram & metrik secara langsung — klik untuk membaca.',
     },
-    quickPreview: { en: 'Quick preview', id: 'Pratinjau' },
+    quickPreview: { en: 'Preview', id: 'Pratinjau' },
     openWork: { en: 'Open', id: 'Buka' },
     search: { en: 'Filter by title, model, or tag...', id: 'Cari judul, model, atau tag...' },
     empty: { en: 'No matching works found.', id: 'Tidak ada karya yang cocok.' },
@@ -50,9 +50,7 @@ export default function StickySpatialReader({
   const [expanded, setExpanded] = useState(false);
   const [filter, setFilter] = useState<FilterKey>('all');
   const [searchQuery, setSearchQuery] = useState('');
-  const [pointerNorm, setPointerNorm] = useState({ x: 0, y: 0 });
 
-  const listWrapRef = useRef<HTMLDivElement>(null);
   const railIndicatorRef = useRef<HTMLDivElement>(null);
   const rowRefs = useRef<Map<string, HTMLDivElement>>(new Map());
 
@@ -75,15 +73,14 @@ export default function StickySpatialReader({
     return result;
   }, [works, filter, searchQuery]);
 
-  // Keep activeWork synced whenever filter or search narrows the list
   useEffect(() => {
     if (filtered.length > 0 && !filtered.some((w) => w.slug === activeWork.slug)) {
       setActiveWork(filtered[0]);
     }
   }, [filtered, activeWork.slug]);
 
-  // Glide the tactile brass vertical indicator bar smoothly to whichever row is active
   useEffect(() => {
+    if (expanded) return;
     const rowEl = rowRefs.current.get(activeWork.slug);
     const indicatorEl = railIndicatorRef.current;
     if (!rowEl || !indicatorEl) return;
@@ -101,27 +98,19 @@ export default function StickySpatialReader({
         y: top,
         height,
         opacity: 1,
-        duration: 0.22,
+        duration: 0.2,
         ease: 'power3.out',
         overwrite: 'auto',
       });
     }
   }, [activeWork.slug, filtered, expanded, lang]);
 
-  // Instant cursor-pointing activation from ANY part of a row (mouse, pen, focus)
   const activateWork = useCallback((work: WorkItem) => {
     setActiveWork((prev) => (prev.slug === work.slug ? prev : work));
   }, []);
 
-  // Pointer-tracking across the entire right column so even subtle pointer moves feel alive
   const handleIndexPointerMove = useCallback(
     (e: React.PointerEvent<HTMLElement>) => {
-      const rect = e.currentTarget.getBoundingClientRect();
-      const nx = ((e.clientX - rect.left) / Math.max(1, rect.width) - 0.5) * 2;
-      const ny = ((e.clientY - rect.top) / Math.max(1, rect.height) - 0.5) * 2;
-      setPointerNorm({ x: nx, y: ny });
-
-      // Also resolve closest [data-slug] under pointer so fast sweeps NEVER miss a row
       const target = (e.target as HTMLElement | null)?.closest<HTMLElement>('[data-slug]');
       if (target?.dataset.slug) {
         const found = filtered.find((w) => w.slug === target.dataset.slug);
@@ -140,150 +129,180 @@ export default function StickySpatialReader({
       className={`mh-spatial-grid ${expanded ? 'is-expanded' : ''}`}
       data-active-slug={activeWork.slug}
     >
-      {/* Left: Deep Forest Sticky Visual Stage — updates instantly as pointer moves */}
+      {/* CENTER FOCUS MODE: Horizontal filmstrip switcher on top (zero squished vertical text!) */}
+      {expanded && (
+        <div
+          className="mh-focus-filmstrip"
+          role="tablist"
+          aria-label="Quick work switcher"
+          onPointerMove={handleIndexPointerMove}
+        >
+          {filtered.map((work) => {
+            const isActive = activeWork.slug === work.slug;
+            return (
+              <button
+                key={work.slug}
+                type="button"
+                role="tab"
+                data-slug={work.slug}
+                aria-selected={isActive}
+                className={`mh-filmstrip-pill ${isActive ? 'active' : ''}`}
+                onPointerEnter={() => activateWork(work)}
+                onMouseEnter={() => activateWork(work)}
+                onFocus={() => activateWork(work)}
+                onClick={() => activateWork(work)}
+              >
+                <span className="mh-filmstrip-num mh-tabular">{work.number}</span>
+                <span className="mh-filmstrip-title">{work.title[lang]}</span>
+              </button>
+            );
+          })}
+        </div>
+      )}
+
+      {/* Left (or Centered Full-Width when expanded): Crisp White Visual Stage */}
       <aside className={`mh-stage-column ${expanded ? 'is-expanded' : ''}`}>
         <SpatialVisualStage
           work={activeWork}
           syncedRepo={syncedRepo}
           lang={lang}
           expanded={expanded}
-          pointerNorm={pointerNorm}
           onToggleExpand={() => setExpanded((prev) => !prev)}
           onOpenWork={onOpenWork}
           onOpenArtifact={onOpenArtifact}
         />
       </aside>
 
-      {/* Right: Warm Linen Works Index */}
-      <section
-        className="mh-index-shell"
-        onPointerMove={handleIndexPointerMove}
-      >
-        <div className="mh-index-inner">
-          <div className="mh-index-header">
-            <h2 className="mh-index-heading mh-serif">
-              <RoughAnnotation color="var(--mh-brass)">{t(lang, 'heading')}</RoughAnnotation>
-            </h2>
-            <p className="mh-index-hint">{t(lang, 'hint')}</p>
-          </div>
+      {/* Right: Warm Linen Works Index (cleanly hidden in full-width Center Focus so nothing stacks vertically!) */}
+      {!expanded && (
+        <section
+          className="mh-index-shell"
+          onPointerMove={handleIndexPointerMove}
+        >
+          <div className="mh-index-inner">
+            <div className="mh-index-header">
+              <h2 className="mh-index-heading mh-serif">
+                <RoughAnnotation color="var(--mh-brass)">{t(lang, 'heading')}</RoughAnnotation>
+              </h2>
+              <p className="mh-index-hint">{t(lang, 'hint')}</p>
+            </div>
 
-          {/* Filter tabs + clean search input (zero overlapping label!) */}
-          <div className="mh-filter-bar">
-            <div className="mh-filter-tabs" role="tablist" aria-label="Filter works">
-              {FILTER_OPTIONS.map((opt) => {
-                const count =
-                  opt.key === 'all'
-                    ? works.length
-                    : works.filter((w) => w.category === opt.key).length;
+            <div className="mh-filter-bar">
+              <div className="mh-filter-tabs" role="tablist" aria-label="Filter works">
+                {FILTER_OPTIONS.map((opt) => {
+                  const count =
+                    opt.key === 'all'
+                      ? works.length
+                      : works.filter((w) => w.category === opt.key).length;
+                  return (
+                    <button
+                      key={opt.key}
+                      type="button"
+                      role="tab"
+                      aria-selected={filter === opt.key}
+                      className={`mh-filter-tab ${filter === opt.key ? 'active' : ''}`}
+                      onClick={() => setFilter(opt.key)}
+                    >
+                      {opt.label[lang]}
+                      <span className="mh-filter-count mh-tabular">{count}</span>
+                    </button>
+                  );
+                })}
+              </div>
+
+              <div className="mh-search-wrap">
+                <span className="mh-search-icon" aria-hidden="true">
+                  {icons.search}
+                </span>
+                <input
+                  type="search"
+                  className="mh-search-input"
+                  placeholder={t(lang, 'search')}
+                  value={searchQuery}
+                  onChange={(e) => setSearchQuery(e.target.value)}
+                  aria-label={t(lang, 'search')}
+                />
+              </div>
+            </div>
+
+            <div className="mh-work-list">
+              <div
+                ref={railIndicatorRef}
+                className="mh-gliding-indicator"
+                aria-hidden="true"
+              />
+
+              {filtered.map((work) => {
+                const isActive = activeWork.slug === work.slug;
                 return (
-                  <button
-                    key={opt.key}
-                    type="button"
-                    role="tab"
-                    aria-selected={filter === opt.key}
-                    className={`mh-filter-tab ${filter === opt.key ? 'active' : ''}`}
-                    onClick={() => setFilter(opt.key)}
+                  <div
+                    key={work.slug}
+                    ref={(el) => {
+                      if (el) rowRefs.current.set(work.slug, el);
+                      else rowRefs.current.delete(work.slug);
+                    }}
+                    data-slug={work.slug}
+                    className={`mh-work-row ${isActive ? 'active' : ''}`}
+                    onPointerEnter={() => activateWork(work)}
+                    onMouseEnter={() => activateWork(work)}
+                    onFocus={() => activateWork(work)}
+                    onClick={() => onOpenWork(work.slug)}
+                    onKeyDown={(e) => {
+                      if (e.key === 'Enter' || e.key === ' ') {
+                        e.preventDefault();
+                        onOpenWork(work.slug);
+                      }
+                    }}
+                    role="button"
+                    tabIndex={0}
+                    aria-current={isActive ? 'true' : undefined}
                   >
-                    {opt.label[lang]}
-                    <span className="mh-filter-count mh-tabular">{count}</span>
-                  </button>
+                    <span className="mh-work-number mh-tabular">{work.number}</span>
+
+                    <div className="mh-work-copy">
+                      <span className="mh-work-title mh-serif">{work.title[lang]}</span>
+                      <span className="mh-work-sub">{work.headlineStat} · {work.subtitle[lang]}</span>
+                    </div>
+
+                    <span className="mh-work-cat">{work.category}</span>
+
+                    <div className="mh-work-actions">
+                      <button
+                        type="button"
+                        className="mh-row-btn"
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          onQuickInspect(work);
+                        }}
+                        aria-label={`${t(lang, 'quickPreview')}: ${work.title[lang]}`}
+                      >
+                        {icons.inspect}
+                        <span>{t(lang, 'quickPreview')}</span>
+                      </button>
+                      <button
+                        type="button"
+                        className="mh-row-btn mh-row-btn-open"
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          onOpenWork(work.slug);
+                        }}
+                        aria-label={`${t(lang, 'openWork')}: ${work.title[lang]}`}
+                      >
+                        <span>{t(lang, 'openWork')}</span>
+                        {icons.external}
+                      </button>
+                    </div>
+                  </div>
                 );
               })}
-            </div>
 
-            <div className="mh-search-wrap">
-              <span className="mh-search-icon" aria-hidden="true">
-                {icons.search}
-              </span>
-              <input
-                type="search"
-                className="mh-search-input"
-                placeholder={t(lang, 'search')}
-                value={searchQuery}
-                onChange={(e) => setSearchQuery(e.target.value)}
-                aria-label={t(lang, 'search')}
-              />
+              {filtered.length === 0 && (
+                <p className="mh-work-empty">{t(lang, 'empty')}</p>
+              )}
             </div>
           </div>
-
-          {/* Interactive Works List with gliding brass active indicator */}
-          <div ref={listWrapRef} className="mh-work-list">
-            <div
-              ref={railIndicatorRef}
-              className="mh-gliding-indicator"
-              aria-hidden="true"
-            />
-
-            {filtered.map((work) => {
-              const isActive = activeWork.slug === work.slug;
-              return (
-                <div
-                  key={work.slug}
-                  ref={(el) => {
-                    if (el) rowRefs.current.set(work.slug, el);
-                    else rowRefs.current.delete(work.slug);
-                  }}
-                  data-slug={work.slug}
-                  className={`mh-work-row ${isActive ? 'active' : ''}`}
-                  onPointerEnter={() => activateWork(work)}
-                  onMouseEnter={() => activateWork(work)}
-                  onFocus={() => activateWork(work)}
-                  onClick={() => onOpenWork(work.slug)}
-                  onKeyDown={(e) => {
-                    if (e.key === 'Enter' || e.key === ' ') {
-                      e.preventDefault();
-                      onOpenWork(work.slug);
-                    }
-                  }}
-                  role="button"
-                  tabIndex={0}
-                  aria-current={isActive ? 'true' : undefined}
-                >
-                  <span className="mh-work-number mh-tabular">{work.number}</span>
-
-                  <div className="mh-work-copy">
-                    <span className="mh-work-title mh-serif">{work.title[lang]}</span>
-                    <span className="mh-work-sub">{work.headlineStat} · {work.subtitle[lang]}</span>
-                  </div>
-
-                  <span className="mh-work-cat">{work.category}</span>
-
-                  <div className="mh-work-actions">
-                    <button
-                      type="button"
-                      className="mh-row-btn"
-                      onClick={(e) => {
-                        e.stopPropagation();
-                        onQuickInspect(work);
-                      }}
-                      aria-label={`${t(lang, 'quickPreview')}: ${work.title[lang]}`}
-                    >
-                      {icons.inspect}
-                      <span>{t(lang, 'quickPreview')}</span>
-                    </button>
-                    <button
-                      type="button"
-                      className="mh-row-btn mh-row-btn-open"
-                      onClick={(e) => {
-                        e.stopPropagation();
-                        onOpenWork(work.slug);
-                      }}
-                      aria-label={`${t(lang, 'openWork')}: ${work.title[lang]}`}
-                    >
-                      <span>{t(lang, 'openWork')}</span>
-                      {icons.external}
-                    </button>
-                  </div>
-                </div>
-              );
-            })}
-
-            {filtered.length === 0 && (
-              <p className="mh-work-empty">{t(lang, 'empty')}</p>
-            )}
-          </div>
-        </div>
-      </section>
+        </section>
+      )}
     </div>
   );
 }

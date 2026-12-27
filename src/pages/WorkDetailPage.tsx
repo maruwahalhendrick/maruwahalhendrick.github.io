@@ -33,65 +33,107 @@ const t = (lang: Lang, key: string) => {
 
 import { icons } from '../components/Icons';
 
-// Inline SVG diagrams (crisp, no emojis)
+// High-contrast crisp white SVG diagrams for WorkDetailPage (zero text-over-line overlap)
 const DiagramRamCurve = () => (
-  <svg width="100%" height="140" viewBox="0 0 400 140" role="img" aria-label="RAM curve diagram">
-    <polyline points="20,120 90,100 180,60 260,45 340,50 380,65" fill="none" stroke="var(--mh-brass)" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" />
-    <circle cx="20" cy="120" r="3" fill="var(--mh-brass)" />
-    <circle cx="380" cy="65" r="3" fill="var(--mh-brass)" />
-    <text x="10" y="135" fontFamily="var(--mh-font-mono)" fontSize="10" fill="var(--mh-ink-muted)">Idle</text>
-    <text x="365" y="135" fontFamily="var(--mh-font-mono)" fontSize="10" fill="var(--mh-ink-muted)">Peak</text>
+  <svg width="100%" viewBox="0 0 560 190" role="img" aria-label="RAM curve diagram">
+    <rect width="560" height="190" fill="#FFFFFF" rx="3" />
+    <g stroke="#E6E4DD" strokeWidth="1">
+      <line x1="60" y1="36" x2="530" y2="36" />
+      <line x1="60" y1="86" x2="530" y2="86" />
+      <line x1="60" y1="136" x2="530" y2="136" />
+    </g>
+    <line x1="60" y1="28" x2="60" y2="148" stroke="#0A180F" strokeWidth="1.4" />
+    <line x1="60" y1="148" x2="530" y2="148" stroke="#0A180F" strokeWidth="1.4" />
+    <text x="52" y="40" fontFamily="JetBrains Mono, monospace" fontSize="10" fill="#475569" textAnchor="end">4.0 GB</text>
+    <text x="52" y="90" fontFamily="JetBrains Mono, monospace" fontSize="10" fill="#475569" textAnchor="end">2.5 GB</text>
+    <text x="52" y="140" fontFamily="JetBrains Mono, monospace" fontSize="10" fill="#475569" textAnchor="end">1.0 GB</text>
+    <path d="M 80 126 C 180 112, 290 74, 410 56 L 510 44" fill="none" stroke="#8A6229" strokeWidth="2.4" strokeDasharray="5 4" />
+    <path d="M 80 132 C 180 124, 290 112, 410 108 L 510 105" fill="none" stroke="#086B3E" strokeWidth="2.8" />
+    <circle cx="410" cy="56" r="4.5" fill="#8A6229" />
+    <circle cx="410" cy="108" r="5" fill="#086B3E" />
+    <text x="315" y="44" fontFamily="JetBrains Mono, monospace" fontSize="10.5" fontWeight="600" fill="#6B4815">Default -c 4096: 3.23 GB</text>
+    <text x="295" y="128" fontFamily="JetBrains Mono, monospace" fontSize="10.5" fontWeight="700" fill="#086B3E">Optimal --cache-ram 0: 1.95 GB</text>
+    <text x="80" y="170" fontFamily="JetBrains Mono, monospace" fontSize="10" fill="#475569">Idle</text>
+    <text x="510" y="170" fontFamily="JetBrains Mono, monospace" fontSize="10" fill="#475569" textAnchor="end">20-Prompt Session Peak</text>
   </svg>
 );
 
 const DiagramLatencyBars = () => (
-  <svg width="100%" height="140" viewBox="0 0 400 140" role="img" aria-label="Latency bars diagram">
-    <rect x="60" y="110" width="40" height="25" fill="var(--mh-emerald)" />
-    <rect x="140" y="90" width="40" height="45" fill="var(--mh-emerald)" />
-    <rect x="220" y="70" width="40" height="65" fill="var(--mh-brass)" />
-    <rect x="300" y="80" width="40" height="55" fill="var(--mh-emerald)" />
-    <text x="80" y="130" fontFamily="var(--mh-font-mono)" fontSize="10" fill="var(--mh-ink-muted)" textAnchor="middle">LFM3</text>
-    <text x="160" y="130" fontFamily="var(--mh-font-mono)" fontSize="10" fill="var(--mh-ink-muted)" textAnchor="middle">Qwen3</text>
-    <text x="240" y="130" fontFamily="var(--mh-font-mono)" fontSize="10" fill="var(--mh-ink-muted)" textAnchor="middle">Gemma</text>
-    <text x="320" y="130" fontFamily="var(--mh-font-mono)" fontSize="10" fill="var(--mh-ink-muted)" textAnchor="middle">Qwen3.5</text>
+  <svg width="100%" viewBox="0 0 560 190" role="img" aria-label="CPU throughput bars diagram">
+    <rect width="560" height="190" fill="#FFFFFF" rx="3" />
+    <line x1="44" y1="146" x2="520" y2="146" stroke="#0A180F" strokeWidth="1.4" />
+    {[
+      { name: 'Qwen3-1.7B', val: '7.61 t/s', h: 102, x: 76, color: '#086B3E' },
+      { name: 'LFM3-1.7B', val: '7.02 t/s', h: 94, x: 192, color: '#086B3E' },
+      { name: 'Qwen3.5-2B', val: '5.82 t/s', h: 78, x: 308, color: '#1E5B3D' },
+      { name: 'Gemma 4 E2B', val: '4.44 t/s', h: 60, x: 424, color: '#8A6229' },
+    ].map((b) => (
+      <g key={b.name}>
+        <rect x={b.x} y={146 - b.h} width="72" height={b.h} rx="2" fill={b.color} />
+        <text x={b.x + 36} y={146 - b.h - 8} fontFamily="JetBrains Mono, monospace" fontSize="10.5" fontWeight="700" fill="#0A180F" textAnchor="middle">{b.val}</text>
+        <text x={b.x + 36} y={168} fontFamily="JetBrains Mono, monospace" fontSize="10.5" fontWeight="600" fill="#0A180F" textAnchor="middle">{b.name}</text>
+      </g>
+    ))}
   </svg>
 );
 
 const DiagramThreeLayer = () => (
-  <svg width="100%" height="140" viewBox="0 0 400 140" role="img" aria-label="Three-layer architecture diagram">
-    <rect x="120" y="25" width="160" height="55" fill="none" stroke="var(--mh-ink-border)" strokeWidth="1" rx="3" />
-    <text x="200" y="55" fontFamily="var(--mh-font-mono)" fontSize="11" fill="var(--mh-ink)" textAnchor="middle">Layer 3 — On-demand Model Proxy</text>
-    <rect x="120" y="90" width="160" height="35" fill="none" stroke="var(--mh-emerald)" strokeWidth="1" rx="3" />
-    <text x="200" y="112" fontFamily="var(--mh-font-mono)" fontSize="11" fill="var(--mh-emerald)" textAnchor="middle">Layer 2 — Zero-RAM Helpers</text>
-    <text x="200" y="15" fontFamily="var(--mh-font-mono)" fontSize="10" fill="var(--mh-ink-muted)" textAnchor="middle">Layer 1 — Deterministic Guard</text>
-    <path d="M200 80 L200 92" stroke="var(--mh-emerald)" strokeWidth="2" />
-    <path d="M200 15 L200 27" stroke="var(--mh-ink-border)" strokeWidth="2" />
+  <svg width="100%" viewBox="0 0 560 190" role="img" aria-label="Three-layer architecture diagram">
+    <rect width="560" height="190" fill="#FFFFFF" rx="3" />
+    <rect x="24" y="42" width="150" height="104" rx="4" fill="#EEF7F2" stroke="#086B3E" strokeWidth="1.6" />
+    <text x="99" y="74" fontFamily="JetBrains Mono, monospace" fontSize="10" fontWeight="700" fill="#086B3E" textAnchor="middle">LAYER 1</text>
+    <text x="99" y="98" fontFamily="JetBrains Mono, monospace" fontSize="11.5" fontWeight="700" fill="#0A180F" textAnchor="middle">Safety Guard</text>
+    <text x="99" y="120" fontFamily="JetBrains Mono, monospace" fontSize="9.5" fill="#334155" textAnchor="middle">Pre-exec blocker</text>
+
+    <line x1="174" y1="94" x2="202" y2="94" stroke="#0A180F" strokeWidth="1.6" />
+    <polygon points="202,90 210,94 202,98" fill="#0A180F" />
+
+    <rect x="210" y="42" width="140" height="104" rx="4" fill="#FAF6EE" stroke="#8A6229" strokeWidth="1.6" />
+    <text x="280" y="74" fontFamily="JetBrains Mono, monospace" fontSize="10" fontWeight="700" fill="#6B4815" textAnchor="middle">LAYER 2</text>
+    <text x="280" y="98" fontFamily="JetBrains Mono, monospace" fontSize="11.5" fontWeight="700" fill="#0A180F" textAnchor="middle">Zero-RAM CLI</text>
+    <text x="280" y="120" fontFamily="JetBrains Mono, monospace" fontSize="9.5" fill="#334155" textAnchor="middle">OS-native tools</text>
+
+    <line x1="350" y1="94" x2="378" y2="94" stroke="#0A180F" strokeWidth="1.6" />
+    <polygon points="378,90 386,94 378,98" fill="#0A180F" />
+
+    <rect x="386" y="42" width="150" height="104" rx="4" fill="#EEF7F2" stroke="#086B3E" strokeWidth="1.6" />
+    <text x="461" y="74" fontFamily="JetBrains Mono, monospace" fontSize="10" fontWeight="700" fill="#086B3E" textAnchor="middle">LAYER 3</text>
+    <text x="461" y="98" fontFamily="JetBrains Mono, monospace" fontSize="11.5" fontWeight="700" fill="#0A180F" textAnchor="middle">On-Demand Proxy</text>
+    <text x="461" y="120" fontFamily="JetBrains Mono, monospace" fontSize="9.5" fill="#334155" textAnchor="middle">0 MB idle RAM</text>
   </svg>
 );
 
 const DiagramAvxPenalty = () => (
-  <svg width="100%" height="140" viewBox="0 0 400 140" role="img" aria-label="AVX penalty diagram">
-    <rect x="60" y="100" width="60" height="25" fill="var(--mh-emerald)" />
-    <text x="90" y="132" fontFamily="var(--mh-font-mono)" fontSize="10" fill="var(--mh-ink-muted)" textAnchor="middle">Physical cores</text>
-    <rect x="170" y="75" width="60" height="50" fill="var(--mh-brass)" />
-    <text x="200" y="132" fontFamily="var(--mh-font-mono)" fontSize="10" fill="var(--mh-ink-muted)" textAnchor="middle">SMT / HT on</text>
-    <rect x="280" y="60" width="60" height="65" fill="var(--mh-brass)" />
-    <text x="310" y="132" fontFamily="var(--mh-font-mono)" fontSize="10" fill="var(--mh-ink-muted)" textAnchor="middle">Prefill HT</text>
-    <text x="200" y="35" fontFamily="var(--mh-font-mono)" fontSize="11" fill="var(--mh-ink-muted)" textAnchor="middle">Slowdown: +13% to +67%</text>
+  <svg width="100%" viewBox="0 0 560 196" role="img" aria-label="Sandy Bridge AVX1 slowdown comparison">
+    <rect width="560" height="196" fill="#FFFFFF" rx="3" />
+    <text x="280" y="22" fontFamily="JetBrains Mono, monospace" fontSize="11.5" fontWeight="700" fill="#0A180F" textAnchor="middle">Latency Impact on Sandy Bridge AVX1 (Lower is Faster)</text>
+    <line x1="48" y1="152" x2="512" y2="152" stroke="#0A180F" strokeWidth="1.4" />
+    {[
+      { label: 'Physical Cores (2t)', val: 'Baseline', h: 46, x: 86, color: '#086B3E' },
+      { label: 'HT Prefill (-tb 4)', val: '+13% slower', h: 66, x: 236, color: '#8A6229' },
+      { label: 'Speculative Decode', val: '+67% slower', h: 86, x: 386, color: '#6B4815' },
+    ].map((b) => (
+      <g key={b.label}>
+        <rect x={b.x} y={152 - b.h} width="88" height={b.h} rx="2" fill={b.color} />
+        <text x={b.x + 44} y={152 - b.h - 10} fontFamily="JetBrains Mono, monospace" fontSize="10" fontWeight="700" fill="#0A180F" textAnchor="middle">{b.val}</text>
+        <text x={b.x + 44} y={174} fontFamily="JetBrains Mono, monospace" fontSize="10" fontWeight="600" fill="#0A180F" textAnchor="middle">{b.label}</text>
+      </g>
+    ))}
   </svg>
 );
 
 const DiagramMotionGrid = () => (
-  <svg width="100%" height="140" viewBox="0 0 400 140" role="img" aria-label="Motion grid diagram">
+  <svg width="100%" viewBox="0 0 560 190" role="img" aria-label="Deterministic motion grid diagram">
+    <rect width="560" height="190" fill="#FFFFFF" rx="3" />
     <g>
-      {[0, 1, 2, 3, 4].map((i) => (
-        <rect key={i} x={40 + i * 70} y={40} width="10" height="10" fill="var(--mh-brass)" />
+      {[0, 1, 2, 3, 4, 5].map((i) => (
+        <circle key={i} cx={80 + i * 80} cy={62} r="10" fill="#EEF7F2" stroke="#086B3E" strokeWidth="1.8" />
       ))}
-      {[0, 1, 2, 3, 4].map((i) => (
-        <rect key={`r${i}`} x={40 + i * 70} y={90} width="10" height="10" fill="var(--mh-emerald)" />
+      {[0, 1, 2, 3, 4, 5].map((i) => (
+        <rect key={`r${i}`} x={72 + i * 80} y={106} width="16" height="16" rx="2" fill="#FAF6EE" stroke="#8A6229" strokeWidth="1.8" />
       ))}
     </g>
-    <text x="200" y="125" fontFamily="var(--mh-font-mono)" fontSize="10" fill="var(--mh-ink-muted)" textAnchor="middle">Astrolabe grid — deterministic seed placement</text>
+    <text x="280" y="162" fontFamily="JetBrains Mono, monospace" fontSize="10.5" fontWeight="600" fill="#0A180F" textAnchor="middle">Seeded deterministic placement — identical frames on every seek</text>
   </svg>
 );
 
@@ -101,6 +143,8 @@ const DIAGRAM_COMPONENTS: Record<string, React.ComponentType<{}>> = {
   'three-layer': DiagramThreeLayer,
   'avx-penalty': DiagramAvxPenalty,
   'motion-grid': DiagramMotionGrid,
+  'eli5-cards': DiagramThreeLayer,
+  'lora-curve': DiagramRamCurve,
 };
 
 type Props = {

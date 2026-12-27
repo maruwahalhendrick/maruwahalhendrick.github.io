@@ -1,40 +1,253 @@
-import { useEffect, useRef, useCallback } from 'react';
+import { useRef, useCallback } from 'react';
 import { useGSAP } from '@gsap/react';
 import gsap from 'gsap';
-import { Flip } from 'gsap/Flip';
-import {
-  WorkItem,
-  SyncedRepo,
-  Lang,
-} from '../types/content';
-
-gsap.registerPlugin(Flip);
+import { icons } from './Icons';
+import type { WorkItem, SyncedRepo, Lang } from '../types/content';
 
 const t = (lang: Lang, key: string) => {
   const dict: Record<string, { en: string; id: string }> = {
-    expand: { en: 'Expand Stage / Center Focus', id: 'Perbesar Panggung / Fokus Tengah' },
-    close: { en: 'Close Stage', id: 'Tutup Panggung' },
-    readPaper: { en: 'Read paper', id: 'Baca paper' },
+    expand: { en: 'Center Focus', id: 'Fokus Tengah' },
+    close: { en: 'Split View', id: 'Tampilan Belah' },
+    readPaper: { en: 'Read publication', id: 'Baca publikasi' },
     openReport: { en: 'Open interactive report', id: 'Buka laporan interaktif' },
-    syncedRepo: { en: 'Synced repo stars', id: 'Bintang repo sinkron' },
   };
-  return dict[key][lang];
+  return dict[key]?.[lang] || key;
 };
 
-import { icons } from './Icons';
+// 1. RAM Curve (White canvas, Jet Black text, Brunswick Green + Brass accents)
+const ramCurveSvg = () => `
+<svg viewBox="0 0 600 280" width="100%" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="ThinkPad E430 RAM ceiling comparison">
+  <rect width="600" height="280" fill="#FFFFFF" rx="4"/>
+  <text x="24" y="28" fill="#0A180F" font-family="JetBrains Mono, monospace" font-size="13" font-weight="700">Peak RAM vs Context Budget (ThinkPad E430)</text>
+  <text x="24" y="46" fill="#086B3E" font-family="JetBrains Mono, monospace" font-size="11">5.63 GiB System RAM · CPU-only · llama.cpp b12606</text>
 
-type Props = {
-  work: WorkItem;
-  syncedRepo?: SyncedRepo;
-  lang: Lang;
-  expanded: boolean;
-  pointerNorm?: { x: number; y: number };
-  onToggleExpand: () => void;
-  onOpenWork: (slug: string) => void;
-  onOpenArtifact?: (artifactSlug: string) => void;
-};
+  <!-- Gridlines -->
+  <g stroke="#E6E4DD" stroke-width="1">
+    <line x1="68" y1="80" x2="564" y2="80"/>
+    <line x1="68" y1="130" x2="564" y2="130"/>
+    <line x1="68" y1="180" x2="564" y2="180"/>
+    <line x1="68" y1="230" x2="564" y2="230"/>
+  </g>
+  <!-- Y-axis ticks -->
+  <g fill="#475569" font-family="JetBrains Mono, monospace" font-size="10" text-anchor="end">
+    <text x="60" y="84">4.5 GB</text>
+    <text x="60" y="134">3.0 GB</text>
+    <text x="60" y="184">2.0 GB</text>
+    <text x="60" y="234">0.0 GB</text>
+  </g>
+  <!-- Axes -->
+  <line x1="68" y1="70" x2="68" y2="230" stroke="#0A180F" stroke-width="1.5"/>
+  <line x1="68" y1="230" x2="564" y2="230" stroke="#0A180F" stroke-width="1.5"/>
 
-const getDiagramSvg = (kind: string) => {
+  <!-- Default -c 4096 curve (warm brass dashed) -->
+  <path d="M 96 196 C 190 175, 290 142, 396 122 C 455 111, 505 98, 540 88" fill="none" stroke="#8A6229" stroke-width="2.5" stroke-dasharray="6 4"/>
+  <!-- Optimal -c 2048 q8_0 --cache-ram 0 curve (Brunswick green solid) -->
+  <path d="M 96 205 C 190 192, 290 183, 396 181 C 455 180, 505 178, 540 176" fill="none" stroke="#086B3E" stroke-width="3"/>
+
+  <!-- Highlight dots -->
+  <circle cx="396" cy="122" r="5" fill="#8A6229" stroke="#FFFFFF" stroke-width="2"/>
+  <circle cx="396" cy="181" r="5.5" fill="#086B3E" stroke="#FFFFFF" stroke-width="2"/>
+
+  <!-- Clean non-overlapping callout labels -->
+  <rect x="278" y="88" width="218" height="22" rx="3" fill="#FAF6EE" stroke="#8A6229" stroke-width="1"/>
+  <text x="288" y="103" fill="#6B4815" font-family="JetBrains Mono, monospace" font-size="10.5" font-weight="600">Default (-c 4096): 3.23 GB</text>
+
+  <rect x="278" y="194" width="246" height="22" rx="3" fill="#EEF7F2" stroke="#086B3E" stroke-width="1"/>
+  <text x="288" y="209" fill="#086B3E" font-family="JetBrains Mono, monospace" font-size="10.5" font-weight="700">Optimal (--cache-ram 0): 1.95 GB</text>
+
+  <text x="96" y="254" fill="#475569" font-family="JetBrains Mono, monospace" font-size="10">Prompt 1</text>
+  <text x="316" y="254" fill="#475569" font-family="JetBrains Mono, monospace" font-size="10" text-anchor="middle">Multi-turn session</text>
+  <text x="540" y="254" fill="#475569" font-family="JetBrains Mono, monospace" font-size="10" text-anchor="end">Prompt 20</text>
+</svg>
+`;
+
+// 2. Pi-Tek Three-Layer Architecture (Clean white blocks, zero line-over-text overlap)
+const threeLayerSvg = () => `
+<svg viewBox="0 0 600 280" width="100%" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Pi-Tek Three-Layer Architecture">
+  <rect width="600" height="280" fill="#FFFFFF" rx="4"/>
+  <text x="24" y="28" fill="#0A180F" font-family="JetBrains Mono, monospace" font-size="13" font-weight="700">Pi-Tek Three-Layer Offline Architecture</text>
+  <text x="24" y="46" fill="#086B3E" font-family="JetBrains Mono, monospace" font-size="11">0 MB Idle Model RAM · ~1.5s Cold Wake · Deterministic Safety</text>
+
+  <!-- Layer 1 -->
+  <rect x="24" y="76" width="164" height="148" rx="4" fill="#EEF7F2" stroke="#086B3E" stroke-width="1.8"/>
+  <text x="106" y="102" fill="#086B3E" font-family="JetBrains Mono, monospace" font-size="11" font-weight="700" text-anchor="middle">LAYER 1</text>
+  <text x="106" y="128" fill="#0A180F" font-family="JetBrains Mono, monospace" font-size="12" font-weight="700" text-anchor="middle">Safety Guard</text>
+  <text x="106" y="152" fill="#334155" font-family="JetBrains Mono, monospace" font-size="10" text-anchor="middle">Pre-exec blocker</text>
+  <text x="106" y="170" fill="#334155" font-family="JetBrains Mono, monospace" font-size="10" text-anchor="middle">Blocks rm -rf, dd</text>
+  <text x="106" y="196" fill="#086B3E" font-family="JetBrains Mono, monospace" font-size="10" font-weight="700" text-anchor="middle">4/4 OOD Safety</text>
+
+  <!-- Arrow 1->2 -->
+  <line x1="188" y1="150" x2="216" y2="150" stroke="#0A180F" stroke-width="1.8"/>
+  <polygon points="216,145 224,150 216,155" fill="#0A180F"/>
+
+  <!-- Layer 2 -->
+  <rect x="224" y="76" width="152" height="148" rx="4" fill="#FAF6EE" stroke="#8A6229" stroke-width="1.8"/>
+  <text x="300" y="102" fill="#6B4815" font-family="JetBrains Mono, monospace" font-size="11" font-weight="700" text-anchor="middle">LAYER 2</text>
+  <text x="300" y="128" fill="#0A180F" font-family="JetBrains Mono, monospace" font-size="12" font-weight="700" text-anchor="middle">Zero-RAM CLI</text>
+  <text x="300" y="152" fill="#334155" font-family="JetBrains Mono, monospace" font-size="10" text-anchor="middle">find-file, sys-diag</text>
+  <text x="300" y="170" fill="#334155" font-family="JetBrains Mono, monospace" font-size="10" text-anchor="middle">safe-trash, disk-top</text>
+  <text x="300" y="196" fill="#6B4815" font-family="JetBrains Mono, monospace" font-size="10" font-weight="700" text-anchor="middle">~0.1s OS-Native</text>
+
+  <!-- Arrow 2->3 -->
+  <line x1="376" y1="150" x2="404" y2="150" stroke="#0A180F" stroke-width="1.8"/>
+  <polygon points="404,145 412,150 404,155" fill="#0A180F"/>
+
+  <!-- Layer 3 -->
+  <rect x="412" y="76" width="164" height="148" rx="4" fill="#EEF7F2" stroke="#086B3E" stroke-width="1.8"/>
+  <text x="494" y="102" fill="#086B3E" font-family="JetBrains Mono, monospace" font-size="11" font-weight="700" text-anchor="middle">LAYER 3</text>
+  <text x="494" y="128" fill="#0A180F" font-family="JetBrains Mono, monospace" font-size="12" font-weight="700" text-anchor="middle">On-Demand Proxy</text>
+  <text x="494" y="152" fill="#334155" font-family="JetBrains Mono, monospace" font-size="10" text-anchor="middle">Wakes llama-server</text>
+  <text x="494" y="170" fill="#334155" font-family="JetBrains Mono, monospace" font-size="10" text-anchor="middle">Sleeps after 5m</text>
+  <text x="494" y="196" fill="#086B3E" font-family="JetBrains Mono, monospace" font-size="10" font-weight="700" text-anchor="middle">0 MB Idle RAM</text>
+
+  <text x="300" y="256" fill="#475569" font-family="JetBrains Mono, monospace" font-size="10" text-anchor="middle">No Vector RAG · No Resident Daemon · Physical-Core Pinning</text>
+</svg>
+`;
+
+// 3. CPU Throughput Bar Chart (Crisp white background, clear value labels above bars)
+const latencyBarsSvg = () => `
+<svg viewBox="0 0 600 280" width="100%" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="CPU throughput benchmark across 4 open-weight models">
+  <rect width="600" height="280" fill="#FFFFFF" rx="4"/>
+  <text x="24" y="28" fill="#0A180F" font-family="JetBrains Mono, monospace" font-size="13" font-weight="700">CPU Generation Speed — 4 Open-Weight Models (t/s)</text>
+  <text x="24" y="46" fill="#086B3E" font-family="JetBrains Mono, monospace" font-size="11">ThinkPad E430 · 2 Physical Cores · Optimal Q4 + q8_0 KV Cache</text>
+
+  <g stroke="#E6E4DD" stroke-width="1">
+    <line x1="64" y1="84" x2="568" y2="84"/>
+    <line x1="64" y1="132" x2="568" y2="132"/>
+    <line x1="64" y1="180" x2="568" y2="180"/>
+  </g>
+  <g fill="#475569" font-family="JetBrains Mono, monospace" font-size="10" text-anchor="end">
+    <text x="56" y="88">8.0</text>
+    <text x="56" y="136">5.0</text>
+    <text x="56" y="184">2.5</text>
+    <text x="56" y="232">0</text>
+  </g>
+  <line x1="64" y1="74" x2="64" y2="228" stroke="#0A180F" stroke-width="1.5"/>
+  <line x1="64" y1="228" x2="568" y2="228" stroke="#0A180F" stroke-width="1.5"/>
+
+  <!-- Bars -->
+  <g>
+    <rect x="96" y="88" width="84" height="140" rx="3" fill="#086B3E"/>
+    <text x="138" y="79" fill="#0A180F" font-family="JetBrains Mono, monospace" font-size="11.5" font-weight="700" text-anchor="middle">7.61 t/s</text>
+    <text x="138" y="248" fill="#0A180F" font-family="JetBrains Mono, monospace" font-size="10.5" font-weight="600" text-anchor="middle">Qwen3-1.7B</text>
+  </g>
+  <g>
+    <rect x="218" y="99" width="84" height="129" rx="3" fill="#086B3E"/>
+    <text x="260" y="90" fill="#0A180F" font-family="JetBrains Mono, monospace" font-size="11.5" font-weight="700" text-anchor="middle">7.02 t/s</text>
+    <text x="260" y="248" fill="#0A180F" font-family="JetBrains Mono, monospace" font-size="10.5" font-weight="600" text-anchor="middle">LFM3-1.7B</text>
+  </g>
+  <g>
+    <rect x="340" y="121" width="84" height="107" rx="3" fill="#1E5B3D"/>
+    <text x="382" y="112" fill="#0A180F" font-family="JetBrains Mono, monospace" font-size="11.5" font-weight="700" text-anchor="middle">5.82 t/s</text>
+    <text x="382" y="248" fill="#0A180F" font-family="JetBrains Mono, monospace" font-size="10.5" font-weight="600" text-anchor="middle">Qwen3.5-2B</text>
+  </g>
+  <g>
+    <rect x="462" y="146" width="84" height="82" rx="3" fill="#8A6229"/>
+    <text x="504" y="137" fill="#0A180F" font-family="JetBrains Mono, monospace" font-size="11.5" font-weight="700" text-anchor="middle">4.44 t/s</text>
+    <text x="504" y="248" fill="#0A180F" font-family="JetBrains Mono, monospace" font-size="10.5" font-weight="600" text-anchor="middle">Gemma 4 E2B</text>
+  </g>
+</svg>
+`;
+
+// 4. ELI5 Cards Flow (Crisp white cards, zero overlap)
+const eli5CardsSvg = () => `
+<svg viewBox="0 0 600 280" width="100%" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="ELI5 Offline Agent Flow">
+  <rect width="600" height="280" fill="#FFFFFF" rx="4"/>
+  <text x="24" y="28" fill="#0A180F" font-family="JetBrains Mono, monospace" font-size="13" font-weight="700">How an Offline Edge Agent Works (Plain Language)</text>
+  <text x="24" y="46" fill="#086B3E" font-family="JetBrains Mono, monospace" font-size="11">Standalone 74 KB Interactive HTML Storybook</text>
+
+  <rect x="24" y="80" width="160" height="136" rx="4" fill="#F8F7F4" stroke="#0A180F" stroke-width="1.5"/>
+  <text x="104" y="108" fill="#086B3E" font-family="JetBrains Mono, monospace" font-size="11" font-weight="700" text-anchor="middle">STEP 1</text>
+  <text x="104" y="134" fill="#0A180F" font-family="JetBrains Mono, monospace" font-size="12" font-weight="700" text-anchor="middle">User Question</text>
+  <text x="104" y="160" fill="#334155" font-family="JetBrains Mono, monospace" font-size="10" text-anchor="middle">"Find my PDF</text>
+  <text x="104" y="176" fill="#334155" font-family="JetBrains Mono, monospace" font-size="10" text-anchor="middle">or check disk"</text>
+
+  <line x1="184" y1="148" x2="212" y2="148" stroke="#086B3E" stroke-width="2"/>
+  <polygon points="212,143 220,148 212,153" fill="#086B3E"/>
+
+  <rect x="220" y="80" width="160" height="136" rx="4" fill="#EEF7F2" stroke="#086B3E" stroke-width="1.8"/>
+  <text x="300" y="108" fill="#086B3E" font-family="JetBrains Mono, monospace" font-size="11" font-weight="700" text-anchor="middle">STEP 2</text>
+  <text x="300" y="134" fill="#0A180F" font-family="JetBrains Mono, monospace" font-size="12" font-weight="700" text-anchor="middle">Safe Local Tool</text>
+  <text x="300" y="160" fill="#334155" font-family="JetBrains Mono, monospace" font-size="10" text-anchor="middle">Guard checks cmd,</text>
+  <text x="300" y="176" fill="#334155" font-family="JetBrains Mono, monospace" font-size="10" text-anchor="middle">runs offline CLI</text>
+
+  <line x1="380" y1="148" x2="408" y2="148" stroke="#086B3E" stroke-width="2"/>
+  <polygon points="408,143 416,148 408,153" fill="#086B3E"/>
+
+  <rect x="416" y="80" width="160" height="136" rx="4" fill="#FAF6EE" stroke="#8A6229" stroke-width="1.5"/>
+  <text x="496" y="108" fill="#6B4815" font-family="JetBrains Mono, monospace" font-size="11" font-weight="700" text-anchor="middle">STEP 3</text>
+  <text x="496" y="134" fill="#0A180F" font-family="JetBrains Mono, monospace" font-size="12" font-weight="700" text-anchor="middle">Answer &amp; Sleep</text>
+  <text x="496" y="160" fill="#334155" font-family="JetBrains Mono, monospace" font-size="10" text-anchor="middle">Returns result,</text>
+  <text x="496" y="176" fill="#334155" font-family="JetBrains Mono, monospace" font-size="10" text-anchor="middle">frees RAM to 0 MB</text>
+
+  <text x="300" y="252" fill="#475569" font-family="JetBrains Mono, monospace" font-size="10" text-anchor="middle">Designed for both engineers and non-technical readers</text>
+</svg>
+`;
+
+// 5. LoRA / SFT Training Curve (Crisp white background)
+const loraCurveSvg = () => `
+<svg viewBox="0 0 600 280" width="100%" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="SFT training and eval curve">
+  <rect width="600" height="280" fill="#FFFFFF" rx="4"/>
+  <text x="24" y="28" fill="#0A180F" font-family="JetBrains Mono, monospace" font-size="13" font-weight="700">Qwen3.5-2B Hermes SFT Pipeline (Colab T4)</text>
+  <text x="24" y="46" fill="#086B3E" font-family="JetBrains Mono, monospace" font-size="11">23-Minute LoRA Fine-Tune → FP16 Merge → Q4_K_M GGUF (1,222 MB)</text>
+
+  <g stroke="#E6E4DD" stroke-width="1">
+    <line x1="68" y1="84" x2="564" y2="84"/>
+    <line x1="68" y1="132" x2="564" y2="132"/>
+    <line x1="68" y1="180" x2="564" y2="180"/>
+  </g>
+  <line x1="68" y1="74" x2="68" y2="228" stroke="#0A180F" stroke-width="1.5"/>
+  <line x1="68" y1="228" x2="564" y2="228" stroke="#0A180F" stroke-width="1.5"/>
+
+  <g fill="#475569" font-family="JetBrains Mono, monospace" font-size="10" text-anchor="end">
+    <text x="60" y="88">95%</text>
+    <text x="60" y="136">75%</text>
+    <text x="60" y="184">50%</text>
+  </g>
+
+  <path d="M 88 212 C 180 184, 280 128, 392 102 C 455 88, 505 86, 544 85" fill="none" stroke="#086B3E" stroke-width="3"/>
+  <circle cx="392" cy="102" r="5.5" fill="#086B3E" stroke="#FFFFFF" stroke-width="2"/>
+  <rect x="330" y="114" width="210" height="24" rx="3" fill="#EEF7F2" stroke="#086B3E" stroke-width="1"/>
+  <text x="340" y="130" fill="#086B3E" font-family="JetBrains Mono, monospace" font-size="10.5" font-weight="700">Zero-Leakage Eval Peak</text>
+
+  <text x="88" y="252" fill="#475569" font-family="JetBrains Mono, monospace" font-size="10">Base Model</text>
+  <text x="320" y="252" fill="#475569" font-family="JetBrains Mono, monospace" font-size="10" text-anchor="middle">SFT Round 1–2</text>
+  <text x="544" y="252" fill="#475569" font-family="JetBrains Mono, monospace" font-size="10" text-anchor="end">Merged Q4_K_M</text>
+</svg>
+`;
+
+// 6. Astrolabe / Deterministic Grid (Crisp white background, dark ink & green/brass precision)
+const astrolabeGridSvg = () => `
+<svg viewBox="0 0 600 280" width="100%" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Deterministic procedural motion and painting geometry">
+  <rect width="600" height="280" fill="#FFFFFF" rx="4"/>
+  <text x="24" y="28" fill="#0A180F" font-family="JetBrains Mono, monospace" font-size="13" font-weight="700">Deterministic Procedural Motion &amp; Brush Systems</text>
+  <text x="24" y="46" fill="#086B3E" font-family="JetBrains Mono, monospace" font-size="11">Seeded PRNG · 267 HyperFrames Assets · 534 p5.brush Paintings</text>
+
+  <!-- Left geometric astrolabe schematic -->
+  <g transform="translate(185, 162)">
+    <circle cx="0" cy="0" r="76" fill="none" stroke="#086B3E" stroke-width="1.8"/>
+    <circle cx="0" cy="0" r="54" fill="none" stroke="#8A6229" stroke-width="1.4" stroke-dasharray="4 3"/>
+    <circle cx="0" cy="0" r="24" fill="#EEF7F2" stroke="#086B3E" stroke-width="1.5"/>
+    <ellipse cx="0" cy="0" rx="74" ry="26" fill="none" stroke="#0A180F" stroke-width="1.1" transform="rotate(-24)"/>
+    <ellipse cx="0" cy="0" rx="74" ry="26" fill="none" stroke="#0A180F" stroke-width="1.1" transform="rotate(24)"/>
+    <circle cx="0" cy="0" r="6" fill="#086B3E"/>
+  </g>
+
+  <!-- Right crisp technical spec list (zero overlap with circles) -->
+  <g transform="translate(310, 96)" font-family="JetBrains Mono, monospace">
+    <rect x="0" y="0" width="256" height="36" rx="3" fill="#F8F7F4" stroke="#E2E0D8"/>
+    <text x="14" y="22" fill="#0A180F" font-size="11" font-weight="600">PRNG: Seeded Mulberry32</text>
+
+    <rect x="0" y="48" width="256" height="36" rx="3" fill="#EEF7F2" stroke="#086B3E"/>
+    <text x="14" y="70" fill="#086B3E" font-size="11" font-weight="600">Frame-Exact Timeline Seek</text>
+
+    <rect x="0" y="96" width="256" height="36" rx="3" fill="#FAF6EE" stroke="#8A6229"/>
+    <text x="14" y="118" fill="#6B4815" font-size="11" font-weight="600">Zero Cloud / Zero Randomness</text>
+  </g>
+</svg>
+`;
+
+const getDiagramSvg = (kind: WorkItem['visualKind']): string => {
   switch (kind) {
     case 'ram-curve':
       return ramCurveSvg();
@@ -47,237 +260,26 @@ const getDiagramSvg = (kind: string) => {
     case 'lora-curve':
       return loraCurveSvg();
     case 'astrolabe-grid':
-      return astrolabeGridSvg();
     default:
-      return ramCurveSvg();
+      return astrolabeGridSvg();
   }
 };
 
-// RAM curve diagram (ThinkPad E430 RAM vs quantization)
-const ramCurveSvg = () => `
-<svg width="640" height="340" viewBox="0 0 640 340" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="ThinkPad E430 RAM vs quantization curve">
-  <defs>
-    <linearGradient id="ramGrad" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0%" stop-color="#B78946" stop-opacity="0.9"/>
-      <stop offset="100%" stop-color="#086B3E" stop-opacity="0.85"/>
-    </linearGradient>
-    <filter id="ramGlow" x="-20%" y="-20%" width="140%" height="140%">
-      <feGaussianBlur stdDeviation="3" result="blur"/>
-      <feComposite in="SourceGraphic" in2="blur" operator="over"/>
-    </filter>
-  </defs>
-  <rect width="640" height="340" fill="#0E2B1A" rx="4"/>
-  <text x="20" y="30" fill="#EBE4D2" font-family="JetBrains Mono, monospace" font-size="12" font-weight="600" letter-spacing="0.06em">ThinkPad E430 — RAM vs quantization curve</text>
-  <text x="20" y="46" fill="#B78946" font-family="JetBrains Mono, monospace" font-size="11">Q4_K_M curve · 5.63 GiB ceiling · i5-2520M Sandy Bridge</text>
-  <!-- axes -->
-  <line x1="60" y1="280" x2="600" y2="280" stroke="#B78946" stroke-width="1.5"/>
-  <line x1="60" y1="280" x2="60" y2="60" stroke="#B78946" stroke-width="1.5"/>
-  <text x="580" y="310" fill="#EBE4D2" font-family="JetBrains Mono, monospace" font-size="10" text-anchor="end">Model size (GB)</text>
-  <text x="30" y="70" fill="#EBE4D2" font-family="JetBrains Mono, monospace" font-size="10" text-anchor="end">RAM (GB)</text>
-  <!-- quantization curve -->
-  <path d="M 60 260 Q 200 200 340 140 T 600 90" fill="none" stroke="url(#ramGrad)" stroke-width="3" filter="url(#ramGlow)"/>
-  <circle cx="340" cy="140" r="6" fill="#EBE4D2"/>
-  <!-- Q4_K_M callout -->
-  <text x="360" y="130" fill="#EBE4D2" font-family="JetBrains Mono, monospace" font-size="11">Q4_K_M</text>
-  <text x="360" y="148" fill="#B78946" font-family="JetBrains Mono, monospace" font-size="11">3.1 GB</text>
-  <line x1="340" y1="140" x2="360" y2="140" stroke="#EBE4D2" stroke-width="1"/>
-  <!-- Optimal callout -->
-  <text x="200" y="220" fill="#EBE4D2" font-family="JetBrains Mono, monospace" font-size="11">Optimal</text>
-  <text x="200" y="238" fill="#086B3E" font-family="JetBrains Mono, monospace" font-size="11">1.95 GB</text>
-  <line x1="200" y1="200" x2="200" y2="238" stroke="#086B3E" stroke-width="1"/>
-</svg>
-`;
-
-// Three-layer architecture schematic
-const threeLayerSvg = () => `
-<svg width="640" height="340" viewBox="0 0 640 340" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Pi-Tek Three-Layer Architecture schematic">
-  <defs>
-    <linearGradient id="layerGrad" x1="0" y1="0" x2="1" y2="0">
-      <stop offset="0%" stop-color="#086B3E" stop-opacity="0.9"/>
-      <stop offset="50%" stop-color="#B78946" stop-opacity="0.85"/>
-      <stop offset="100%" stop-color="#086B3E" stop-opacity="0.9"/>
-    </linearGradient>
-    <filter id="layerGlow" x="-20%" y="-20%" width="140%" height="140%">
-      <feGaussianBlur stdDeviation="2" result="blur"/>
-      <feComposite in="SourceGraphic" in2="blur" operator="over"/>
-    </filter>
-  </defs>
-  <rect width="640" height="340" fill="#0E2B1A" rx="4"/>
-  <text x="20" y="30" fill="#EBE4D2" font-family="JetBrains Mono, monospace" font-size="12" font-weight="600" letter-spacing="0.06em">Pi-Tek Three-Layer Architecture</text>
-  <text x="20" y="46" fill="#B78946" font-family="JetBrains Mono, monospace" font-size="11">Guard · Zero-RAM Helpers · On-Demand Proxy · 0 MB idle</text>
-  <!-- Layer 1 Guard -->
-  <rect x="60" y="120" width="160" height="120" rx="4" fill="#086B3E" filter="url(#layerGlow)"/>
-  <text x="140" y="165" fill="#EBE4D2" font-family="JetBrains Mono, monospace" font-size="12" text-anchor="middle" font-weight="600">Layer 1</text>
-  <text x="140" y="188" fill="#EBE4D2" font-family="JetBrains Mono, monospace" font-size="11" text-anchor="middle">Deterministic Guard</text>
-  <text x="140" y="208" fill="#EBE4D2" font-family="JetBrains Mono, monospace" font-size="10" text-anchor="middle">~1.5s wake</text>
-  <!-- Layer 2 Zero-RAM Helpers -->
-  <rect x="240" y="80" width="160" height="200" rx="4" fill="#B78946" filter="url(#layerGlow)"/>
-  <text x="320" y="170" fill="#EBE4D2" font-family="JetBrains Mono, monospace" font-size="12" text-anchor="middle" font-weight="600">Layer 2</text>
-  <text x="320" y="195" fill="#EBE4D2" font-family="JetBrains Mono, monospace" font-size="11" text-anchor="middle">Zero-RAM Helpers</text>
-  <text x="320" y="215" fill="#EBE4D2" font-family="JetBrains Mono, monospace" font-size="10" text-anchor="middle">~0 MB idle</text>
-  <!-- Layer 3 On-Demand Proxy -->
-  <rect x="420" y="140" width="160" height="60" rx="4" fill="#086B3E" filter="url(#layerGlow)"/>
-  <text x="500" y="165" fill="#EBE4D2" font-family="JetBrains Mono, monospace" font-size="12" text-anchor="middle" font-weight="600">Layer 3</text>
-  <text x="500" y="188" fill="#EBE4D2" font-family="JetBrains Mono, monospace" font-size="11" text-anchor="middle">On-Demand Proxy</text>
-  <!-- Arrows -->
-  <line x1="220" y1="180" x2="240" y2="180" stroke="#EBE4D2" stroke-width="2" stroke-linecap="round"/>
-  <polygon points="230 174 230 186 242 180" fill="#EBE4D2"/>
-  <line x1="400" y1="180" x2="420" y2="180" stroke="#EBE4D2" stroke-width="2" stroke-linecap="round"/>
-  <polygon points="410 174 410 186 422 180" fill="#EBE4D2"/>
-</svg>
-`;
-
-// Latency bars chart
-const latencyBarsSvg = () => `
-<svg width="640" height="340" viewBox="0 0 640 340" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="4-model CPU throughput bar chart">
-  <defs>
-    <linearGradient id="barGrad" x1="0" y1="0" x2="1" y2="0">
-      <stop offset="0%" stop-color="#086B3E"/>
-      <stop offset="100%" stop-color="#B78946"/>
-    </linearGradient>
-  </defs>
-  <rect width="640" height="340" fill="#0E2B1A" rx="4"/>
-  <text x="20" y="30" fill="#EBE4D2" font-family="JetBrains Mono, monospace" font-size="12" font-weight="600" letter-spacing="0.06em">CPU throughput — 4 models (t/s)</text>
-  <text x="20" y="46" fill="#B78946" font-family="JetBrains Mono, monospace" font-size="11">ThinkPad E430 · i5-2520M · llama.cpp b12606</text>
-  <g transform="translate(56, 74)">
-    <text x="-10" y="10" fill="#EBE4D2" font-family="JetBrains Mono, monospace" font-size="10" text-anchor="end">t/s</text>
-    <line x1="0" y1="0" x2="0" y2="210" stroke="#B78946" stroke-width="1.5"/>
-    <line x1="0" y1="210" x2="540" y2="210" stroke="#B78946" stroke-width="1.5"/>
-    <!-- proportional bars (max 8.5 t/s -> 200px) -->
-    <g transform="translate(46, 0)">
-      <rect x="0" y="28" width="76" height="182" fill="url(#barGrad)" rx="2"/>
-      <text x="38" y="18" fill="#DFBA78" font-family="JetBrains Mono, monospace" font-size="11" font-weight="700" text-anchor="middle">7.61</text>
-      <text x="38" y="232" fill="#EBE4D2" font-family="JetBrains Mono, monospace" font-size="11" text-anchor="middle">Qwen3-1.7B</text>
-    </g>
-    <g transform="translate(166, 0)">
-      <rect x="0" y="42" width="76" height="168" fill="url(#barGrad)" rx="2"/>
-      <text x="38" y="32" fill="#DFBA78" font-family="JetBrains Mono, monospace" font-size="11" font-weight="700" text-anchor="middle">7.02</text>
-      <text x="38" y="232" fill="#EBE4D2" font-family="JetBrains Mono, monospace" font-size="11" text-anchor="middle">LFM3-1.7B</text>
-    </g>
-    <g transform="translate(286, 0)">
-      <rect x="0" y="71" width="76" height="139" fill="url(#barGrad)" rx="2"/>
-      <text x="38" y="61" fill="#DFBA78" font-family="JetBrains Mono, monospace" font-size="11" font-weight="700" text-anchor="middle">5.82</text>
-      <text x="38" y="232" fill="#EBE4D2" font-family="JetBrains Mono, monospace" font-size="11" text-anchor="middle">Qwen3.5-2B</text>
-    </g>
-    <g transform="translate(406, 0)">
-      <rect x="0" y="104" width="76" height="106" fill="url(#barGrad)" rx="2"/>
-      <text x="38" y="94" fill="#DFBA78" font-family="JetBrains Mono, monospace" font-size="11" font-weight="700" text-anchor="middle">4.44</text>
-      <text x="38" y="232" fill="#EBE4D2" font-family="JetBrains Mono, monospace" font-size="11" text-anchor="middle">Gemma 4 E2B</text>
-    </g>
-  </g>
-</svg>
-`;
-
-// ELI5 cards flow
-const eli5CardsSvg = () => `
-<svg width="640" height="340" viewBox="0 0 640 340" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="3-panel Query -> Local Tool -> Verified Answer card flow">
-  <defs>
-    <linearGradient id="cardGrad" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0%" stop-color="#086B3E" stop-opacity="0.9"/>
-      <stop offset="100%" stop-color="#06150C" stop-opacity="0.95"/>
-    </linearGradient>
-    <filter id="cardGlow" x="-20%" y="-20%" width="140%" height="140%">
-      <feGaussianBlur stdDeviation="2" result="blur"/>
-      <feComposite in="SourceGraphic" in2="blur" operator="over"/>
-    </filter>
-  </defs>
-  <rect width="640" height="340" fill="#0E2B1A" rx="4"/>
-  <text x="20" y="30" fill="#EBE4D2" font-family="JetBrains Mono, monospace" font-size="12" font-weight="600" letter-spacing="0.06em">ELI5 flow — Query → Local Tool → Verified Answer</text>
-  <g transform="translate(60, 100)">
-    <!-- Card 1 -->
-    <rect x="0" y="0" width="150" height="160" rx="4" fill="url(#cardGrad)" stroke="#B78946" stroke-width="1.5" filter="url(#cardGlow)"/>
-    <text x="75" y="40" fill="#EBE4D2" font-family="JetBrains Mono, monospace" font-size="12" font-weight="600" text-anchor="middle">1. Query</text>
-    <text x="75" y="70" fill="#EBE4D2" font-family="JetBrains Mono, monospace" font-size="10" text-anchor="middle">User asks</text>
-    <text x="75" y="90" fill="#B78946" font-family="JetBrains Mono, monospace" font-size="10" text-anchor="middle">a local question</text>
-    <!-- Arrow 1 -->
-    <line x1="150" y1="80" x2="170" y2="80" stroke="#EBE4D2" stroke-width="2" stroke-linecap="round"/>
-    <polygon points="160 74 160 86 172 80" fill="#EBE4D2"/>
-    <!-- Card 2 -->
-    <rect x="170" y="0" width="150" height="160" rx="4" fill="url(#cardGrad)" stroke="#B78946" stroke-width="1.5" filter="url(#cardGlow)"/>
-    <text x="245" y="40" fill="#EBE4D2" font-family="JetBrains Mono, monospace" font-size="12" font-weight="600" text-anchor="middle">2. Local Tool</text>
-    <text x="245" y="70" fill="#EBE4D2" font-family="JetBrains Mono, monospace" font-size="10" text-anchor="middle">Runs on-device</text>
-    <text x="245" y="90" fill="#B78946" font-family="JetBrains Mono, monospace" font-size="10" text-anchor="middle">ThinkPad E430</text>
-    <!-- Arrow 2 -->
-    <line x1="320" y1="80" x2="340" y2="80" stroke="#EBE4D2" stroke-width="2" stroke-linecap="round"/>
-    <polygon points="330 74 330 86 342 80" fill="#EBE4D2"/>
-    <!-- Card 3 -->
-    <rect x="340" y="0" width="150" height="160" rx="4" fill="url(#cardGrad)" stroke="#B78946" stroke-width="1.5" filter="url(#cardGlow)"/>
-    <text x="415" y="40" fill="#EBE4D2" font-family="JetBrains Mono, monospace" font-size="12" font-weight="600" text-anchor="middle">3. Verified Answer</text>
-    <text x="415" y="70" fill="#EBE4D2" font-family="JetBrains Mono, monospace" font-size="10" text-anchor="middle">Grounded answer</text>
-    <text x="415" y="90" fill="#086B3E" font-family="JetBrains Mono, monospace" font-size="10" text-anchor="middle">no hallucination</text>
-  </g>
-</svg>
-`;
-
-// LoRA curve
-const loraCurveSvg = () => `
-<svg width="640" height="340" viewBox="0 0 640 340" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="SFT training/eval accuracy curve">
-  <defs>
-    <linearGradient id="loraGrad" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0%" stop-color="#B78946" stop-opacity="0.9"/>
-      <stop offset="100%" stop-color="#086B3E" stop-opacity="0.85"/>
-    </linearGradient>
-    <filter id="loraGlow" x="-20%" y="-20%" width="140%" height="140%">
-      <feGaussianBlur stdDeviation="3" result="blur"/>
-      <feComposite in="SourceGraphic" in2="blur" operator="over"/>
-    </filter>
-  </defs>
-  <rect width="640" height="340" fill="#0E2B1A" rx="4"/>
-  <text x="20" y="30" fill="#EBE4D2" font-family="JetBrains Mono, monospace" font-size="12" font-weight="600" letter-spacing="0.06em">SFT training / eval accuracy curve</text>
-  <text x="20" y="46" fill="#B78946" font-family="JetBrains Mono, monospace" font-size="11">qwen35-hermes-finetune · deterministic checkpointing</text>
-  <line x1="60" y1="280" x2="600" y2="280" stroke="#B78946" stroke-width="1.5"/>
-  <line x1="60" y1="280" x2="60" y2="60" stroke="#B78946" stroke-width="1.5"/>
-  <text x="580" y="310" fill="#EBE4D2" font-family="JetBrains Mono, monospace" font-size="10" text-anchor="end">Step</text>
-  <text x="30" y="70" fill="#EBE4D2" font-family="JetBrains Mono, monospace" font-size="10" text-anchor="end">Accuracy</text>
-  <path d="M 60 260 Q 220 180 440 100 T 600 95" fill="none" stroke="url(#loraGrad)" stroke-width="3" filter="url(#loraGlow)"/>
-  <circle cx="440" cy="100" r="6" fill="#EBE4D2"/>
-  <text x="460" y="95" fill="#EBE4D2" font-family="JetBrains Mono, monospace" font-size="11">Eval peak</text>
-</svg>
-`;
-
-// Astrolabe grid
-const astrolabeGridSvg = () => `
-<svg width="640" height="340" viewBox="0 0 640 340" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Procedural geometric astrolabe & deterministic grid schematic">
-  <defs>
-    <filter id="astroGlow" x="-30%" y="-30%" width="160%" height="160%">
-      <feGaussianBlur stdDeviation="2" result="blur"/>
-      <feComposite in="SourceGraphic" in2="blur" operator="over"/>
-    </filter>
-  </defs>
-  <rect width="640" height="340" fill="#0E2B1A" rx="4"/>
-  <text x="20" y="30" fill="#EBE4D2" font-family="JetBrains Mono, monospace" font-size="12" font-weight="600" letter-spacing="0.06em">Procedural astrolabe & deterministic grid</text>
-  <text x="20" y="46" fill="#B78946" font-family="JetBrains Mono, monospace" font-size="11">Brass hardware geometry · fixed-point grid</text>
-  <g transform="translate(320, 190)">
-    <circle cx="0" cy="0" r="110" fill="none" stroke="#B78946" stroke-width="2" filter="url(#astroGlow)"/>
-    <circle cx="0" cy="0" r="80" fill="none" stroke="#086B3E" stroke-width="1" stroke-dasharray="6 4"/>
-    <circle cx="0" cy="0" r="40" fill="none" stroke="#B78946" stroke-width="1.5"/>
-    <line x1="-110" y1="0" x2="110" y2="0" stroke="#086B3E" stroke-width="1"/>
-    <line x1="0" y1="-110" x2="0" y2="110" stroke="#086B3E" stroke-width="1"/>
-    <text x="0" y="-125" fill="#EBE4D2" font-family="JetBrains Mono, monospace" font-size="10" text-anchor="middle">N</text>
-    <text x="0" y="135" fill="#EBE4D2" font-family="JetBrains Mono, monospace" font-size="10" text-anchor="middle">S</text>
-    <text x="135" y="4" fill="#EBE4D2" font-family="JetBrains Mono, monospace" font-size="10" text-anchor="middle">E</text>
-    <text x="-135" y="4" fill="#EBE4D2" font-family="JetBrains Mono, monospace" font-size="10" text-anchor="middle">W</text>
-    <!-- determinstic grid spokes -->
-    {${
-      [0, 45, 90, 135, 180, 225, 270, 315]
-        .map((deg) => {
-          const rad = (deg * Math.PI) / 180;
-          const x = Math.cos(rad) * 110;
-          const y = Math.sin(rad) * 110;
-          return `<line x1="0" y1="0" x2="${x}" y2="${y}" stroke="#086B3E" stroke-width="0.8" opacity="0.4"/>`;
-        })
-        .join('')
-    }}
-  </g>
-</svg>
-`;
+type Props = {
+  work: WorkItem;
+  syncedRepo?: SyncedRepo;
+  lang: Lang;
+  expanded: boolean;
+  onToggleExpand: () => void;
+  onOpenWork: (slug: string) => void;
+  onOpenArtifact?: (artifactSlug: string) => void;
+};
 
 export default function SpatialVisualStage({
   work,
   syncedRepo,
   lang,
   expanded,
-  pointerNorm,
   onToggleExpand,
   onOpenWork,
   onOpenArtifact,
@@ -293,35 +295,22 @@ export default function SpatialVisualStage({
         typeof window !== 'undefined' &&
         window.matchMedia('(prefers-reduced-motion: reduce)').matches;
       if (prevSlugRef.current !== undefined && prevSlugRef.current !== work.slug && !reduced) {
-        // Emil Kowalski crisp blur-bridged crossfade (<240ms, strong ease-out)
+        // Emil Kowalski clean blur-bridged opacity settle (no spatial shifting into sibling elements!)
         gsap.fromTo(
           diagramRef.current,
-          { opacity: 0.2, scale: 0.97, filter: 'blur(4px)' },
-          { opacity: 1, scale: 1, filter: 'blur(0px)', duration: 0.22, ease: 'power3.out', overwrite: 'auto' }
+          { opacity: 0.35, filter: 'blur(3px)' },
+          { opacity: 1, filter: 'blur(0px)', duration: 0.2, ease: 'power3.out', overwrite: 'auto' }
         );
         gsap.fromTo(
           headerRef.current,
-          { opacity: 0.35, y: 6 },
-          { opacity: 1, y: 0, duration: 0.2, ease: 'power3.out', overwrite: 'auto' }
-        );
-        gsap.fromTo(
-          '.mh-aperture',
-          { scale: 0.94, opacity: 0.38 },
-          { scale: 1.03, opacity: 0, duration: 0.2, ease: 'power3.out', overwrite: 'auto' }
+          { opacity: 0.45 },
+          { opacity: 1, duration: 0.18, ease: 'power3.out', overwrite: 'auto' }
         );
       }
       prevSlugRef.current = work.slug;
     },
     { scope: stageRef, dependencies: [work.slug] }
   );
-
-  // Subtle GPU parallax on the diagram following pointer inside Works Index
-  const px = pointerNorm ? pointerNorm.x * 6 : 0;
-  const py = pointerNorm ? pointerNorm.y * 4 : 0;
-
-  const handleToggleExpand = useCallback(() => {
-    onToggleExpand();
-  }, [onToggleExpand]);
 
   const handleOpenWork = useCallback(() => {
     onOpenWork(work.slug);
@@ -336,15 +325,13 @@ export default function SpatialVisualStage({
   const diagramSvg = getDiagramSvg(work.visualKind);
 
   return (
-    <section ref={stageRef} className={`mh-stage-shell ${expanded ? 'mh-stage-expanded' : ''}`}>
-      <div className="mh-forest-halftone" style={{ position: 'absolute', inset: 0, zIndex: 0 }} />
-      <div className="mh-edition-watermark" aria-hidden="true">{work.number}</div>
-      <div className="mh-crop-mark tl" />
-      <div className="mh-crop-mark tr" />
-      <div className="mh-crop-mark bl" />
-      <div className="mh-crop-mark br" />
-      <div className="mh-aperture" aria-hidden="true" />
+    <section
+      ref={stageRef}
+      className={`mh-stage-card ${expanded ? 'is-expanded' : ''}`}
+      aria-label={work.title[lang]}
+    >
       <div className="mh-stage-surface">
+        {/* 1. Clean Top Header + Center Focus Toggle */}
         <div className="mh-stage-topbar">
           <div ref={headerRef} className="mh-stage-live-header">
             <span className="mh-stage-kicker mh-tabular">
@@ -356,7 +343,7 @@ export default function SpatialVisualStage({
           <button
             type="button"
             className="mh-expand-btn"
-            onClick={handleToggleExpand}
+            onClick={onToggleExpand}
             aria-expanded={expanded}
           >
             {expanded ? icons.close : icons.expand}
@@ -365,42 +352,47 @@ export default function SpatialVisualStage({
             </span>
           </button>
         </div>
+
+        {/* 2. Pure White Crisp Diagram Plate (Zero overlap, high contrast) */}
         <div
           ref={diagramRef}
           className="mh-visual-diagram"
-          style={{
-            transform: `translate3d(${px.toFixed(1)}px, ${py.toFixed(1)}px, 0)`,
-            transition: 'transform 180ms var(--mh-ease-out)',
-          }}
           dangerouslySetInnerHTML={{ __html: diagramSvg }}
         />
+
+        {/* 3. Key Metrics Grid (Clean white cards with dark ink) */}
         <div className="mh-metrics-strip">
           {work.keyMetrics.map((m) => (
             <div key={m.label.en} className="mh-metric">
               <span className="mh-metric-label">{m.label[lang]}</span>
-              <span className="mh-metric-value">{m.value}</span>
+              <span className="mh-metric-value mh-tabular">{m.value}</span>
               {m.note && <span className="mh-metric-note">{m.note[lang]}</span>}
             </div>
           ))}
         </div>
-        {syncedRepo && (
-          <div className="mh-repo-row">
-            <span className="mh-repo-label">{syncedRepo.fullName}</span>
-            <span className="mh-repo-value mh-tabular" title={syncedRepo.fullName}>
-              {syncedRepo.language || 'Open Source'}
-              {syncedRepo.stars > 0 ? ` · ${syncedRepo.stars} stars` : ''}
-            </span>
-          </div>
-        )}
-        <div className="mh-cta-group">
-          {work.artifactSlug && onOpenArtifact && (
-            <button type="button" className="mh-btn-secondary" onClick={handleOpenArtifact}>
-              {t(lang, 'openReport')} {icons.external}
-            </button>
+
+        {/* 4. Synced Repo Row + Action Buttons */}
+        <div className="mh-stage-footer">
+          {syncedRepo && (
+            <div className="mh-repo-row">
+              <span className="mh-repo-label">{syncedRepo.fullName}</span>
+              <span className="mh-repo-value mh-tabular">
+                {syncedRepo.language || 'Open Source'}
+                {syncedRepo.stars > 0 ? ` · ${syncedRepo.stars} stars` : ''}
+              </span>
+            </div>
           )}
-          <button type="button" className="mh-btn-primary" onClick={handleOpenWork}>
-            {t(lang, 'readPaper')} {icons.external}
-          </button>
+
+          <div className="mh-cta-group">
+            <button type="button" className="mh-btn-primary" onClick={handleOpenWork}>
+              {t(lang, 'readPaper')} {icons.external}
+            </button>
+            {work.artifactSlug && onOpenArtifact && (
+              <button type="button" className="mh-btn-secondary" onClick={handleOpenArtifact}>
+                {t(lang, 'openReport')} {icons.external}
+              </button>
+            )}
+          </div>
         </div>
       </div>
     </section>
