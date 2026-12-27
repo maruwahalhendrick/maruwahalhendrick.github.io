@@ -286,31 +286,25 @@ export default function SpatialVisualStage({
 
   useGSAP(
     () => {
-      const ctx = gsap.context(() => {
-        const apertureTL = gsap.timeline({ paused: true });
-        apertureTL
-          .to('.mh-aperture', { scale: 0.6, opacity: 0.9, duration: 0.35, ease: 'power2.out' })
-          .to('.mh-aperture', { scale: 1, opacity: 0, duration: 0.35, ease: 'power2.in' }, '<0.15');
-
-        const strokeTL = gsap.timeline({ paused: true });
-        strokeTL
-          .to('.mh-visual-diagram svg path', { scaleX: 1.02, opacity: 0.9, duration: 0.5, ease: 'power2.out' })
-          .to('.mh-visual-diagram svg circle', { scale: 1.2, duration: 0.3, ease: 'back.out(1.7)' }, '<0.2');
-
-        const triggerAperture = () => {
-          apertureTL.restart();
-          strokeTL.restart();
-        };
-
-        // On slug change, run aperture + stroke transition
-        if (prevSlugRef.current !== undefined && prevSlugRef.current !== work.slug) {
-          triggerAperture();
-        }
-        prevSlugRef.current = work.slug;
-      }, stageRef);
-      return () => ctx.revert();
+      const reduced =
+        typeof window !== 'undefined' &&
+        window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      if (prevSlugRef.current !== undefined && prevSlugRef.current !== work.slug && !reduced) {
+        // Emil Kowalski blur-bridged crossfade + crisp ease-out (zero ease-in!)
+        gsap.fromTo(
+          diagramRef.current,
+          { opacity: 0.25, scale: 0.97, filter: 'blur(4px)' },
+          { opacity: 1, scale: 1, filter: 'blur(0px)', duration: 0.24, ease: 'power3.out' }
+        );
+        gsap.fromTo(
+          '.mh-aperture',
+          { scale: 0.92, opacity: 0.45 },
+          { scale: 1.04, opacity: 0, duration: 0.22, ease: 'power3.out' }
+        );
+      }
+      prevSlugRef.current = work.slug;
     },
-    [work.slug, expanded]
+    { scope: stageRef, dependencies: [work.slug] }
   );
 
   const handleToggleExpand = useCallback(() => {
@@ -362,8 +356,11 @@ export default function SpatialVisualStage({
         </div>
         {syncedRepo && (
           <div className="mh-repo-row">
-            <span className="mh-repo-label">{t(lang, 'syncedRepo')}</span>
-            <span className="mh-repo-value" title={syncedRepo.fullName}>{syncedRepo.stars}</span>
+            <span className="mh-repo-label">{syncedRepo.fullName}</span>
+            <span className="mh-repo-value mh-tabular" title={syncedRepo.fullName}>
+              {syncedRepo.language || 'Open Source'}
+              {syncedRepo.stars > 0 ? ` · ${syncedRepo.stars} stars` : ''}
+            </span>
           </div>
         )}
         <div className="mh-cta-group">

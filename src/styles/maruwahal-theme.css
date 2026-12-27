@@ -35,8 +35,10 @@
   --mh-font-serif: 'DM Serif Display', Georgia, serif;
   --mh-font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
 
-  /* Motion & Layout */
-  --mh-ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  /* Emil Kowalski calibrated motion curves */
+  --mh-ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --mh-ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
+  --mh-ease-drawer: cubic-bezier(0.32, 0.72, 0, 1);
   --mh-nav-height: 64px;
 }
 
@@ -122,6 +124,7 @@ button, input {
   color: var(--mh-paper);
   border: 1px solid var(--mh-emerald);
   padding: 10px 18px;
+  min-height: 38px;
   font-size: 11px;
   font-weight: 600;
   letter-spacing: 0.08em;
@@ -129,15 +132,18 @@ button, input {
   text-decoration: none;
   cursor: pointer;
   border-radius: 2px;
-  transition: background 0.18s var(--mh-ease-out), transform 0.18s var(--mh-ease-out), border-color 0.18s ease;
+  touch-action: manipulation;
+  transition: background-color 160ms var(--mh-ease-out), border-color 160ms var(--mh-ease-out), transform 140ms var(--mh-ease-out);
 }
-.mh-btn-primary:hover {
-  background: var(--mh-forest);
-  border-color: var(--mh-forest);
-  transform: translateY(-1px);
+@media (hover: hover) and (pointer: fine) {
+  .mh-btn-primary:hover {
+    background: var(--mh-forest);
+    border-color: var(--mh-forest);
+    transform: translateY(-1px);
+  }
 }
 .mh-btn-primary:active {
-  transform: translateY(0);
+  transform: scale(0.97);
 }
 
 .mh-btn-secondary {
@@ -149,6 +155,7 @@ button, input {
   color: inherit;
   border: 1px solid currentColor;
   padding: 10px 16px;
+  min-height: 38px;
   font-size: 11px;
   font-weight: 500;
   letter-spacing: 0.08em;
@@ -156,13 +163,19 @@ button, input {
   text-decoration: none;
   cursor: pointer;
   border-radius: 2px;
-  opacity: 0.85;
-  transition: opacity 0.18s ease, background 0.18s ease, transform 0.18s var(--mh-ease-out);
+  opacity: 0.88;
+  touch-action: manipulation;
+  transition: opacity 160ms var(--mh-ease-out), background-color 160ms var(--mh-ease-out), transform 140ms var(--mh-ease-out);
 }
-.mh-btn-secondary:hover {
-  opacity: 1;
-  background: rgba(8, 107, 62, 0.1);
-  transform: translateY(-1px);
+@media (hover: hover) and (pointer: fine) {
+  .mh-btn-secondary:hover {
+    opacity: 1;
+    background: rgba(8, 107, 62, 0.12);
+    transform: translateY(-1px);
+  }
+}
+.mh-btn-secondary:active {
+  transform: scale(0.97);
 }
 
 /* Print Press Crop Registration Marks */
@@ -281,4 +294,99 @@ button:not(:disabled):active {
 .mh-work-number,
 .mh-scrubber-item.active .mh-scrubber-label {
   color: var(--mh-brass-text) !important;
+}
+
+/* ==========================================================================
+   UNCOMMON WEB & EMIL KOWALSKI CRAFT UTILITIES
+   Tabular-nums rolling metrics + hand-drawn SVG ink annotations + editorial polish
+   ========================================================================== */
+.mh-tabular {
+  font-variant-numeric: tabular-nums;
+}
+
+.mh-rough-wrap {
+  position: relative;
+  display: inline-block;
+}
+
+.mh-rough-text {
+  position: relative;
+  z-index: 2;
+}
+
+.mh-rough-svg {
+  position: absolute;
+  left: -2px;
+  right: -2px;
+  bottom: -4px;
+  width: calc(100% + 4px);
+  height: 11px;
+  pointer-events: none;
+  z-index: 1;
+}
+
+.mh-rough-svg path,
+.mh-rough-bracket path {
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  transition: stroke-dashoffset 520ms var(--mh-ease-out);
+}
+
+.mh-rough-wrap.is-drawn .mh-rough-svg path,
+.mh-rough-wrap.is-drawn .mh-rough-bracket path {
+  stroke-dashoffset: 0;
+}
+
+.mh-rough-bracket {
+  position: absolute;
+  inset: -4px -10px;
+  width: calc(100% + 20px);
+  height: calc(100% + 8px);
+  pointer-events: none;
+}
+
+/* Tactile Editorial Print Sheet Upgrade for Benchmark & Lab Notes */
+.mh-bench-shell {
+  position: relative;
+  border-top: 2px solid var(--mh-forest);
+  background-color: var(--mh-paper-hi);
+  background-image:
+    repeating-linear-gradient(0deg, rgba(14, 43, 26, 0.018) 0 1px, transparent 1px 4px);
+}
+
+.mh-lab-notes {
+  border-top: 1px solid var(--mh-ink-border);
+  background-color: var(--mh-paper);
+}
+
+.mh-footer {
+  border-top: 2px solid var(--mh-forest);
+  background-color: var(--mh-paper-lo);
+}
+
+/* Hover gating: prevent sticky hover transforms on touch devices (Emil Rule #8) */
+@media (hover: none) {
+  .mh-work-row:hover {
+    transform: none !important;
+  }
+}
+
+/* Skip to main content accessibility link (GPU transform only) */
+.mh-skip-link {
+  position: fixed;
+  top: 12px;
+  left: 16px;
+  z-index: 1500;
+  background: var(--mh-forest);
+  color: var(--mh-paper);
+  padding: 10px 14px;
+  font-size: 11px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  text-decoration: none;
+  transform: translateY(-140%);
+  transition: transform 160ms var(--mh-ease-out);
+}
+.mh-skip-link:focus {
+  transform: translateY(0);
 }

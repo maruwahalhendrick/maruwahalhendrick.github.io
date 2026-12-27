@@ -136,24 +136,22 @@
 .mh-drawer-backdrop {
   position: fixed;
   inset: 0;
-  z-index: 500;
-  background: rgba(7, 25, 14, 0.35);
-  opacity: 0;
-  transition: opacity 0.25s ease;
+  z-index: 700;
+  background: rgba(7, 25, 14, 0.45);
+  backdrop-filter: blur(3px);
 }
 
 .mh-drawer {
   position: fixed;
   top: 0;
   right: 0;
-  width: min(420px, 92vw);
+  width: min(460px, 92vw);
   height: 100vh;
-  z-index: 550;
-  background: var(--mh-paper);
+  z-index: 750;
+  background: var(--mh-paper-hi);
   color: var(--mh-ink);
-  border-left: 1px solid var(--mh-ink-border);
-  xPercent: 100;
-  transform: translateX(100%);
+  border-left: 2px solid var(--mh-forest);
+  box-shadow: -18px 0 48px rgba(7, 25, 14, 0.22);
   display: flex;
   flex-direction: column;
 }
@@ -401,4 +399,11 @@
   .mh-top-nav .mh-nav-actions {
     gap: 8px;
   }
+}
+
+.mh-drawer-header {
+  padding-right: 36px;
+}
+.mh-drawer-meta {
+  flex-wrap: wrap;
 }

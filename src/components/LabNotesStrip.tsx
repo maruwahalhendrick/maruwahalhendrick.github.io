@@ -1,7 +1,10 @@
-import {
-  LabNote,
-  Lang,
-} from '../types/content';
+import { LabNote, Lang } from '../types/content';
+import { RoughAnnotation } from './RoughAnnotation';
+
+function formatSyncDate(raw: string): string {
+  if (!raw) return '';
+  return raw.includes('T') ? raw.slice(0, 10) + ' UTC' : raw;
+}
 
 const t = (lang: Lang, key: string) => {
   const dict: Record<string, { en: string; id: string }> = {
@@ -25,9 +28,11 @@ export default function LabNotesStrip({ notes, lang, syncedAt, repoSource, onOpe
   return (
     <section className="mh-lab-notes">
       <div className="mh-lab-notes-header">
-        <h2 className="mh-lab-notes-title mh-serif">{t(lang, 'notes')}</h2>
+        <h2 className="mh-lab-notes-title mh-serif">
+          <RoughAnnotation color="var(--mh-brass)">{t(lang, 'notes')}</RoughAnnotation>
+        </h2>
         <div className="mh-lab-notes-meta">
-          <span>{t(lang, 'synced')}: {syncedAt}</span>
+          <span>{t(lang, 'synced')}: {formatSyncDate(syncedAt)}</span>
           <span>·</span>
           <span>{repoSource}</span>
           <span>·</span>
@@ -72,7 +77,7 @@ export default function LabNotesStrip({ notes, lang, syncedAt, repoSource, onOpe
                     onOpenWork(related);
                   }}
                 >
-                  → {note.title[lang]}
+                  {lang === 'id' ? 'Buka studi →' : 'Open study →'}
                 </button>
               )}
             </div>

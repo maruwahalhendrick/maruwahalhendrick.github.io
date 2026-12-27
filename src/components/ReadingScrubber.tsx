@@ -31,8 +31,11 @@ export default function ReadingScrubber({
 
   return (
     <nav className="mh-scrubber-shell" aria-label="Reading progress">
-      {/* Hairline Brass progress bar along top edge */}
-      <div className="mh-scrubber-bar" style={{ width: `${clampedProgress}%` }} />
+      {/* Hairline Brass progress bar along top edge (GPU scaleX, zero layout thrash) */}
+      <div
+        className="mh-scrubber-bar"
+        style={{ transform: `scaleX(${clampedProgress / 100})` }}
+      />
 
       {/* Sticky chapter scrubber rail on wide screens */}
       <div className="mh-scrubber-rail" aria-label="Chapter sections">

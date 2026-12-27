@@ -38,14 +38,29 @@ export default function SpecimenDrawer({
   const drawerRef = useRef<HTMLDivElement>(null);
   const backdropRef = useRef<HTMLDivElement>(null);
 
-  // GSAP slide-in from right (xPercent: 100 -> 0) + backdrop fade
+  // GSAP slide-in from right on every work open (Emil drawer timing: crisp 240ms ease-out)
   useGSAP(
     () => {
+      if (!work || !drawerRef.current || !backdropRef.current) return;
+      const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      if (reduced) {
+        gsap.set(backdropRef.current, { opacity: 1 });
+        gsap.set(drawerRef.current, { xPercent: 0 });
+        return;
+      }
       const tl = gsap.timeline();
-      tl.to(backdropRef.current, { opacity: 1, duration: 0.25 })
-        .to(drawerRef.current, { xPercent: 0, duration: 0.35, ease: 'power2.out' }, '-=0.15');
+      tl.fromTo(
+        backdropRef.current,
+        { opacity: 0 },
+        { opacity: 1, duration: 0.18, ease: 'power2.out' }
+      ).fromTo(
+        drawerRef.current,
+        { xPercent: 100 },
+        { xPercent: 0, duration: 0.26, ease: 'power3.out' },
+        0
+      );
     },
-    []
+    { dependencies: [work?.slug] }
   );
 
   const handleKey = useCallback(

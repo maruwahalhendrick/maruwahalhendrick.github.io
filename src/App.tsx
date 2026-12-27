@@ -135,6 +135,9 @@ function AppShell() {
 
   return (
     <div className="mh-app">
+      <a href="#main-content" className="mh-skip-link">
+        {lang === 'id' ? 'Langsung ke konten utama' : 'Skip to main content'}
+      </a>
       <TextureOverlay />
       <TopNav isPaletteOpen={paletteOpen} onTogglePalette={handleTogglePalette} />
       <CommandPalette
@@ -153,7 +156,7 @@ function AppShell() {
         onOpenWork={handleOpenWork}
         onOpenArtifact={handleOpenArtifact}
       />
-      <main className="mh-route-wrap">
+      <main id="main-content" className="mh-route-wrap">
         <Routes location={location} key={location.pathname}>
           <Route
             path="/"

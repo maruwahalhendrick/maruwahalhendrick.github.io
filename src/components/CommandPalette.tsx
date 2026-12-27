@@ -53,6 +53,7 @@ export default function CommandPalette({
   const inputRef = useRef<HTMLInputElement>(null);
   const listRef = useRef<HTMLUListElement>(null);
   const [highlighted, setHighlighted] = useState(0);
+  const [query, setQuery] = useState('');
   const entries = useMemo<PaletteEntry[]>(() => {
     const list: PaletteEntry[] = [];
     works.forEach((w) => {
@@ -107,22 +108,31 @@ export default function CommandPalette({
     return list;
   }, [works, artifacts, lang, t]);
 
-  const filtered = useMemo(() => entries, [entries]);
+  const filtered = useMemo(() => {
+    const q = query.trim().toLowerCase();
+    if (!q) return entries;
+    return entries.filter(
+      (e) =>
+        e.title.toLowerCase().includes(q) ||
+        (e.subtitle || '').toLowerCase().includes(q) ||
+        e.type.toLowerCase().includes(q)
+    );
+  }, [entries, query]);
 
-  // Aperture entrance via GSAP
-  useGSAP(
-    () => {
-      const ctx = gsap.context(() => {
-        const tl = gsap.timeline({ paused: true });
-        tl
-          .from('.mh-palette-panel', { scale: 0.85, opacity: 0, duration: 0.3, ease: 'power2.out' })
-          .from('.mh-palette-item', { y: 12, opacity: 0, stagger: 0.04, duration: 0.2, ease: 'power2.out' }, '<0.1');
-        tl.play(0);
-      });
-      return () => ctx.revert();
-    },
-    [isOpen]
-  );
+  // Emil Kowalski craft rule: keyboard-initiated command palettes open instantly (0ms),
+  // zero sluggish scale/stagger delay so power users can type immediately.
+  useEffect(() => {
+    if (isOpen) {
+      setHighlighted(0);
+      requestAnimationFrame(() => inputRef.current?.focus());
+    } else {
+      setQuery('');
+    }
+  }, [isOpen]);
+
+  useEffect(() => {
+    setHighlighted(0);
+  }, [query]);
 
   // Keyboard handling
   useEffect(() => {
@@ -192,6 +202,8 @@ export default function CommandPalette({
           ref={inputRef}
           className="mh-palette-search"
           type="text"
+          value={query}
+          onChange={(e) => setQuery(e.target.value)}
           placeholder={t(lang, 'search')}
           autoComplete="off"
           spellCheck="false"

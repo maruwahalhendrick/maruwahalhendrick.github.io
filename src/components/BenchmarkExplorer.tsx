@@ -31,6 +31,8 @@ const t = (lang: Lang, key: string) => {
 };
 
 import { icons } from './Icons';
+import { RollingNumber } from './RollingNumber';
+import { RoughAnnotation } from './RoughAnnotation';
 
 type Props = {
   models: BenchmarkModelRow[];
@@ -148,20 +150,22 @@ export default function BenchmarkExplorer({ models, lang }: Props) {
   return (
     <section className="mh-bench-shell">
       <div className="mh-bench-header">
-        <h1 className="mh-bench-title mh-serif">
-          {lang === 'id' ? 'Penjelajah Benchmark Edge LLM' : 'Edge LLM Benchmark Explorer'}
-        </h1>
+        <h2 className="mh-bench-title mh-serif">
+          <RoughAnnotation color="var(--mh-brass)">
+            {lang === 'id' ? 'Penjelajah Benchmark Edge LLM' : 'Edge LLM Benchmark Explorer'}
+          </RoughAnnotation>
+        </h2>
         <p className="mh-bench-sub">
-          {lang === 'id'
-            ? 'ThinkPad E430 · Intel Core i5-2520M · 5.63 GiB RAM · llama.cpp b12606 · CPU-only'
-            : 'ThinkPad E430 · Intel Core i5-2520M · 5.63 GiB RAM · llama.cpp b12606 · CPU-only'}
+          ThinkPad E430 · Intel Core i5-2520M · 5.63 GiB RAM · llama.cpp b12606 · CPU-only
         </p>
       </div>
 
       <div className="mh-bench-controls">
         {/* Config mode */}
         <div className="mh-bench-control-group">
-          <span className="mh-bench-control-label">{t(lang, 'default')}</span>
+          <span className="mh-bench-control-label">
+            {lang === 'id' ? 'Mode Konfigurasi' : 'Configuration Mode'}
+          </span>
           <div className="mh-bench-toggle">
             <button
               type="button"
@@ -219,24 +223,29 @@ export default function BenchmarkExplorer({ models, lang }: Props) {
           const cmd = MODEL_CMDS[m.name]?.[configMode] || MODEL_CMDS[m.name]?.default || '';
           return (
             <div key={m.id} className="mh-bench-row">
-              <span className="mh-bench-name">{m.name} <span style={{ fontSize: '10px', color: 'var(--mh-ink-muted)', marginLeft: 6 }}>{m.quant}</span></span>
+              <span className="mh-bench-name">
+                {m.name}
+                <span style={{ fontSize: '10px', color: 'var(--mh-ink-muted)', marginLeft: 8 }}>
+                  {m.ggufMb.toLocaleString('en-US')} MB GGUF
+                </span>
+              </span>
               <div className="mh-bench-bar-wrap">
                 <div
                   className="mh-bench-bar"
                   style={{
-                    width: `${barWidth}%`,
-                    background: fits ? 'var(--mh-emerald)' : 'var(--mh-brass)',
-                    transition: 'width 0.45s cubic-bezier(0.22, 1, 0.36, 1), background 0.25s ease',
+                    transform: `scaleX(${barWidth / 100})`,
+                    backgroundColor: fits ? 'var(--mh-emerald)' : 'var(--mh-brass-text)',
                   }}
-                  data-width={`${barWidth}%`}
                 />
               </div>
-              <span className="mh-bench-value">
-                {sortBy === 'speed'
-                  ? `${genSpeed.toFixed(2)} t/s`
-                  : sortBy === 'peakRam'
-                  ? `${Math.round(peakRam)} MB`
-                  : `${m.textScore190.toFixed(1)}/190`}
+              <span className="mh-bench-value mh-tabular">
+                {sortBy === 'speed' ? (
+                  <RollingNumber value={genSpeed} decimals={2} suffix=" t/s" />
+                ) : sortBy === 'peakRam' ? (
+                  <RollingNumber value={Math.round(peakRam)} decimals={0} suffix=" MB" />
+                ) : (
+                  <RollingNumber value={m.textScore190} decimals={1} suffix="/190" />
+                )}
               </span>
               <span className={`mh-bench-badge ${fits ? 'fits' : 'swap'}`}>
                 {fits ? t(lang, 'fits') : t(lang, 'swap')}

@@ -81,10 +81,10 @@ export default function StickySpatialReader({
           const state = Flip.getState([stageRef.current, listRef.current]);
           gsap.to({}, { duration: 0.01, onComplete: () => {
             Flip.from(state, {
-              duration: 0.5,
-              ease: 'power2.inOut',
+              duration: 0.26,
+              ease: 'power3.out',
               absolute: true,
-              onEnter: (el) => gsap.fromTo(el, { opacity: 0 }, { opacity: 1, duration: 0.3 }),
+              onEnter: (el) => gsap.fromTo(el, { opacity: 0, y: 6 }, { opacity: 1, y: 0, duration: 0.2, ease: 'power3.out' }),
             });
           }});
         };

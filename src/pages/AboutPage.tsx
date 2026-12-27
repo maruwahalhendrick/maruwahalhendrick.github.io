@@ -43,7 +43,7 @@ export default function AboutPage({ lang, repos, syncedAt }: Props) {
         <ul className="mh-about-list">
           <li>Static GitHub Pages build from <code>github.com/maruwahalhendrick</code></li>
           <li>Build-time GitHub Actions syncs repository stats and builds RSS 2.0 feed automatically</li>
-          <li>Last synced: {syncedAt}</li>
+          <li>Last synced: {syncedAt.includes('T') ? `${syncedAt.slice(0, 10)} UTC` : syncedAt}</li>
         </ul>
       </section>
 

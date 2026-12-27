@@ -459,7 +459,10 @@
   background: var(--mh-emerald);
   border-radius: 2px;
   width: 0%;
-  transition: width 0.5s var(--mh-ease-out);
+  width: 100%;
+  transform-origin: left center;
+  will-change: transform;
+  transition: transform 260ms var(--mh-ease-out), background-color 200ms var(--mh-ease-out);
 }
 .mh-bench-value {
   font-family: var(--mh-font-mono);
@@ -501,7 +504,7 @@
   font-size: 10px;
   cursor: pointer;
   border-radius: 2px;
-  transition: all 0.2s var(--mh-ease-out);
+  transition: background-color 160ms var(--mh-ease-out), border-color 160ms var(--mh-ease-out), color 160ms var(--mh-ease-out), transform 140ms var(--mh-ease-out);
 }
 .mh-copy-btn:hover {
   background: var(--mh-emerald);
@@ -685,4 +688,64 @@
   align-items: center;
   gap: 8px;
   flex-wrap: wrap;
+}
+
+/* Loop 2 polish: crisp monospace telemetry pill in SpatialVisualStage repo row */
+.mh-repo-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 12px;
+  border: 1px solid rgba(235, 228, 210, 0.16);
+  background: rgba(6, 21, 12, 0.45);
+}
+.mh-repo-row .mh-repo-label {
+  font-family: var(--mh-font-mono);
+  font-size: 10.5px;
+  letter-spacing: 0.06em;
+  color: rgba(235, 228, 210, 0.8);
+}
+.mh-repo-row .mh-repo-value {
+  font-family: var(--mh-font-mono);
+  font-size: 10.5px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--mh-brass-hi);
+  font-weight: 600;
+}
+
+/* Loop 3 polish: crisp stacked Lab Notes typography & compact print stamp */
+.mh-lab-note {
+  align-items: flex-start !important;
+}
+.mh-lab-tag {
+  align-self: flex-start;
+  padding: 3px 8px !important;
+  height: auto !important;
+  white-space: nowrap;
+}
+.mh-lab-title {
+  display: block;
+  margin-bottom: 6px;
+  color: var(--mh-ink);
+}
+.mh-lab-body {
+  display: block;
+  line-height: 1.65;
+  color: var(--mh-ink-soft);
+}
+.mh-lab-note .mh-lab-link {
+  align-self: flex-start;
+  white-space: nowrap;
+  padding: 6px 12px;
+  border: 1px solid var(--mh-emerald);
+  color: var(--mh-emerald);
+  font-weight: 600;
+}
+@media (hover: hover) and (pointer: fine) {
+  .mh-lab-note .mh-lab-link:hover {
+    background-color: var(--mh-emerald) !important;
+    color: var(--mh-paper) !important;
+  }
 }

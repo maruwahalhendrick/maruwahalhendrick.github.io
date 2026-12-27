@@ -26,24 +26,29 @@
   top: var(--mh-nav-height);
   z-index: 100;
   width: 100%;
+  background: rgba(235, 228, 210, 0.94);
+  backdrop-filter: blur(8px);
+  margin-bottom: 20px;
 }
 
 .mh-scrubber-bar {
   height: 2px;
   background: var(--mh-brass);
-  width: 0%;
-  transition: width 0.1s linear;
+  width: 100%;
+  transform-origin: left center;
+  transform: scaleX(0);
+  will-change: transform;
+  transition: transform 100ms linear;
 }
 
 .mh-scrubber-rail {
-  position: sticky;
-  top: calc(var(--mh-nav-height) + 2px + 16px);
+  position: relative;
+  top: 0;
   z-index: 90;
   display: none;
-  align-items: flex-start;
+  align-items: center;
   gap: 20px;
   padding: 12px 0;
-  border-top: 1px solid var(--mh-ink-hairline);
   border-bottom: 1px solid var(--mh-ink-hairline);
 }
 
@@ -241,12 +246,13 @@
   height: calc(100% - 2px);
   background: var(--mh-emerald);
   border-radius: 2px;
-  transition: left 0.35s cubic-bezier(0.22, 1, 0.36, 1), background 0.3s ease;
+  transform: translateX(0);
+  transition: transform 220ms var(--mh-ease-out), background-color 200ms var(--mh-ease-out);
 }
 
 .mh-depth-slide.forensic {
-  left: calc(50% + 1px);
-  background: var(--mh-brass);
+  transform: translateX(100%);
+  background: var(--mh-brass-text);
 }
 
 .mh-depth-btn {
@@ -357,7 +363,7 @@
   padding: 6px 12px;
   border-radius: 2px;
   cursor: pointer;
-  transition: all 0.18s var(--mh-ease-out);
+  transition: background-color 160ms var(--mh-ease-out), border-color 160ms var(--mh-ease-out), color 160ms var(--mh-ease-out), transform 140ms var(--mh-ease-out);
 }
 
 .mh-copy-btn:hover {
@@ -391,7 +397,7 @@
   border: 1px solid var(--mh-emerald);
   padding: 8px 14px;
   border-radius: 2px;
-  transition: all 0.18s var(--mh-ease-out);
+  transition: background-color 160ms var(--mh-ease-out), border-color 160ms var(--mh-ease-out), color 160ms var(--mh-ease-out), transform 140ms var(--mh-ease-out);
 }
 
 .mh-util-link:hover {
@@ -421,7 +427,7 @@
   border: 1px solid var(--mh-ink-hairline);
   padding: 8px 14px;
   border-radius: 2px;
-  transition: all 0.18s var(--mh-ease-out);
+  transition: background-color 160ms var(--mh-ease-out), border-color 160ms var(--mh-ease-out), color 160ms var(--mh-ease-out), transform 140ms var(--mh-ease-out);
 }
 
 .mh-nav-link:hover {
@@ -462,7 +468,7 @@
   border: 1px solid var(--mh-inv-hairline);
   padding: 6px 12px;
   border-radius: 2px;
-  transition: all 0.18s var(--mh-ease-out);
+  transition: background-color 160ms var(--mh-ease-out), border-color 160ms var(--mh-ease-out), color 160ms var(--mh-ease-out), transform 140ms var(--mh-ease-out);
 }
 
 .mh-artifact-back:hover {
@@ -520,7 +526,7 @@
   border: 1px solid var(--mh-emerald-hi);
   padding: 6px 12px;
   border-radius: 2px;
-  transition: all 0.18s var(--mh-ease-out);
+  transition: background-color 160ms var(--mh-ease-out), border-color 160ms var(--mh-ease-out), color 160ms var(--mh-ease-out), transform 140ms var(--mh-ease-out);
 }
 
 .mh-artifact-standalone:hover {
@@ -643,7 +649,7 @@
   border: 1px solid var(--mh-emerald);
   padding: 10px 16px;
   border-radius: 2px;
-  transition: all 0.18s var(--mh-ease-out);
+  transition: background-color 160ms var(--mh-ease-out), border-color 160ms var(--mh-ease-out), color 160ms var(--mh-ease-out), transform 140ms var(--mh-ease-out);
 }
 
 .mh-about-link:hover {
