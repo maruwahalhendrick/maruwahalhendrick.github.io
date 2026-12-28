@@ -10,6 +10,7 @@ import './styles/maruwahal-theme.css';
 import './styles/shell.css';
 import './styles/pages.css';
 import './styles/spatial.css';
+import './styles/studio.css';
 import { LangProvider, useLang } from './context/LangContext';
 import TopNav from './components/TopNav';
 import CommandPalette from './components/CommandPalette';
@@ -23,6 +24,7 @@ import { WORKS } from './data/works';
 import { ARTIFACTS } from './data/artifacts';
 import { BENCHMARK_MODELS } from './data/benchmarks';
 import githubPayloadRaw from './generated/github-repos.json';
+import type { StudioZoneId } from './pixelcore/studioScene';
 import type { SyncedGithubPayload, WorkItem } from './types/content';
 
 const githubPayload = githubPayloadRaw as SyncedGithubPayload;
@@ -31,6 +33,7 @@ function AppShell() {
   const { lang } = useLang();
   const [drawerWork, setDrawerWork] = useState<WorkItem | null>(null);
   const [paletteOpen, setPaletteOpen] = useState(false);
+  const [activeStudioZone, setActiveStudioZone] = useState<StudioZoneId | null>(null);
   const location = useLocation();
   const navigate = useNavigate();
   const prevPathRef = useRef<string>(location.pathname);
@@ -113,17 +116,22 @@ function AppShell() {
   const handleNavigate = useCallback(
     (path: string) => {
       setPaletteOpen(false);
-      if (path.startsWith('#')) {
-        if (location.pathname !== '/') {
-          navigate('/');
-          setTimeout(() => {
-            document.querySelector(path)?.scrollIntoView({ behavior: 'smooth' });
-          }, 120);
-        } else {
-          document.querySelector(path)?.scrollIntoView({ behavior: 'smooth' });
-        }
+      if (path === '#work') {
+        if (location.pathname !== '/') navigate('/');
+        setActiveStudioZone('archive');
         return;
       }
+      if (path === '#benchmarks') {
+        if (location.pathname !== '/') navigate('/');
+        setActiveStudioZone('thinkpad');
+        return;
+      }
+      if (path.startsWith('#')) {
+        if (location.pathname !== '/') navigate('/');
+        setActiveStudioZone('papers');
+        return;
+      }
+      setActiveStudioZone(null);
       navigate(path);
     },
     [location.pathname, navigate]
@@ -139,7 +147,12 @@ function AppShell() {
         {lang === 'id' ? 'Langsung ke konten utama' : 'Skip to main content'}
       </a>
       <TextureOverlay />
-      <TopNav isPaletteOpen={paletteOpen} onTogglePalette={handleTogglePalette} />
+      <TopNav
+        isPaletteOpen={paletteOpen}
+        onTogglePalette={handleTogglePalette}
+        activeStudioZone={activeStudioZone}
+        onOpenStudioZone={setActiveStudioZone}
+      />
       <CommandPalette
         isOpen={paletteOpen}
         onClose={handleClosePalette}
@@ -165,6 +178,8 @@ function AppShell() {
                 repos={githubPayload.repos}
                 syncedAt={githubPayload.syncedAt}
                 repoSource={githubPayload.source}
+                activeZone={activeStudioZone}
+                onChangeZone={setActiveStudioZone}
                 onQuickInspect={handleOpenDrawer}
                 onOpenWork={handleOpenWork}
                 onOpenArtifact={handleOpenArtifact}

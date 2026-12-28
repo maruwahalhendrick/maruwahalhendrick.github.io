@@ -3,22 +3,33 @@ import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { useLang } from '../context/LangContext';
 import { UI_COPY } from '../data/i18n';
 import { icons } from './Icons';
+import type { StudioZoneId } from '../pixelcore/studioScene';
 
 type Props = {
   isPaletteOpen: boolean;
   onTogglePalette: () => void;
+  activeStudioZone: StudioZoneId | null;
+  onOpenStudioZone: (zone: StudioZoneId | null) => void;
 };
 
-export default function TopNav({ isPaletteOpen, onTogglePalette }: Props) {
+export default function TopNav({
+  isPaletteOpen,
+  onTogglePalette,
+  activeStudioZone,
+  onOpenStudioZone,
+}: Props) {
   const { lang, toggleLang } = useLang();
   const location = useLocation();
   const navigate = useNavigate();
   const navRef = useRef<HTMLDivElement>(null);
   const [scrolled, setScrolled] = useState(false);
 
+  const onStudioHome = location.pathname === '/' && activeStudioZone === null;
+  const showLightBar = scrolled || location.pathname !== '/' || activeStudioZone !== null;
+
   const handleScroll = useCallback(() => {
-    setScrolled(window.scrollY > 12 || location.pathname !== '/');
-  }, [location.pathname]);
+    setScrolled(window.scrollY > 12);
+  }, []);
 
   useEffect(() => {
     handleScroll();
@@ -26,18 +37,14 @@ export default function TopNav({ isPaletteOpen, onTogglePalette }: Props) {
     return () => window.removeEventListener('scroll', handleScroll);
   }, [handleScroll]);
 
-  const jumpHomeSection = useCallback(
-    (selector: string) => {
+  const jumpStudioZone = useCallback(
+    (zone: StudioZoneId) => {
       if (location.pathname !== '/') {
         navigate('/');
-        setTimeout(() => {
-          document.querySelector(selector)?.scrollIntoView({ behavior: 'smooth' });
-        }, 140);
-      } else {
-        document.querySelector(selector)?.scrollIntoView({ behavior: 'smooth' });
       }
+      onOpenStudioZone(zone);
     },
-    [location.pathname, navigate]
+    [location.pathname, navigate, onOpenStudioZone]
   );
 
   const t = (
@@ -47,23 +54,32 @@ export default function TopNav({ isPaletteOpen, onTogglePalette }: Props) {
   return (
     <header
       ref={navRef}
-      className={`mh-top-nav ${scrolled ? 'mh-nav-scrolled' : ''}`}
+      className={`mh-top-nav ${showLightBar ? 'mh-nav-scrolled' : ''} ${onStudioHome ? 'mh-nav-on-studio' : ''}`}
       aria-label="Main navigation"
     >
       <div className="mh-nav-inner">
-        <Link to="/" className="mh-nav-brand" aria-label="Maruwahal Hendrick home">
+        <Link
+          to="/"
+          className="mh-nav-brand"
+          aria-label="Maruwahal Hendrick home"
+          onClick={() => onOpenStudioZone(null)}
+        >
           Maruwahal Hendrick
         </Link>
 
         <nav className="mh-nav-links">
-          <button type="button" className="mh-nav-link-btn" onClick={() => jumpHomeSection('#work')}>
+          <button type="button" className="mh-nav-link-btn" onClick={() => jumpStudioZone('archive')}>
             {t('works')}
           </button>
-          <button type="button" className="mh-nav-link-btn" onClick={() => jumpHomeSection('#benchmarks')}>
+          <button type="button" className="mh-nav-link-btn" onClick={() => jumpStudioZone('thinkpad')}>
             {t('benchmarks')}
           </button>
-          <Link to="/artifacts/lfm3-forensic-report">{t('artifacts')}</Link>
-          <Link to="/about">{t('about')}</Link>
+          <button type="button" className="mh-nav-link-btn" onClick={() => jumpStudioZone('papers')}>
+            {t('artifacts')}
+          </button>
+          <Link to="/about" onClick={() => onOpenStudioZone(null)}>
+            {t('about')}
+          </Link>
         </nav>
 
         <div className="mh-nav-actions">
