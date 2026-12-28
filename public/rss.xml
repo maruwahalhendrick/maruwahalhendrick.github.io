@@ -4,7 +4,7 @@
     <title>Maruwahal Hendrick — Open R&amp;D</title>
     <link>https://maruwahalhendrick.github.io/maruwahal-open-rd</link>
     <description>Independent Open R&amp;D: edge AI, offline language models, deterministic systems on legacy hardware.</description>
-    <lastBuildDate>Mon, 28 Dec 2026 08:05:42 GMT</lastBuildDate>
+    <lastBuildDate>Mon, 28 Dec 2026 18:35:09 GMT</lastBuildDate>
     <managingEditor>Maruwahal Hendrick</managingEditor>
     <webMaster>Maruwahal Hendrick</webMaster>
     <atom:link href="https://maruwahalhendrick.github.io/maruwahal-open-rd/rss.xml" rel="self" type="application/rss+xml" />
@@ -51,8 +51,8 @@
   </item>
   <item>
     <title>DeltaNet `--cache-ram 0` fixes Qwen3.5-2B RAM bloat</title>
-    <link>https://maruwahalhendrick.github.io/maruwahal-open-rd/works/qwen35-hermes-finetune</link>
-    <guid isPermaLink="true">https://maruwahalhendrick.github.io/maruwahal-open-rd/works/qwen35-hermes-finetune</guid>
+    <link>https://maruwahalhendrick.github.io/maruwahal-open-rd/works/edge-llm-thinkpad-benchmark</link>
+    <guid isPermaLink="true">https://maruwahalhendrick.github.io/maruwahal-open-rd/works/edge-llm-thinkpad-benchmark</guid>
     <pubDate>Tue, 24 Nov 2026 00:00:00 GMT</pubDate>
     <description>Qwen3.5-2B at `-c 4096` starts at 1,942.9 MB idle but `llama-server` default `--cache-ram 8192` accumulates ~61 MB per prompt of Gated DeltaNet recurrent checkpoints, peaking at 3,229.8 MB. Adding `--cache-ram 0` with `-c 2048 -ctk q8_0 -ctv q8_0 -fa on` locks peak RAM to ~1,952 MB, safely inside the 5.6 GiB ThinkPad E430 budget with browser tabs open.</description>
     <category>lab-notes</category>

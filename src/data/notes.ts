@@ -13,7 +13,7 @@ export const LAB_NOTES: LabNote[] = [
       en: 'Qwen3.5-2B at `-c 4096` starts at 1,942.9 MB idle but `llama-server` default `--cache-ram 8192` accumulates ~61 MB per prompt of Gated DeltaNet recurrent checkpoints, peaking at 3,229.8 MB. Adding `--cache-ram 0` with `-c 2048 -ctk q8_0 -ctv q8_0 -fa on` locks peak RAM to ~1,952 MB, safely inside the 5.6 GiB ThinkPad E430 budget with browser tabs open.',
       id: 'Qwen3.5-2B pada `-c 4096` dimulai di 1,942.9 MB idle, tapi `llama-server` default `--cache-ram 8192` menumpuk ~61 MB per prompt dari ceklis rekuren DeltaNet, puncaknya 3,229.8 MB. Menambah `--cache-ram 0` dengan `-c 2048 -ctk q8_0 -ctv q8_0 -fa on` mengunci peak RAM sekitar 1,952 MB, aman dalam anggaran 5.6 GiB ThinkPad E430 dengan tab browser masih terbuka.'
     },
-    relatedSlug: 'qwen35-hermes-finetune'
+    relatedSlug: 'edge-llm-thinkpad-benchmark'
   },
   {
     id: 'sandy-bridge-avx1-ht-penalty',

@@ -24,7 +24,7 @@ import { WORKS } from './data/works';
 import { ARTIFACTS } from './data/artifacts';
 import { BENCHMARK_MODELS } from './data/benchmarks';
 import githubPayloadRaw from './generated/github-repos.json';
-import type { StudioZoneId } from './pixelcore/studioScene';
+import type { StudioZoneId } from './voxel/types';
 import type { SyncedGithubPayload, WorkItem } from './types/content';
 
 const githubPayload = githubPayloadRaw as SyncedGithubPayload;

@@ -1,12 +1,12 @@
 import { useCallback } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useLang } from '../context/LangContext';
-import StudioHub from '../components/StudioHub';
+import VoxelStudioHub from '../components/VoxelStudioHub';
 import { WORKS } from '../data/works';
 import { BENCHMARK_MODELS } from '../data/benchmarks';
 import { ARTIFACTS } from '../data/artifacts';
 import { LAB_NOTES } from '../data/notes';
-import type { StudioZoneId } from '../pixelcore/studioScene';
+import type { StudioZoneId } from '../voxel/types';
 import type { SyncedRepo, WorkItem } from '../types/content';
 
 export default function HomePage({
@@ -47,7 +47,7 @@ export default function HomePage({
 
   return (
     <div className="mh-home-page">
-      <StudioHub
+      <VoxelStudioHub
         lang={lang}
         works={WORKS}
         artifacts={ARTIFACTS}

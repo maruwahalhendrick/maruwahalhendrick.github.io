@@ -3,7 +3,7 @@ import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { useLang } from '../context/LangContext';
 import { UI_COPY } from '../data/i18n';
 import { icons } from './Icons';
-import type { StudioZoneId } from '../pixelcore/studioScene';
+import type { StudioZoneId } from '../voxel/types';
 
 type Props = {
   isPaletteOpen: boolean;

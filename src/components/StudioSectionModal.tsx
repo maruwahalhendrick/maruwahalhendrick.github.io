@@ -6,7 +6,7 @@ import BenchmarkExplorer from './BenchmarkExplorer';
 import NemotronCompareExplorer from './NemotronCompareExplorer';
 import StickySpatialReader from './StickySpatialReader';
 import LabNotesStrip from './LabNotesStrip';
-import type { StudioZoneId } from '../pixelcore/studioScene';
+import type { StudioZoneId } from '../voxel/types';
 import type {
   ArtifactItem,
   BenchmarkModelRow,

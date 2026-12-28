@@ -9,6 +9,7 @@ export default defineConfig({
       output: {
         manualChunks: {
           'react-vendor': ['react', 'react-dom', 'react-router-dom'],
+          three: ['three'],
           gsap: ['gsap', '@gsap/react'],
           astryx: ['@astryxdesign/core', '@astryxdesign/theme-neutral'],
         },
