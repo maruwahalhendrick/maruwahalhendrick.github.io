@@ -98,6 +98,13 @@
   border-color: rgba(183, 137, 70, 0.34);
 }
 
+.mh-status-fps {
+  padding-left: 8px;
+  border-left: 1px solid rgba(235, 228, 210, 0.22);
+  color: #DFBA78;
+  font-weight: 700;
+}
+
 .mh-status-dot {
   width: 7px;
   height: 7px;
@@ -190,19 +197,19 @@
   outline: none;
 }
 
-/* PlayStation / Persona Reticle Corners */
+/* PlayStation / Persona Reticle Corners (hidden until hover so pixelcore art breathes!) */
 .mh-reticle {
   position: absolute;
   width: 12px;
   height: 12px;
-  border-color: rgba(235, 228, 210, 0.32);
+  border-color: rgba(244, 190, 108, 0.92);
   border-style: solid;
   border-width: 0;
   transition:
-    border-color 160ms var(--mh-ease-out),
-    transform 200ms var(--mh-ease-out),
-    opacity 160ms var(--mh-ease-out);
-  opacity: 0.45;
+    border-color 140ms var(--mh-ease-out),
+    transform 180ms var(--mh-ease-out),
+    opacity 140ms var(--mh-ease-out);
+  opacity: 0;
   pointer-events: none;
 }
 .mh-reticle-tl { top: 0; left: 0; border-top-width: 2px; border-left-width: 2px; }
@@ -220,43 +227,36 @@
 .mh-hotspot.is-hovered .mh-reticle-bl { transform: translate(-3px, 3px); }
 .mh-hotspot.is-hovered .mh-reticle-br { transform: translate(3px, 3px); }
 
-/* Minimal Always-Legible Floating Station Beacon */
-.mh-hotspot-beacon {
+/* Minimal Uncluttered Pixel Pin on Desk Objects (reveals full card only on hover!) */
+.mh-hotspot-pin {
   position: absolute;
-  left: 6px;
-  bottom: 6px;
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  padding: 3px 7px 3px 4px;
-  background: rgba(7, 25, 14, 0.86);
-  border: 1px solid rgba(183, 137, 70, 0.52);
-  border-radius: 2px;
-  color: #EBE4D2;
-  font-size: 9.5px;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-  white-space: nowrap;
-  pointer-events: none;
-  transition: opacity 160ms var(--mh-ease-out), transform 180ms var(--mh-ease-out);
-}
-
-.mh-beacon-key {
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 15px;
-  height: 15px;
-  background: #B78946;
-  color: #07190E;
-  font-weight: 700;
-  font-size: 9px;
-  border-radius: 1px;
+  width: 22px;
+  height: 22px;
+  background: rgba(10, 22, 16, 0.72);
+  border: 1.5px solid rgba(244, 190, 108, 0.82);
+  border-radius: 2px;
+  box-shadow: 0 0 0 3px rgba(10, 22, 16, 0.35);
+  pointer-events: none;
+  opacity: 0.78;
+  transition: opacity 140ms var(--mh-ease-out), transform 160ms var(--mh-ease-out);
 }
 
-.mh-hotspot.is-hovered .mh-hotspot-beacon {
+.mh-pin-key {
+  font-family: var(--mh-font-mono);
+  font-size: 10px;
+  font-weight: 700;
+  color: #F4BE6C;
+}
+
+.mh-hotspot.is-hovered .mh-hotspot-pin {
   opacity: 0;
-  transform: translateY(4px);
+  transform: translate(-50%, -50%) scale(0.75);
 }
 
 /* Persona / PlayStation Diegetic Hover Callout Card */

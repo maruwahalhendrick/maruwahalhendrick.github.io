@@ -288,6 +288,7 @@ export default function StudioHub({
         <div className="mh-studio-status-pill" aria-live="polite">
           <span className="mh-status-dot" />
           <span className="mh-status-text">{ACTIVITY_LABELS[activity][lang]}</span>
+          <span className="mh-status-fps">24 FPS</span>
         </div>
         <div className="mh-studio-hint-pill">
           <span>
@@ -352,10 +353,9 @@ export default function StudioHub({
                   <span className="mh-reticle mh-reticle-bl" aria-hidden="true" />
                   <span className="mh-reticle mh-reticle-br" aria-hidden="true" />
 
-                  {/* Ambient minimal floating beacon tag */}
-                  <span className="mh-hotspot-beacon" aria-hidden="true">
-                    <span className="mh-beacon-key">{spot.key}</span>
-                    <span className="mh-beacon-name">{copy.label[lang]}</span>
+                  {/* Minimal uncluttered pixel pin (never covers artwork!) */}
+                  <span className="mh-hotspot-pin" aria-hidden="true">
+                    <span className="mh-pin-key">{spot.key}</span>
                   </span>
 
                   {/* Persona-style Diegetic Callout Tooltip on Hover/Focus */}
