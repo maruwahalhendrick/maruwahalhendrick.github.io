@@ -13,7 +13,6 @@ interface Props {
 export default function StudioBootCutIn({ lang, forceReplay = 0, onComplete }: Props) {
   const [visible, setVisible] = useState<boolean>(() => {
     if (typeof window === 'undefined') return false;
-    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return false;
     try {
       return !sessionStorage.getItem(BOOT_STORAGE_KEY);
     } catch {

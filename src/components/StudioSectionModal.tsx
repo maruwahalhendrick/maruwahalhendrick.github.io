@@ -107,8 +107,6 @@ export default function StudioSectionModal({
     if (scrollRef.current) scrollRef.current.scrollTop = 0;
     const el = modalRef.current;
     if (!el) return;
-    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    if (reduced) return;
     gsap.fromTo(
       el,
       { opacity: 0, clipPath: 'polygon(0 0, 100% 0, 100% 0%, 0 8%)' },

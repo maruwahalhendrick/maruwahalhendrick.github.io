@@ -22,6 +22,7 @@ export interface StudioSceneHandle {
   setActive: (id: StudioZoneId | null) => void;
   setPointer: (nx: number, ny: number) => void;
   setPaused: (paused: boolean) => void;
+  setMotionEnabled: (enabled: boolean) => void;
   getActivity: () => IdleActivity;
   seek: (seconds: number) => Promise<void>;
   destroy: () => void;

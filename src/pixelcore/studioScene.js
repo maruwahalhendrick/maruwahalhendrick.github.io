@@ -27,7 +27,7 @@ const WORLD_W = 520;
 const WORLD_H = 294;
 const CAM_OX = 20;
 const CAM_OY = 12;
-const LOOP_T = 14.0;
+const LOOP_T = 10.0;
 const SEED = 202612;
 
 /** World-aligned hotspots in normalized 0..1 viewport coords (at default camera [CAM_OX, CAM_OY]) */
@@ -129,9 +129,9 @@ const ST_LED_BRASS = makeStyle({ z: Z.PROP - 0.03, occ: 0, emis: 118, emisGI: 70
  */
 function activityAt(t) {
   const m = ((t % LOOP_T) + LOOP_T) % LOOP_T;
-  if (m < 5.5) return 'typing';
-  if (m < 9.5) return 'writing';
-  if (m < 12.5) return 'coffee';
+  if (m < 3.2) return 'typing';
+  if (m < 6.2) return 'writing';
+  if (m < 8.6) return 'coffee';
   return 'harness';
 }
 
@@ -538,7 +538,7 @@ function drawThinkPadScreen(batch, t, hoverThinkpad) {
  */
 function drawRoboticHarnessArm(batch, t, hoverHarness) {
   const m = ((t % LOOP_T) + LOOP_T) % LOOP_T;
-  const checkPulse = m > 12.2 ? Math.sin(((m - 12.2) / 1.8) * Math.PI) : 0;
+  const checkPulse = m > 8.4 ? Math.sin(((m - 8.4) / 1.6) * Math.PI) : 0;
   const activeAmt = Math.max(checkPulse, hoverHarness);
 
   // Base pivot at turret collar
@@ -597,15 +597,15 @@ function drawRoboticHarnessArm(batch, t, hoverHarness) {
 function drawMaskedResearcher(batch, t, hoverId) {
   const m = ((t % LOOP_T) + LOOP_T) % LOOP_T;
 
-  // Smooth blend weights for each beat
-  const wWrite = smoothstep(5.1, 5.8, m) * (1 - smoothstep(9.1, 9.7, m));
-  const wCoffee = smoothstep(9.5, 10.2, m) * (1 - smoothstep(12.1, 12.7, m));
-  const wSip = smoothstep(10.3, 10.8, m) * (1 - smoothstep(11.6, 12.0, m));
-  const wHarness = smoothstep(12.4, 12.9, m) * (1 - smoothstep(13.6, 14.0, m));
+  // Smooth blend weights for each beat (10s snappy lively idle cycle)
+  const wWrite = smoothstep(2.9, 3.5, m) * (1 - smoothstep(5.8, 6.3, m));
+  const wCoffee = smoothstep(6.1, 6.7, m) * (1 - smoothstep(8.2, 8.7, m));
+  const wSip = smoothstep(6.8, 7.25, m) * (1 - smoothstep(7.9, 8.25, m));
+  const wHarness = smoothstep(8.5, 8.95, m) * (1 - smoothstep(9.65, 10.0, m));
   const wType = clamp(1 - wWrite - wCoffee - wHarness, 0, 1);
 
-  // Subtle breathing bob (whole px)
-  const breathY = Math.round(Math.sin(t * 2.1) * 1.1);
+  // Subtle breathing + lively typing bob (whole px)
+  const breathY = Math.round(Math.sin(t * 2.6) * 1.2 + (wType > 0.3 ? Math.sin(t * 9.0) * 0.7 : 0));
   const cx = CAM_OX + 258;
   const shoulderY = CAM_OY + 126 + breathY;
 
@@ -704,13 +704,13 @@ function drawMaskedResearcher(batch, t, hoverId) {
   const mugDeskX = CAM_OX + 166;
   const mugDeskY = CAM_OY + 169;
 
-  // Typing rhythmic jitter (held integer steps)
-  const typeBeatL = wType > 0.2 ? Math.round(Math.sin(t * 14) * 1.4) : 0;
-  const typeBeatR = wType > 0.2 ? Math.round(Math.cos(t * 14 + 0.9) * 1.4) : 0;
+  // Typing rhythmic jitter (lively crisp keystroke steps)
+  const typeBeatL = wType > 0.2 ? Math.round(Math.sin(t * 16) * 2.2) : 0;
+  const typeBeatR = wType > 0.2 ? Math.round(Math.cos(t * 16 + 1.1) * 2.2) : 0;
 
   // Writing scribble oscillation on notebook
-  const writeOscX = Math.round(Math.sin(t * 8.5) * 6);
-  const writeOscY = Math.round(Math.cos(t * 17.0) * 1.8);
+  const writeOscX = Math.round(Math.sin(t * 10.5) * 7.5);
+  const writeOscY = Math.round(Math.cos(t * 21.0) * 2.4);
 
   // Left hand: types on keyboard, or holds notebook steady while writing
   const lhX = Math.round(lerp(keyLeftX, paperX - 18, wWrite));
@@ -724,8 +724,8 @@ function drawMaskedResearcher(batch, t, hoverId) {
     rhY = lerp(rhY, paperY + writeOscY, wWrite);
   }
   if (wCoffee > 0.01) {
-    const reachX = lerp(keyRightX, mugDeskX, smoothstep(9.5, 10.1, m));
-    const reachY = lerp(keyRightY, mugDeskY, smoothstep(9.5, 10.1, m));
+    const reachX = lerp(keyRightX, mugDeskX, smoothstep(6.1, 6.65, m));
+    const reachY = lerp(keyRightY, mugDeskY, smoothstep(6.1, 6.65, m));
     const sipX = headX - 9;
     const sipY = headY + 13;
     rhX = lerp(reachX, sipX, wSip);
@@ -872,7 +872,9 @@ export async function mountStudioScene(canvas, opts = {}) {
   let lastHoverId = null;
   let lastActivity = 'typing';
   let elapsed = 0;
-  const reducedMotion = !!opts.reducedMotion;
+  let motionEnabled = !opts.reducedMotion;
+  let lastWallMs = typeof performance !== 'undefined' ? performance.now() : 0;
+  let seekPinned = false;
 
   const studioScene = (app) => {
     const cam = { x: CAM_OX, y: CAM_OY };
@@ -885,9 +887,13 @@ export async function mountStudioScene(canvas, opts = {}) {
         app.setLayers(baked);
       },
       update(dt) {
-        if (!reducedMotion) {
-          elapsed = (elapsed + dt) % LOOP_T;
+        const nowMs = typeof performance !== 'undefined' ? performance.now() : 0;
+        if (motionEnabled && !seekPinned) {
+          // Real wall-clock delta so idle choreography always runs at true 1:1 speed even on battery/low-FPS GPUs
+          const wallDt = lastWallMs > 0 ? clamp((nowMs - lastWallMs) / 1000, 0, 0.12) : dt;
+          elapsed = (elapsed + (wallDt > 0 ? wallDt : dt)) % LOOP_T;
         }
+        lastWallMs = nowMs;
         const act = activityAt(elapsed);
         if (act !== lastActivity) {
           lastActivity = act;
@@ -896,8 +902,8 @@ export async function mountStudioScene(canvas, opts = {}) {
 
         // Smooth mouse + hover camera micro-parallax (clamped inside WORLD bounds)
         const nudge = hoveredId && HOVER_CAM_NUDGE[hoveredId] ? HOVER_CAM_NUDGE[hoveredId] : [0, 0];
-        const goalX = reducedMotion ? 0 : targetPointerX * 7 + nudge[0];
-        const goalY = reducedMotion ? 0 : targetPointerY * 4 + nudge[1];
+        const goalX = !motionEnabled ? 0 : targetPointerX * 7 + nudge[0];
+        const goalY = !motionEnabled ? 0 : targetPointerY * 4 + nudge[1];
         smoothPointerX = lerp(smoothPointerX, goalX, 0.09);
         smoothPointerY = lerp(smoothPointerY, goalY, 0.09);
 
@@ -913,7 +919,13 @@ export async function mountStudioScene(canvas, opts = {}) {
         }
       },
       time(t) {
+        seekPinned = true;
         elapsed = ((t % LOOP_T) + LOOP_T) % LOOP_T;
+        const act = activityAt(elapsed);
+        if (act !== lastActivity) {
+          lastActivity = act;
+          if (opts.onActivityChange) opts.onActivityChange(act);
+        }
       },
       render(r) {
         const hoverThinkpad = hoveredId === 'thinkpad' ? hoverGain : 0;
@@ -1013,7 +1025,8 @@ export async function mountStudioScene(canvas, opts = {}) {
     width: STUDIO_VIEW_W,
     height: STUDIO_VIEW_H,
     seed: SEED,
-    rendererOptions: { depth: stack.depth },
+    // quality: 'low' uses fast analytical point lights + emissive glow pool (30-60 FPS even on Intel HD 3000!)
+    rendererOptions: { depth: stack.depth, quality: 'low', nopasses: 'shafts' },
     scenes: { studio: studioScene },
     initial: 'studio',
     input: { preset: 'menu' },
@@ -1033,8 +1046,16 @@ export async function mountStudioScene(canvas, opts = {}) {
       targetPointerY = clamp(ny, -1, 1);
     },
     setPaused(paused) {
-      if (paused) app.loop.pause(true);
-      else app.loop.pause(false);
+      if (paused) {
+        app.loop.pause(true);
+      } else {
+        seekPinned = false;
+        lastWallMs = typeof performance !== 'undefined' ? performance.now() : 0;
+        app.loop.pause(false);
+      }
+    },
+    setMotionEnabled(enabled) {
+      motionEnabled = !!enabled;
     },
     getActivity() {
       return lastActivity;

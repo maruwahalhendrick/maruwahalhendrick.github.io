@@ -115,16 +115,16 @@ export default function StudioHub({
   const [webglFailed, setWebglFailed] = useState(false);
   const [isTransitioning, setIsTransitioning] = useState(false);
   const [bootReplayCount, setBootReplayCount] = useState(0);
+  const [motionOn, setMotionOn] = useState(true);
 
-  // Mount live xikhar/pixelcore WebGL2 studio scene once
+  // Mount live xikhar/pixelcore WebGL2 studio scene once (explicit in-UI motion toggle instead of OS freeze)
   useEffect(() => {
     const canvas = canvasRef.current;
     if (!canvas) return;
     let alive = true;
-    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
     mountStudioScene(canvas, {
-      reducedMotion: reduced,
+      reducedMotion: false,
       onActivityChange: (act) => {
         if (alive) setActivity(act);
       },
@@ -161,15 +161,18 @@ export default function StudioHub({
     sceneRef.current?.setPaused(activeZone !== null);
   }, [activeZone]);
 
+  useEffect(() => {
+    sceneRef.current?.setMotionEnabled(motionOn);
+  }, [motionOn]);
+
   // Cinematic PlayStation camera zoom-in into clicked desk object -> opens modal
   const openZoneWithCameraCut = useCallback(
     (zone: StudioZoneId) => {
       if (isTransitioning) return;
       const rig = cameraRigRef.current;
       const spot = STUDIO_HOTSPOTS.find((s) => s.id === zone);
-      const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-      if (!rig || !spot || reduced || activeZone !== null) {
+      if (!rig || !spot || !motionOn || activeZone !== null) {
         onChangeZone(zone);
         return;
       }
@@ -201,8 +204,7 @@ export default function StudioHub({
     onChangeZone(null);
     const rig = cameraRigRef.current;
     if (!rig) return;
-    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    if (reduced) {
+    if (!motionOn) {
       gsap.set(rig, { scale: 1, xPercent: 0, yPercent: 0 });
       return;
     }
@@ -213,7 +215,7 @@ export default function StudioHub({
       duration: 0.42,
       ease: 'power3.out',
     });
-  }, [onChangeZone]);
+  }, [motionOn, onChangeZone]);
 
   // If external trigger (e.g. TopNav) opens a zone directly, ensure rig zooms smoothly
   useEffect(() => {
@@ -403,6 +405,16 @@ export default function StudioHub({
             {lang === 'id' ? 'Repo' : 'Repos'} · {artifacts.length}{' '}
             {lang === 'id' ? 'Laporan' : 'Reports'}
           </span>
+          <button
+            type="button"
+            className="mh-dock-replay"
+            onClick={() => setMotionOn((m) => !m)}
+            aria-pressed={motionOn}
+          >
+            {motionOn
+              ? (lang === 'id' ? 'Animasi: Aktif' : 'Motion: On')
+              : (lang === 'id' ? 'Animasi: Diam' : 'Motion: Still')}
+          </button>
           <button
             type="button"
             className="mh-dock-replay"
