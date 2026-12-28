@@ -19,6 +19,8 @@ import { buildPalette, mixRamps, rampFrom, registerPalette } from './engine/gfx/
 import { keyLight } from './engine/gfx/lightenv.js';
 import { layerStack } from './engine/world/stack.js';
 import { bakeScene } from './engine/world/bake.js';
+import { createTwoBone, solveTwoBone } from './engine/anim/ik.js';
+import { createSpring, springStep } from './engine/anim/spring.js';
 import { shapeEllipse, shapePoly, shapeRect } from './engine/paint/form-shape.js';
 import { formBevel, formFlat, formPlane, formRidged, formRound } from './engine/paint/form-frame.js';
 import { patternOf } from './engine/paint/form-material.js';
@@ -118,21 +120,124 @@ const smoothstep = (e0, e1, x) => {
   return t * t * (3 - 2 * t);
 };
 
-// Precompiled batch styles
+// Precompiled batch styles (strict back-to-front depth order: smaller z = closer to camera!)
+// Background astrolabe (0.70) < Chair (0.455) < Torso (0.445) < HairBack (0.439) < Mask (0.432) < Bangs (0.427)
+// < Desk/ThinkPad (0.404..0.415) < Forearms/Hands/Mug/Pen (0.374..0.388)
 const ST_GEAR_BACK = makeStyle({ z: Z.BG1 + 0.04, occ: 0, shade: 'bevel', mat: { gloss: 0.65 } });
-const ST_BODY = makeStyle({ z: Z.ACTOR, occ: OCC_CAST, shade: 'round' });
-const ST_CLOAK = makeStyle({ z: Z.ACTOR - 0.01, occ: OCC_CAST, shade: 'bevel' });
-const ST_MASK = makeStyle({ z: Z.ACTOR - 0.025, occ: OCC_CAST, shade: 'bevel', mat: { gloss: 0.35 } });
-const ST_HAIR = makeStyle({ z: Z.ACTOR - 0.03, occ: OCC_CAST, shade: 'round' });
-const ST_ARM_BACK = makeStyle({ z: Z.ACTOR + 0.015, occ: 0, shade: 'round' });
-const ST_ARM_FRONT = makeStyle({ z: Z.ACTOR - 0.04, occ: 0, shade: 'round' });
-const ST_PROP = makeStyle({ z: Z.ACTOR - 0.045, occ: 0, shade: 'bevel', mat: { gloss: 0.5 } });
-const ST_SCREEN_GLOW = makeStyle({ z: Z.SURFACE - 0.04, occ: 0, emis: 124, emisGI: 95 });
-const ST_SCREEN_DIM = makeStyle({ z: Z.SURFACE - 0.04, occ: 0, emis: 78, emisGI: 50 });
-const ST_ROBOT_BASE = makeStyle({ z: Z.PROP - 0.01, occ: OCC_CAST, shade: 'bevel', mat: { gloss: 0.45 } });
-const ST_ROBOT_JOINT = makeStyle({ z: Z.PROP - 0.02, occ: 0, shade: 'round', mat: { gloss: 0.7 } });
-const ST_LED_EMERALD = makeStyle({ z: Z.PROP - 0.03, occ: 0, emis: 128, emisGI: 85 });
-const ST_LED_BRASS = makeStyle({ z: Z.PROP - 0.03, occ: 0, emis: 118, emisGI: 70 });
+const ST_CHAIR = makeStyle({ z: 0.455, occ: 0, shade: 'bevel' });
+const ST_BODY = makeStyle({ z: 0.445, occ: OCC_CAST, shade: 'round' });
+const ST_CLOAK = makeStyle({ z: 0.442, occ: OCC_CAST, shade: 'bevel' });
+const ST_HAIR_BACK = makeStyle({ z: 0.439, occ: OCC_CAST, shade: 'round' });
+const ST_MASK = makeStyle({ z: 0.432, occ: OCC_CAST, shade: 'bevel', mat: { gloss: 0.35 } });
+const ST_MASK_DETAIL = makeStyle({ z: 0.429, occ: 0, shade: 'flat' });
+const ST_HAIR_BANGS = makeStyle({ z: 0.427, occ: 0, shade: 'round' });
+const ST_ARM_BACK = makeStyle({ z: 0.435, occ: 0, shade: 'round' });
+const ST_ARM_FRONT = makeStyle({ z: 0.382, occ: 0, shade: 'round' });
+const ST_PROP = makeStyle({ z: 0.374, occ: 0, shade: 'bevel', mat: { gloss: 0.5 } });
+const ST_SCREEN_GLOW = makeStyle({ z: 0.401, occ: 0, emis: 124, emisGI: 95 });
+const ST_SCREEN_DIM = makeStyle({ z: 0.401, occ: 0, emis: 78, emisGI: 50 });
+const ST_ROBOT_BASE = makeStyle({ z: 0.395, occ: OCC_CAST, shade: 'bevel', mat: { gloss: 0.45 } });
+const ST_ROBOT_JOINT = makeStyle({ z: 0.388, occ: 0, shade: 'round', mat: { gloss: 0.7 } });
+const ST_LED_EMERALD = makeStyle({ z: 0.384, occ: 0, emis: 128, emisGI: 85 });
+const ST_LED_BRASS = makeStyle({ z: 0.384, occ: 0, emis: 118, emisGI: 70 });
+
+// Rigid anatomical limb lengths (strictly enforced by 2-bone IK — zero rubber stretching!)
+const ARM_UPPER_LEN = 23;
+const ARM_LOWER_LEN = 21;
+const ROBOT_LOWER_LEN = 36;
+const ROBOT_UPPER_LEN = 34;
+
+// Pre-allocated IK solvers (zero per-frame heap allocation)
+const IK_LEFT_ARM = createTwoBone();
+const IK_RIGHT_ARM = createTwoBone();
+const IK_ROBOT = createTwoBone();
+
+/**
+ * Procedural kinematic rig state with damped springs for natural weight-shift follow-through.
+ */
+function createProceduralRig() {
+  return {
+    chairX: createSpring(CAM_OX + 244),
+    leanX: createSpring(-3),
+    leanY: createSpring(0),
+    headTurn: createSpring(-2),
+    headPitch: createSpring(1),
+    robotTargetX: createSpring(CAM_OX + 356),
+    robotTargetY: createSpring(CAM_OY + 114),
+    lastStepT: -1,
+  };
+}
+
+/**
+ * Step the procedural spring rig toward the target pose for time qT.
+ */
+function updateProceduralRig(rig, qT, dt, hoverId) {
+  const m = ((qT % LOOP_T) + LOOP_T) % LOOP_T;
+  const wWrite = smoothstep(2.8, 3.45, m) * (1 - smoothstep(5.75, 6.25, m));
+  const wCoffee = smoothstep(6.05, 6.65, m) * (1 - smoothstep(8.2, 8.7, m));
+  const wSip = smoothstep(6.8, 7.25, m) * (1 - smoothstep(7.9, 8.25, m));
+  const wHarness = smoothstep(8.5, 8.95, m) * (1 - smoothstep(9.65, 10.0, m));
+
+  // Ergonomic rolling-chair target: glides naturally toward the Warm Linen manuscript when writing,
+  // shifts slightly left when reaching for the coffee mug, and centers behind ThinkPad when typing!
+  let targetChairX = CAM_OX + 244;
+  let targetLeanX = -4;
+  let targetLeanY = 1;
+  let targetHeadTurn = -3;
+  let targetHeadPitch = 2;
+
+  if (wWrite > 0.01) {
+    // Chair rolls smoothly left so elbows stay comfortably bent (~90 deg) right over the notebook!
+    targetChairX = lerp(targetChairX, CAM_OX + 158, wWrite);
+    targetLeanX = lerp(targetLeanX, -6, wWrite);
+    targetLeanY = lerp(targetLeanY, 4, wWrite);
+    targetHeadTurn = lerp(targetHeadTurn, -7, wWrite);
+    targetHeadPitch = lerp(targetHeadPitch, 5, wWrite);
+  }
+  if (wCoffee > 0.01) {
+    targetChairX = lerp(targetChairX, CAM_OX + 206, wCoffee);
+    targetLeanX = lerp(targetLeanX, 2, wSip);
+    targetLeanY = lerp(targetLeanY, -2, wSip);
+    targetHeadTurn = lerp(targetHeadTurn, -4, wCoffee);
+    targetHeadPitch = lerp(targetHeadPitch, -3, wSip);
+  }
+  if (wHarness > 0.01 || hoverId === 'harness') {
+    const h = Math.max(wHarness, hoverId === 'harness' ? 0.85 : 0);
+    targetChairX = lerp(targetChairX, CAM_OX + 258, h);
+    targetLeanX = lerp(targetLeanX, 5, h);
+    targetHeadTurn = lerp(targetHeadTurn, 9, h);
+    targetHeadPitch = lerp(targetHeadPitch, -1, h);
+  } else if (hoverId === 'archive') {
+    targetHeadTurn = -9;
+    targetHeadPitch = -4;
+  }
+
+  // Robotic harness arm IK target (tracks diagnostic point cleanly)
+  const harnessActive = Math.max(wHarness, hoverId === 'harness' ? 1 : 0);
+  const rtx = CAM_OX + 358 - harnessActive * 12 + Math.sin(qT * 1.4) * 4;
+  const rty = CAM_OY + 114 + Math.cos(qT * 1.1) * 5 + harnessActive * 8;
+
+  // Step closed-form damped springs (unconditionally stable at 24 FPS!)
+  const stepDt = clamp(dt, 1 / 120, 0.1);
+  springStep(rig.chairX, targetChairX, 2.8, 0.88, stepDt);
+  springStep(rig.leanX, targetLeanX, 3.6, 0.85, stepDt);
+  springStep(rig.leanY, targetLeanY, 3.6, 0.85, stepDt);
+  springStep(rig.headTurn, targetHeadTurn, 4.2, 0.78, stepDt);
+  springStep(rig.headPitch, targetHeadPitch, 4.2, 0.82, stepDt);
+  springStep(rig.robotTargetX, rtx, 4.5, 0.72, stepDt);
+  springStep(rig.robotTargetY, rty, 4.5, 0.72, stepDt);
+
+  return { wWrite, wCoffee, wSip, wHarness };
+}
+
+/**
+ * Snap springs immediately to target pose when seeking deterministically (`time(t)`).
+ */
+function snapProceduralRig(rig, qT, hoverId) {
+  for (let i = 0; i < 45; i++) {
+    updateProceduralRig(rig, qT, 1 / TARGET_FPS, hoverId);
+  }
+}
 
 /**
  * Determine current idle beat at time t in [0, LOOP_T).
@@ -462,16 +567,16 @@ function buildAtelierBaked(stack) {
           paintSurface(pb, shapeEllipse(px + 12, py + 22, 6, 3), formRound({ of: 'dome', box: [px + 6, py + 19, 12, 6] }), { ramp: R_BRASS, body: 3, light: { gloss: 0.8 } }, { z: 0.408 });
           paintSurface(pb, shapeRect(px - 10, py + 8, 7, 8), formRound({ of: 'cylinder', box: [px - 10, py + 8, 7, 8] }), { ramp: R_IRON, body: 2, light: { gloss: 0.7 } }, { z: 0.41 });
 
-          // 4. [02] ThinkPad E430 Chassis & Beveled Display
-          const tx = CAM_OX + 188;
-          const ty = CAM_OY + 128;
-          const lidShape = shapeRect(tx, ty, 76, 46);
-          paintSurface(pb, lidShape, formBevel(lidShape, { width: 2 }), { ramp: R_IRON, body: 1, light: { gloss: 0.28 }, occ: OCC_CAST }, { z: 0.412 });
-          paintSurface(pb, shapeRect(tx + 4, ty + 4, 68, 38), formFlat(), { ramp: R_EMERALD, body: 0, occ: 0 }, { z: 0.408 });
-          const deckShape = shapePoly([tx - 2, ty + 46, tx + 78, ty + 46, tx + 86, ty + 59, tx - 10, ty + 59]);
-          paintSurface(pb, deckShape, formPlane({ origin: [tx + 38, ty + 46], pitch: 58 }), { ramp: R_IRON, body: 1, pattern: patternOf('tiles', { cell: [5, 3], seed: 60 }), light: { gloss: 0.22 }, occ: 0 }, { z: 0.414 });
-          pb.brush({ z: 0.405, occ: 0, emis: 75 });
-          pb.rect(tx + 37, ty + 51, 2, 2, 0xd93838);
+          // 4. [02] ThinkPad E430 Chassis & Sleek Display (low-profile so seated researcher's head & mask sit clearly above!)
+          const tx = CAM_OX + 194;
+          const ty = CAM_OY + 138;
+          const lidShape = shapeRect(tx, ty, 68, 36);
+          paintSurface(pb, lidShape, formBevel(lidShape, { width: 2 }), { ramp: R_IRON, body: 1, light: { gloss: 0.28 }, occ: OCC_CAST }, { z: 0.408 });
+          paintSurface(pb, shapeRect(tx + 3, ty + 3, 62, 30), formFlat(), { ramp: R_EMERALD, body: 0, occ: 0 }, { z: 0.404 });
+          const deckShape = shapePoly([tx - 2, ty + 36, tx + 70, ty + 36, tx + 78, ty + 48, tx - 10, ty + 48]);
+          paintSurface(pb, deckShape, formPlane({ origin: [tx + 34, ty + 36], pitch: 58 }), { ramp: R_IRON, body: 1, pattern: patternOf('tiles', { cell: [5, 3], seed: 60 }), light: { gloss: 0.22 }, occ: 0 }, { z: 0.412 });
+          pb.brush({ z: 0.402, occ: 0, emis: 75 });
+          pb.rect(tx + 33, ty + 41, 2, 2, 0xd93838);
 
           // 5. [03] Heavy Bolted Iron & Brass Robotic Harness Arm Pedestal + Oscilloscope + Braided Cable
           const rx = CAM_OX + 394;
@@ -487,7 +592,7 @@ function buildAtelierBaked(stack) {
           pb.rect(rx + 48, ry - 2, 3, 2, R_BRASS[4]);
           // Braided workshop power cable looping from harness base to ThinkPad
           pb.brush({ z: 0.415, occ: 0, emis: 0 });
-          inkRope(pb, rx - 18, ry + 4, tx + 80, ty + 52, 2, { inks: INKS_CABLE, sag: 8, seed: 511 });
+          inkRope(pb, rx - 18, ry + 4, tx + 72, ty + 42, 2, { inks: INKS_CABLE, sag: 8, seed: 511 });
 
           bakeOcclusion(pb, { radius: 5, strength: 0.62 });
         },
@@ -544,30 +649,30 @@ function drawWindowAstrolabe(batch, qT) {
  * Draw the live ThinkPad emerald phosphor display.
  */
 function drawThinkPadScreen(batch, qT, hoverThinkpad) {
-  const sx = CAM_OX + 194;
-  const sy = CAM_OY + 134;
+  const sx = CAM_OX + 199;
+  const sy = CAM_OY + 143;
   const tickStep = Math.floor(qT * 6);
 
   batch.style(ST_SCREEN_DIM);
-  batch.rect(sx, sy, 64, 3, R_EMERALD[2]);
+  batch.rect(sx, sy, 58, 3, R_EMERALD[2]);
 
   batch.style(ST_SCREEN_GLOW);
-  const lineLens = [42, 28, 52, 36, 46, 22, 48];
+  const lineLens = [38, 26, 48, 32, 42, 24];
   for (let i = 0; i < lineLens.length; i++) {
     const phase = (tickStep + i * 3) % 14;
-    const len = clamp(lineLens[i] + ((phase % 5) - 2) * 3, 14, 58);
+    const len = clamp(lineLens[i] + ((phase % 5) - 2) * 3, 12, 52);
     const col = i === 0 || (hoverThinkpad > 0.3 && i % 2 === 0) ? R_EMERALD[4] : R_EMERALD[3];
-    batch.rect(sx + 2, sy + 6 + i * 4, len, 2, col);
+    batch.rect(sx + 2, sy + 5 + i * 3.5, len, 2, col);
   }
   if (Math.floor(qT * 4) % 2 === 0) {
-    batch.rect(sx + 2, sy + 34, 4, 2, R_LINEN[4]);
+    batch.rect(sx + 2, sy + 26, 4, 2, R_LINEN[4]);
   }
 }
 
 /**
- * Draw the articulated Robotic Harness Arm (`[03] harness`) at 24 FPS cadence.
+ * Draw the articulated Robotic Harness Arm (`[03] harness`) using true 2-bone IK (`solveTwoBone`).
  */
-function drawRoboticHarnessArm(batch, qT, hoverHarness) {
+function drawRoboticHarnessArm(batch, qT, hoverHarness, rig) {
   const m = ((qT % LOOP_T) + LOOP_T) % LOOP_T;
   const checkPulse = m > 8.4 ? Math.sin(((m - 8.4) / 1.6) * Math.PI) : 0;
   const activeAmt = Math.max(checkPulse, hoverHarness);
@@ -575,13 +680,12 @@ function drawRoboticHarnessArm(batch, qT, hoverHarness) {
   const bx = CAM_OX + 394;
   const by = CAM_OY + 159;
 
-  const a1 = -1.78 + Math.sin(qT * 0.9) * 0.05 - activeAmt * 0.18;
-  const elbowX = Math.round(bx + Math.cos(a1) * 36);
-  const elbowY = Math.round(by + Math.sin(a1) * 36);
-
-  const a2 = -2.42 + Math.sin(qT * 1.1 + 1.1) * 0.07 + activeAmt * 0.36;
-  const wristX = Math.round(elbowX + Math.cos(a2) * 34);
-  const wristY = Math.round(elbowY + Math.sin(a2) * 34);
+  // Solve rigid 2-bone IK with elbow bending cleanly to the right-up (bend = -1)
+  solveTwoBone(IK_ROBOT, bx, by, rig.robotTargetX.x, rig.robotTargetY.x, ROBOT_LOWER_LEN, ROBOT_UPPER_LEN, -1, 0.96);
+  const elbowX = Math.round(IK_ROBOT.jx);
+  const elbowY = Math.round(IK_ROBOT.jy);
+  const wristX = Math.round(IK_ROBOT.ex);
+  const wristY = Math.round(IK_ROBOT.ey);
 
   batch.style(ST_ROBOT_BASE);
   batch.capsule(bx, by, elbowX, elbowY, 4, 3.5, R_IRON[2]);
@@ -609,171 +713,224 @@ function drawRoboticHarnessArm(batch, qT, hoverHarness) {
 }
 
 /**
- * Draw the seated masked young researcher at 24 FPS quantized cadence:
- * Typing -> Writing notes with brass stylus -> Sipping coffee -> Checking harness arm.
+ * Draw the seated masked young researcher with TRUE 2-BONE IK (`solveTwoBone`) & spring weight-shift:
+ * - Zero rubber arm stretching (upper arm locked at 23px, forearm locked at 21px!)
+ * - Rolling studio chair + torso spine lean moves the researcher ergonomically over the notebook when writing
+ * - Left hand lifts the ceramic-brass mug cleanly to the mask via bent-elbow IK when sipping coffee
  */
-function drawMaskedResearcher(batch, qT, hoverId) {
+function drawMaskedResearcher(batch, qT, rig) {
   const m = ((qT % LOOP_T) + LOOP_T) % LOOP_T;
 
-  const wWrite = smoothstep(2.9, 3.5, m) * (1 - smoothstep(5.8, 6.3, m));
-  const wCoffee = smoothstep(6.1, 6.7, m) * (1 - smoothstep(8.2, 8.7, m));
+  const wWrite = smoothstep(2.8, 3.45, m) * (1 - smoothstep(5.75, 6.25, m));
+  const wCoffee = smoothstep(6.05, 6.65, m) * (1 - smoothstep(8.2, 8.7, m));
   const wSip = smoothstep(6.8, 7.25, m) * (1 - smoothstep(7.9, 8.25, m));
   const wHarness = smoothstep(8.5, 8.95, m) * (1 - smoothstep(9.65, 10.0, m));
   const wType = clamp(1 - wWrite - wCoffee - wHarness, 0, 1);
 
-  const breathY = Math.round(Math.sin(qT * 2.6) * 1.2 + (wType > 0.3 ? Math.sin(qT * 9.0) * 0.7 : 0));
-  const cx = CAM_OX + 258;
-  const shoulderY = CAM_OY + 126 + breathY;
+  const breathY = Math.round(Math.sin(qT * 2.5) * 1.0);
+  const cx = Math.round(rig.chairX.x);
+  const torsoX = Math.round(cx + rig.leanX.x);
+  const shoulderY = Math.round(CAM_OY + 131 + rig.leanY.x + breathY);
 
-  let headDx = 0;
-  let headDy = 0;
-  if (wWrite > 0.05) {
-    headDx -= Math.round(wWrite * 8);
-    headDy += Math.round(wWrite * 4);
-  }
-  if (wCoffee > 0.05) {
-    headDx -= Math.round(wCoffee * 4);
-    headDy -= Math.round(wSip * 3);
-  }
-  if (wHarness > 0.05 || hoverId === 'harness') {
-    headDx += Math.round(Math.max(wHarness, hoverId === 'harness' ? 0.65 : 0) * 7);
-  }
-  if (hoverId === 'archive') headDx -= 5;
+  const headX = Math.round(torsoX + rig.headTurn.x * 0.45);
+  const headY = Math.round(shoulderY - 21 + rig.headPitch.x * 0.4);
 
-  const headX = cx - 4 + headDx;
-  const headY = shoulderY - 22 + headDy;
+  // 1. Rolling Wooden & Leather Atelier Chair (tracks chairX smoothly!)
+  batch.style(ST_CHAIR);
+  batch.rect(cx - 14, shoulderY - 18, 28, 52, R_WOOD[0]);
+  batch.rect(cx - 15, shoulderY - 21, 30, 4, R_WOOD[2]);
+  batch.rect(cx - 12, shoulderY - 16, 24, 2, R_BRASS[2]);
+  // Chair armrests
+  batch.rect(cx - 18, shoulderY + 14, 5, 18, R_WOOD[1]);
+  batch.rect(cx + 13, shoulderY + 14, 5, 18, R_WOOD[1]);
 
-  // High-back wooden & leather studio chair behind researcher
-  batch.style(ST_ARM_BACK);
-  batch.rect(cx - 8, shoulderY - 24, 34, 62, R_WOOD[0]);
-  batch.rect(cx - 7, shoulderY - 27, 32, 4, R_WOOD[2]);
-  batch.rect(cx - 5, shoulderY - 22, 28, 2, R_BRASS[2]);
-
-  // Layered dark emerald atelier coat / mantle + leather strap & brass clasp
+  // 2. Torso: Layered Dark Emerald Atelier Coat + Structured Shoulders + Warm Linen Collar
   batch.style(ST_BODY);
   batch.quad(
-    cx - 23, shoulderY + 38,
-    cx + 25, shoulderY + 38,
-    cx + 19, shoulderY - 3,
-    cx - 19, shoulderY - 3,
+    cx - 17, shoulderY + 34,
+    cx + 17, shoulderY + 34,
+    torsoX + 15, shoulderY,
+    torsoX - 15, shoulderY,
     R_EMERALD[1]
   );
-  // Cloak cowl collar + Warm Linen inner tunic
+  // Rounded shoulder silhouette caps
+  batch.circle(torsoX - 13, shoulderY + 4, 5.5, R_EMERALD[1]);
+  batch.circle(torsoX + 13, shoulderY + 4, 5.5, R_EMERALD[1]);
+
+  // Draped cloak collar & Warm Linen inner tunic + brass clasp
   batch.style(ST_CLOAK);
-  batch.quad(cx - 19, shoulderY - 2, cx + 19, shoulderY - 2, cx + 22, shoulderY + 11, cx - 21, shoulderY + 11, R_EMERALD[0]);
-  batch.tri(cx - 9, shoulderY - 2, cx + 5, shoulderY - 2, cx - 2, shoulderY + 13, R_LINEN[3]);
-  // Diagonal leather harness strap across chest + brass buckle
-  batch.line(cx - 13, shoulderY + 1, cx + 12, shoulderY + 34, 2.5, R_WOOD[2]);
-  batch.rect(cx + 3, shoulderY + 14, 5, 4, R_BRASS[3]);
+  batch.quad(torsoX - 16, shoulderY, torsoX + 16, shoulderY, torsoX + 18, shoulderY + 10, torsoX - 18, shoulderY + 10, R_EMERALD[0]);
+  batch.tri(torsoX - 7, shoulderY - 1, torsoX + 5, shoulderY - 1, torsoX - 1, shoulderY + 11, R_LINEN[3]);
+  // Diagonal leather satchel strap + brass buckle
+  batch.line(torsoX - 11, shoulderY + 2, torsoX + 9, shoulderY + 30, 2.2, R_WOOD[2]);
+  batch.rect(torsoX + 1, shoulderY + 13, 4, 3, R_BRASS[3]);
 
-  // Neck
+  // 3. Neck & Head (back hair BEHIND mask -> crisp Warm Linen Origami Mask IN FRONT -> light bangs on top!)
   batch.style(ST_BODY);
-  batch.rect(headX - 4, headY + 14, 9, 8, R_WOOD[2]);
+  batch.rect(headX - 4, headY + 12, 8, 9, R_WOOD[2]);
 
-  // Tousled dark atelier hair framing geometric mask
-  batch.style(ST_HAIR);
-  batch.ellipse(headX + 2, headY - 2, 14, 13, 0, R_IRON[0]);
-  batch.tri(headX - 11, headY - 6, headX - 4, headY - 17, headX + 8, headY - 12, R_IRON[0]);
-  batch.tri(headX + 4, headY - 15, headX + 16, headY - 7, headX + 10, headY + 7, R_IRON[0]);
-  batch.rect(headX - 8, headY - 13, 6, 2, R_IRON[1]);
-  batch.rect(headX + 4, headY - 12, 7, 2, R_IRON[1]);
+  // Back hair silhouette BEHIND the geometric mask
+  batch.style(ST_HAIR_BACK);
+  const faceDir = rig.headTurn.x > 3 ? 1 : -1;
+  batch.ellipse(headX - faceDir * 2, headY - 3, 13, 12, 0, R_IRON[0]);
+  batch.tri(headX - 12, headY - 4, headX - 4, headY - 17, headX + 8, headY - 12, R_IRON[0]);
+  batch.tri(headX + 3, headY - 15, headX + 14, headY - 5, headX + 10, headY + 8, R_IRON[0]);
 
-  // SCULPTED GEOMETRIC / ORIGAMI WARM LINEN MASK
+  // Sculpted Geometric Warm Linen Origami Mask (CLEARLY IN FRONT of hair!)
   batch.style(ST_MASK);
+  const mx = headX + faceDir * 1;
   batch.quad(
-    headX - 12, headY - 7,
-    headX + 6, headY - 9,
-    headX + 9, headY + 6,
-    headX - 4, headY + 15,
+    mx - 9, headY - 7,
+    mx + 9, headY - 7,
+    mx + 8, headY + 5,
+    mx - 8, headY + 5,
     R_LINEN[4]
   );
-  batch.tri(headX - 12, headY - 7, headX - 4, headY + 15, headX - 13, headY + 5, R_LINEN[3]);
-  // Brass geometric crest & cheek markings
-  batch.rect(headX - 4, headY - 7, 2, 7, R_BRASS[3]);
-  batch.line(headX - 9, headY - 5, headX - 4, headY - 3, 1, R_BRASS[2]);
-  batch.line(headX + 3, headY - 6, headX - 2, headY - 3, 1, R_BRASS[2]);
-  // Blinking visor eyes
-  const blink = (qT % 4.2) > 4.05;
-  const eyeH = blink ? 1 : 2;
-  batch.rect(headX - 9, headY + 1, 4, eyeH, R_STONE[0]);
-  batch.rect(headX - 1, headY + 1, 5, eyeH, R_STONE[0]);
-  if (!blink && wType > 0.35) {
-    batch.rect(headX - 8, headY + 1, 1, 1, R_EMERALD[4]);
-    batch.rect(headX, headY + 1, 1, 1, R_EMERALD[4]);
-  }
-  batch.line(headX + 6, headY, headX + 14, headY + 1, 1.5, R_BRASS[2]);
+  // Tapered origami jawline/chin
+  batch.tri(mx - 8, headY + 5, mx + 8, headY + 5, mx + faceDir * 1, headY + 13, R_LINEN[3]);
 
-  // Articulated Hands, Stylus & Ceramic-Brass Coffee Mug
+  // Brass geometric crest, brow bevel & blinking visor eyes (cleanly ON TOP of mask!)
+  batch.style(ST_MASK_DETAIL);
+  batch.rect(mx + faceDir * 1 - 1, headY - 7, 2, 8, R_BRASS[3]);
+  batch.line(mx - 7, headY - 5, mx + faceDir * 1, headY - 2, 1.2, R_BRASS[2]);
+  batch.line(mx + 7, headY - 5, mx + faceDir * 1, headY - 2, 1.2, R_BRASS[2]);
+
+  const blink = (qT % 4.2) > 4.06;
+  const eyeH = blink ? 1 : 2.2;
+  const eyeY = headY + Math.round(clamp(rig.headPitch.x * 0.25, -1, 2));
+  batch.rect(mx - 6, eyeY, 4, eyeH, R_STONE[0]);
+  batch.rect(mx + 2, eyeY, 4, eyeH, R_STONE[0]);
+  if (!blink && wType > 0.35) {
+    batch.rect(mx - 5, eyeY, 1.2, 1.2, R_EMERALD[4]);
+    batch.rect(mx + 3, eyeY, 1.2, 1.2, R_EMERALD[4]);
+  }
+
+  // Light hair bangs framing ONLY the upper forehead rim (never covering the mask!)
+  batch.style(ST_HAIR_BANGS);
+  batch.tri(mx - 10, headY - 6, mx - 5, headY - 14, mx + 1, headY - 7, R_IRON[0]);
+  batch.tri(mx + 1, headY - 13, mx + 10, headY - 6, mx + 4, headY - 7, R_IRON[1]);
+
+  // 4. TRUE 2-BONE INVERSE KINEMATICS ARMS (Zero Rubber Stretching!)
+  const lShoulderX = torsoX - 13;
+  const lShoulderY = shoulderY + 5;
+  const rShoulderX = torsoX + 13;
+  const rShoulderY = shoulderY + 5;
+
+  // Ergonomic desk prop coordinates (all within 44px anatomical reach of the glided shoulder!)
   const keyLeftX = CAM_OX + 216;
-  const keyLeftY = CAM_OY + 178;
-  const keyRightX = CAM_OX + 236;
-  const keyRightY = CAM_OY + 179;
-  const paperX = CAM_OX + 114;
-  const paperY = CAM_OY + 177;
-  const mugDeskX = CAM_OX + 166;
+  const keyLeftY = CAM_OY + 173;
+  const keyRightX = CAM_OX + 240;
+  const keyRightY = CAM_OY + 173;
+
+  const paperHoldX = CAM_OX + 124; // left hand steadies left margin of open Warm Linen dossier
+  const paperHoldY = CAM_OY + 174;
+  const paperWriteX = CAM_OX + 144; // right hand writes cleanly on the right page
+  const paperWriteY = CAM_OY + 174;
+
+  const mugDeskX = CAM_OX + 180;
   const mugDeskY = CAM_OY + 169;
 
-  const typeBeatL = wType > 0.2 ? Math.round(Math.sin(qT * 16) * 2.2) : 0;
-  const typeBeatR = wType > 0.2 ? Math.round(Math.cos(qT * 16 + 1.1) * 2.2) : 0;
-  const writeOscX = Math.round(Math.sin(qT * 10.5) * 7.5);
-  const writeOscY = Math.round(Math.cos(qT * 21.0) * 2.4);
+  // Crisp small typing finger cadence & cursive writing figure-8
+  const typeBeatL = wType > 0.25 ? Math.round(Math.sin(qT * 15) * 1.8) : 0;
+  const typeBeatR = wType > 0.25 ? Math.round(Math.cos(qT * 15 + 1.2) * 1.8) : 0;
+  const writeDx = Math.sin(qT * 9.5) * 4.5;
+  const writeDy = Math.sin(qT * 19.0) * 1.4;
 
-  const lhX = Math.round(lerp(keyLeftX, paperX - 18, wWrite));
-  const lhY = Math.round(lerp(keyLeftY + typeBeatL, paperY + 2, wWrite));
-
-  let rhX = keyRightX;
-  let rhY = keyRightY + typeBeatR;
+  // Compute Left Hand target: Keyboard -> Steady Paper -> Grab & Sip Coffee Mug!
+  let lhTargetX = keyLeftX;
+  let lhTargetY = keyLeftY + typeBeatL;
   if (wWrite > 0.01) {
-    rhX = lerp(rhX, paperX + writeOscX, wWrite);
-    rhY = lerp(rhY, paperY + writeOscY, wWrite);
+    lhTargetX = lerp(lhTargetX, paperHoldX, wWrite);
+    lhTargetY = lerp(lhTargetY, paperHoldY, wWrite);
   }
   if (wCoffee > 0.01) {
-    const reachX = lerp(keyRightX, mugDeskX, smoothstep(6.1, 6.65, m));
-    const reachY = lerp(keyRightY, mugDeskY, smoothstep(6.1, 6.65, m));
-    rhX = lerp(reachX, headX - 9, wSip);
-    rhY = lerp(reachY, headY + 13, wSip);
+    const grabT = smoothstep(6.05, 6.6, m);
+    const reachX = lerp(keyLeftX, mugDeskX, grabT);
+    const reachY = lerp(keyLeftY, mugDeskY, grabT);
+    // Natural drinking point just left-below mask chin (dx < 0, dy < 0 -> elbow drops naturally outward & down!)
+    const sipX = lShoulderX - 7;
+    const sipY = headY + 12;
+    lhTargetX = lerp(reachX, sipX, wSip);
+    lhTargetY = lerp(reachY, sipY, wSip);
   }
-  rhX = Math.round(rhX);
-  rhY = Math.round(rhY);
+  if (wHarness > 0.01) {
+    lhTargetX = lerp(lhTargetX, keyLeftX + 6, wHarness);
+    lhTargetY = lerp(lhTargetY, keyLeftY + 1, wHarness);
+  }
 
-  // Left Arm
-  const lShoulderX = cx - 15;
-  const lShoulderY = shoulderY + 6;
-  const lElbowX = Math.round(lerp(lShoulderX - 10, lhX + 12, 0.45));
-  const lElbowY = Math.round(lerp(lShoulderY + 18, lhY - 4, 0.5));
-  batch.style(ST_ARM_BACK);
-  batch.capsule(lShoulderX, lShoulderY, lElbowX, lElbowY, 4.5, 4.0, R_EMERALD[1]);
-  batch.capsule(lElbowX, lElbowY, lhX, lhY, 3.8, 3.0, R_EMERALD[2]);
-  batch.circle(lhX, lhY, 3, R_LINEN[2]);
+  // Compute Right Hand target: Keyboard -> Write on Paper with Brass Pen -> Rest on Desk during Coffee
+  let rhTargetX = keyRightX;
+  let rhTargetY = keyRightY + typeBeatR;
+  if (wWrite > 0.01) {
+    rhTargetX = lerp(rhTargetX, paperWriteX + writeDx, wWrite);
+    rhTargetY = lerp(rhTargetY, paperWriteY + writeDy, wWrite);
+  }
+  if (wCoffee > 0.01) {
+    // Right hand rests calmly on desk mat while left hand sips coffee
+    rhTargetX = lerp(rhTargetX, CAM_OX + 226, wCoffee);
+    rhTargetY = lerp(rhTargetY, CAM_OY + 174, wCoffee);
+  }
+  if (wHarness > 0.01) {
+    rhTargetX = lerp(rhTargetX, keyRightX + 10, wHarness);
+    rhTargetY = lerp(rhTargetY, keyRightY - 2, wHarness);
+  }
 
-  // Right Arm
-  const rShoulderX = cx + 14;
-  const rShoulderY = shoulderY + 8;
-  const rElbowX = Math.round(lerp(rShoulderX + 6, rhX + 18, 0.45));
-  const rElbowY = Math.round(lerp(rShoulderY + 24, rhY + 8, 0.45));
+  // Solve strict 2-bone IK (maxReach 0.94 ensures elbows NEVER lock straight or stretch!)
+  // Left arm bends outward-down (+1 when target is left of shoulder, -1 when right; when sipping up, elbow drops left-down +1!)
+  const lBend = lhTargetX <= lShoulderX + 4 ? 1 : -1;
+  solveTwoBone(IK_LEFT_ARM, lShoulderX, lShoulderY, lhTargetX, lhTargetY, ARM_UPPER_LEN, ARM_LOWER_LEN, lBend, 0.94);
+
+  // Right arm bends outward-down (+1 when reaching left to paper/keyboard, -1 when reaching right)
+  const rBend = rhTargetX <= rShoulderX - 2 ? 1 : -1;
+  solveTwoBone(IK_RIGHT_ARM, rShoulderX, rShoulderY, rhTargetX, rhTargetY, ARM_UPPER_LEN, ARM_LOWER_LEN, rBend, 0.94);
+
+  const lElbowX = Math.round(IK_LEFT_ARM.jx);
+  const lElbowY = Math.round(IK_LEFT_ARM.jy);
+  const lhX = Math.round(IK_LEFT_ARM.ex);
+  const lhY = Math.round(IK_LEFT_ARM.ey);
+
+  const rElbowX = Math.round(IK_RIGHT_ARM.jx);
+  const rElbowY = Math.round(IK_RIGHT_ARM.jy);
+  const rhX = Math.round(IK_RIGHT_ARM.ex);
+  const rhY = Math.round(IK_RIGHT_ARM.ey);
+
+  // Draw Left Arm (upper arm + elbow cap + forearm + cuff + hand)
+  batch.style(wCoffee > 0.2 ? ST_ARM_FRONT : ST_ARM_BACK);
+  batch.capsule(lShoulderX, lShoulderY, lElbowX, lElbowY, 4.2, 3.6, R_EMERALD[1]);
+  batch.circle(lElbowX, lElbowY, 3.6, R_EMERALD[1]);
+  batch.capsule(lElbowX, lElbowY, lhX, lhY, 3.5, 2.8, R_EMERALD[2]);
+  batch.circle(lhX, lhY, 2.8, R_LINEN[3]);
+
+  // Draw Right Arm (foreground arm)
   batch.style(ST_ARM_FRONT);
-  batch.capsule(rShoulderX, rShoulderY, rElbowX, rElbowY, 4.8, 4.2, R_EMERALD[1]);
-  batch.capsule(rElbowX, rElbowY, rhX, rhY, 4.0, 3.2, R_EMERALD[2]);
-  batch.circle(rhX, rhY, 3.2, R_LINEN[3]);
+  batch.capsule(rShoulderX, rShoulderY, rElbowX, rElbowY, 4.4, 3.8, R_EMERALD[1]);
+  batch.circle(rElbowX, rElbowY, 3.8, R_EMERALD[1]);
+  batch.capsule(rElbowX, rElbowY, rhX, rhY, 3.6, 2.9, R_EMERALD[2]);
+  batch.circle(rhX, rhY, 2.9, R_LINEN[3]);
 
-  // Brass stylus/pen while writing
+  // Brass fountain stylus held naturally in right hand while writing
   if (wWrite > 0.25) {
     batch.style(ST_PROP);
-    batch.line(rhX - 7, rhY + 5, rhX + 4, rhY - 6, 1.8, R_BRASS[3]);
-    batch.rect(rhX - 8, rhY + 5, 2, 2, R_EMERALD[4]);
+    batch.line(rhX - 6, rhY + 4, rhX + 5, rhY - 6, 1.8, R_BRASS[3]);
+    batch.rect(rhX - 7, rhY + 4, 2, 2, R_EMERALD[4]);
   }
 
-  // Ceramic & Brass Mug
+  // Ceramic & Brass Coffee Mug (sits cleanly at mugDeskX/Y, picked up smoothly by LEFT hand!)
   const mugLift = wCoffee > 0.01 ? wSip : 0;
-  const mugX = Math.round(lerp(mugDeskX, rhX - 5, mugLift));
-  const mugY = Math.round(lerp(mugDeskY, rhY - 2, mugLift));
+  const mugX = Math.round(lerp(mugDeskX, lhX - 3, mugLift));
+  const mugY = Math.round(lerp(mugDeskY, lhY - 2, mugLift));
   batch.style(ST_PROP);
   batch.rect(mugX - 5, mugY - 6, 10, 11, R_LINEN[3]);
   batch.rect(mugX - 5, mugY - 6, 10, 2, R_BRASS[3]);
   batch.rect(mugX + 5, mugY - 4, 3, 6, R_LINEN[2]);
   batch.rect(mugX - 4, mugY - 5, 8, 2, R_WOOD[1]);
 
-  return { mugX, mugY };
+  return {
+    mugX,
+    mugY,
+    leftStretch: IK_LEFT_ARM.stretch,
+    rightStretch: IK_RIGHT_ARM.stretch,
+  };
 }
 
 /**
@@ -868,6 +1025,8 @@ export async function mountStudioScene(canvas, opts = {}) {
   let motionEnabled = !opts.reducedMotion;
   let lastWallMs = typeof performance !== 'undefined' ? performance.now() : 0;
   let seekPinned = false;
+  const rig = createProceduralRig();
+  let maxStretchSeen = 0;
 
   const studioScene = (app) => {
     const cam = { x: CAM_OX, y: CAM_OY };
@@ -878,16 +1037,21 @@ export async function mountStudioScene(canvas, opts = {}) {
         app.renderer.setEnvironment(env);
         app.renderer.preloadPalette('mh-atelier');
         app.setLayers(baked);
+        snapProceduralRig(rig, 0, null);
       },
       update(dt) {
         const nowMs = typeof performance !== 'undefined' ? performance.now() : 0;
+        let stepDt = dt;
         if (motionEnabled && !seekPinned) {
           const wallDt = lastWallMs > 0 ? clamp((nowMs - lastWallMs) / 1000, 0, 0.12) : dt;
-          elapsed = (elapsed + (wallDt > 0 ? wallDt : dt)) % LOOP_T;
+          stepDt = wallDt > 0 ? wallDt : dt;
+          elapsed = (elapsed + stepDt) % LOOP_T;
         }
         lastWallMs = nowMs;
 
         const qT = Math.floor(elapsed * TARGET_FPS) / TARGET_FPS;
+        updateProceduralRig(rig, qT, stepDt, hoveredId);
+
         const act = activityAt(qT);
         if (act !== lastActivity) {
           lastActivity = act;
@@ -905,15 +1069,16 @@ export async function mountStudioScene(canvas, opts = {}) {
 
         if (hoveredId) {
           lastHoverId = hoveredId;
-          hoverGain = Math.min(1, hoverGain + dt * 7.5);
+          hoverGain = Math.min(1, hoverGain + stepDt * 7.5);
         } else {
-          hoverGain = Math.max(0, hoverGain - dt * 6.0);
+          hoverGain = Math.max(0, hoverGain - stepDt * 6.0);
         }
       },
       time(t) {
         seekPinned = true;
         elapsed = ((t % LOOP_T) + LOOP_T) % LOOP_T;
         const qT = Math.floor(elapsed * TARGET_FPS) / TARGET_FPS;
+        snapProceduralRig(rig, qT, hoveredId);
         const act = activityAt(qT);
         if (act !== lastActivity) {
           lastActivity = act;
@@ -928,8 +1093,9 @@ export async function mountStudioScene(canvas, opts = {}) {
 
         drawWindowAstrolabe(r.batch, qT);
         drawThinkPadScreen(r.batch, qT, hoverThinkpad);
-        drawRoboticHarnessArm(r.batch, qT, hoverHarness);
-        const { mugX, mugY } = drawMaskedResearcher(r.batch, qT, hoveredId);
+        drawRoboticHarnessArm(r.batch, qT, hoverHarness, rig);
+        const { mugX, mugY, leftStretch, rightStretch } = drawMaskedResearcher(r.batch, qT, rig);
+        maxStretchSeen = Math.max(maxStretchSeen, leftStretch, rightStretch);
         drawAtelierAtmosphere(r.fx, qT, mugX, mugY, dustSeeds);
 
         // --- PIXELCORE WARM ATELIER DEFERRED 2D LIGHTING ---
@@ -1013,6 +1179,7 @@ export async function mountStudioScene(canvas, opts = {}) {
         activity: lastActivity,
         fpsTarget: TARGET_FPS,
         elapsed: Number(elapsed.toFixed(2)),
+        maxStretch: Number(maxStretchSeen.toFixed(3)),
       }),
     };
   };
