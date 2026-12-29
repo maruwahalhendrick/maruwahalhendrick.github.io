@@ -26,16 +26,32 @@ export function createSeededRng(seed: number): () => number {
 }
 
 /**
- * Single source of truth for the entire 3D Voxel Atelier world.
- * Adjusting any room, desk, shelf, or character dimension propagates cleanly
- * to props, seated leg IK/ground contact, hitboxes, lights, and camera frames.
+ * Helper: transforms a desk-local [x, y, z] coordinate into world [x, y, z]
+ * accounting for desk.pos and desk.rotY so independent entities stay locked to desk surface!
+ */
+export function deskLocalToWorld(
+  lx: number,
+  ly: number,
+  lz: number
+): [number, number, number] {
+  const { pos, rotY } = ATELIER_PARAMS.desk;
+  const c = Math.cos(rotY);
+  const s = Math.sin(rotY);
+  return [pos[0] + lx * c + lz * s, pos[1] + ly, pos[2] - lx * s + lz * c];
+}
+
+/**
+ * Single source of truth for the entire Reference-Grade 3D Voxel Atelier world.
+ * Matches the warm sunlit diorama composition (front-facing Armored Warrior behind desk,
+ * arched terracotta brick window, draped curtains, European cathedral skyline, 4-tier shelf)
+ * while maintaining strict parametric independence & 24 FPS cinematic default cap.
  */
 export const ATELIER_PARAMS = {
   seed: 20261229,
 
   defaults: {
     renderMode: 'hd2d' as RenderMode,
-    fpsCap: 30 as FpsCap,
+    fpsCap: 24 as FpsCap,
     textureHz: 12,
     lampOn: true,
     motionEnabled: true,
@@ -49,149 +65,159 @@ export const ATELIER_PARAMS = {
 
   // Sunlit Warm Atelier architecture + Archival Risograph brand accents
   palette: {
-    // Sunlit Warm Atelier room
-    sky: 0x8ac4e6,
+    sky: 0x98c6e6,
     fog: 0xede0c8,
-    wallCream: 0xf2e6d0,
-    wallTrim: 0xdccaa8,
-    terracotta: 0xb55838,
-    terracottaDark: 0x8d4026,
-    woodFloor: 0x8a5630,
-    woodFloorPlank: 0x764725,
-    woodOak: 0x9e6334,
-    woodDark: 0x5c361a,
-    woodBeam: 0x4b2c15,
-    cityWallA: 0xe6d3b3,
-    cityWallB: 0xd8be99,
-    cityRoof: 0xb95c3c,
-    cloud: 0xfffaf0,
+    wallCream: 0xc8b58d,
+    wallCreamWarm: 0xcbb991,
+    wallCreamBack: 0xc4b188,
+    terracotta: 0xb28062,
+    terracottaDark: 0x9c6b4e,
+    curtainLight: 0xe4d6ba,
+    curtainDark: 0xcebea0,
+    woodFloor: 0x7a4f2e,
+    woodFloorPlank: 0x5a381e,
+    woodOak: 0x865430,
+    woodMid: 0x744a2c,
+    woodDark: 0x52301b,
+    woodBeam: 0x623e24,
+    woodCeiling: 0x744c2d,
+    cuttingMat: 0x247656,
+    cuttingGrid: 0x62ae8e,
 
     // Archival Risograph brand accents
     parchment: 0xebe4d2,
-    parchmentLight: 0xf4efe3,
+    parchmentLight: 0xf4ecd6,
     forest: 0x0e2b1a,
     forestMid: 0x16442a,
     emerald: 0x086b3e,
-    emeraldBright: 0x158b55,
-    brass: 0xb78946,
-    brassHi: 0xdfba78,
-    brassDark: 0x7f5b25,
+    emeraldBright: 0x42f592,
+    brass: 0xc69842,
+    brassHi: 0xd4a63e,
+    brassDark: 0x946c2e,
+    lampYellow: 0xe4b22c,
+    lampYellowHi: 0xf6cc4e,
     ink: 0x141b16,
-    thinkpadBody: 0x1d2120,
-    thinkpadKey: 0x2a2f2d,
-    trackpointRed: 0xd93829,
-    crtBody: 0x3b423c,
-    crtScreen: 0x0a2114,
-    ceramicMug: 0xebe4d2,
-    coffee: 0x3b2212,
+    thinkpadBody: 0x2c343a,
+    thinkpadKey: 0x465058,
+    thinkpadSpace: 0x39434b,
+    trackpointRed: 0xdd2c2c,
+    crtBody: 0xbcc2be,
+    crtTop: 0xd6dad6,
+    crtPanel: 0xa4aaa8,
+    crtBezel: 0x3e4446,
+    ceramicMug: 0xeeeae0,
+    coffee: 0x482c1a,
 
-    // Armored Warrior steel & leather
-    steelLight: 0xbec7cc,
-    steelMid: 0x8a959d,
-    steelDark: 0x545d64,
-    visorSlit: 0x0b120e,
-    tunicForest: 0x0e3b24,
-    leatherDark: 0x3d2616,
-    plumeEmerald: 0x086b3e,
-    plumeBrass: 0xc99a4b,
+    // Weathered Steel Armored Warrior (reference exact tones!)
+    steelHi: 0xb2b4ae,
+    steelLight: 0x989a95,
+    steelMid: 0x787a77,
+    steelPlackart: 0x747673,
+    steelDark: 0x4a4c4b,
+    chainmail: 0x4e504f,
+    visorSlit: 0x101112,
+    leatherBrown: 0x5c3824,
+    leatherDark: 0x4c3020,
+    buckleSilver: 0xc6c4bc,
   },
 
-  // Book spine palette per tier (Archival Risograph harmony)
+  // Book spine palette per tier (warm archival + Risograph harmony)
   tierPalettes: {
-    0: [0x086b3e, 0x0e3b24, 0x165536, 0x1e4d33, 0x8d6326], // Research & Flagships (Forest / Emerald / Brass)
-    1: [0x294437, 0x3a5246, 0x4b5c50, 0x264653, 0x344e41], // Systems & Engineering (Slate Forest)
-    2: [0xa65032, 0x8c472d, 0xb77b3c, 0x7a4f2b, 0x995838], // Brand & Web (Terracotta / Warm Ochre)
-    3: [0x7e5f36, 0x5b4a36, 0x6b4f35, 0x8a6d43, 0x4e4033], // Decks, Zines & Prototypes (Archival Ochre / Umber)
+    0: [0x086b3e, 0x185838, 0x0e3b24, 0x8d5f24, 0x245a44], // Research & Flagships
+    1: [0x3b5848, 0x2e4e62, 0x465a4e, 0x354d58, 0x4a5e44], // Systems & Engineering
+    2: [0x9e4c36, 0x7c3e2c, 0xb26c34, 0x864830, 0x6c4230], // Brand & Web
+    3: [0x7e5f36, 0x5e4c3a, 0x6b4f35, 0x8a6d43, 0x4e4033], // Decks, Zines & Prototypes
   } as Record<number, number[]>,
 
   room: {
-    width: 6.6,
-    depth: 6.4,
-    height: 3.45,
+    width: 6.4,
+    depth: 5.8,
+    height: 3.92,
     floorY: 0,
-    backWallZ: -1.85,
-    leftWallX: -3.3,
-    rightWallX: 3.3,
-    windowCenterX: -0.22,
-    windowSillY: 1.02,
-    windowWidth: 2.04,
-    windowHeight: 1.88,
+    backWallZ: -2.25,
+    leftWallX: -2.95,
+    rightWallX: 3.25,
+    windowCenterX: 1.15,
+    windowArchY: 2.75,
+    windowHalfW: 1.02,
+    windowSillY: 1.04,
   },
 
   shelf: {
-    pos: [-2.32, 0, -0.62] as [number, number, number],
-    rotY: Math.PI / 5.6,
-    width: 1.62,
-    innerWidth: 1.44,
-    depth: 0.44,
-    height: 2.34,
-    tierYs: [1.80, 1.30, 0.80, 0.30] as [number, number, number, number],
-    tierClearHeight: 0.41,
-    bookGap: 0.014,
-    minBookWidth: 0.088,
-    maxBookWidth: 0.145,
-    bookDepth: 0.28,
+    pos: [-2.36, 0, -0.58] as [number, number, number],
+    rotY: Math.PI * 0.42,
+    width: 1.48,
+    innerWidth: 1.32,
+    // Leave right-side specimen space on Tier 0/1/2 just like reference HTML!
+    bookSpanByTier: [0.80, 0.90, 0.90, 1.24] as [number, number, number, number],
+    depth: 0.40,
+    height: 2.24,
+    tierYs: [1.69, 1.19, 0.69, 0.19] as [number, number, number, number],
+    tierClearHeight: 0.42,
+    bookGap: 0.016,
+    minBookWidth: 0.075,
+    maxBookWidth: 0.135,
+    bookDepth: 0.27,
   },
 
+  // Walnut Workbench angled cleanly in foreground; Warrior sits BEHIND desk facing +Z toward camera!
   desk: {
-    pos: [0.42, 0, 0.14] as [number, number, number],
-    topY: 0.78,
-    width: 2.52,
-    depth: 1.14,
-    topThickness: 0.085,
-    legInsetX: 0.12,
-    legInsetZ: 0.10,
+    pos: [0.20, 0, 0.56] as [number, number, number],
+    rotY: -0.14,
+    topY: 0.87,
+    width: 2.95,
+    depth: 1.38,
+    topThickness: 0.09,
   },
 
+  // Chair behind desk (desk-local -Z) facing +Z toward camera!
   chair: {
-    // World position derived from desk center — ergonomic seated distance
-    offsetFromDesk: [0.02, 0, 0.68] as [number, number, number],
-    seatY: 0.45,
+    deskLocalPos: [-0.02, 0, -0.52] as [number, number, number],
+    deskLocalRotY: 0.04,
+    seatY: 0.48,
     seatWidth: 0.56,
-    seatDepth: 0.48,
-    backHeight: 0.56,
+    seatDepth: 0.52,
+    backHeight: 0.86,
   },
 
-  // Full-body Armored Warrior seated proportions — guaranteed boots-on-floor contact (y = 0)
+  // Full-Body Armored Warrior seated BEHIND desk facing +Z toward camera!
   warrior: {
-    hipSpreadX: 0.125,
-    pelvisY: 0.535, // sits flush on chair seat cushion (0.45 + 0.045)
-    thighLength: 0.35,
-    shinLength: 0.36,
-    bootHeight: 0.10,
-    bootLength: 0.25,
-    footRestZOffset: -0.30, // comfortably tucked under the desk
-    torsoHeight: 0.49,
-    shoulderY: 0.99,
-    shoulderSpreadX: 0.245,
-    upperArmLen: 0.35,
-    forearmLen: 0.34,
-    headY: 1.16,
+    deskLocalPos: [-0.02, 0, -0.44] as [number, number, number],
+    deskLocalRotY: 0.04,
+    pelvisY: 0.52,
+    hipSpreadX: 0.14,
+    kneeZ: 0.30,
+    kneeY: 0.48,
+    ankleY: 0.10,
+    bootLength: 0.26,
+    upperArmLen: 0.33,
+    forearmLen: 0.32,
+    shoulderSpreadX: 0.33,
   },
 
-  // Independent stations positioned relative to desk top surface
+  // Independent stations positioned in desk-local coordinates (transformed to world via deskLocalToWorld!)
   stations: {
-    logbookOffset: [-0.66, 0, 0.14] as [number, number, number],
-    lampOffset: [-1.02, 0, -0.34] as [number, number, number],
-    thinkpadOffset: [0.02, 0, -0.04] as [number, number, number],
-    mugOffset: [-0.36, 0, -0.30] as [number, number, number],
-    robotArmOffset: [0.74, 0, -0.18] as [number, number, number],
-    oscilloscopeOffset: [1.02, 0, -0.26] as [number, number, number],
+    logbookDeskLocal: [-0.82, 0.88, 0.18] as [number, number, number],
+    lampDeskLocal: [-1.18, 0.88, -0.02] as [number, number, number],
+    thinkpadDeskLocal: [-0.04, 0.88, 0.08] as [number, number, number],
+    mugDeskLocal: [0.36, 0.88, 0.14] as [number, number, number],
+    robotArmDeskLocal: [1.06, 0.88, -0.18] as [number, number, number],
+    oscilloscopeDeskLocal: [0.84, 0.88, 0.34] as [number, number, number],
   },
 
   camera: {
     overview: {
-      pos: [0.56, 2.34, 4.32] as [number, number, number],
-      look: [-0.18, 1.14, -0.32] as [number, number, number],
-      fov: 43,
+      pos: [0.45, 2.25, 3.85] as [number, number, number],
+      look: [0.05, 1.32, -0.45] as [number, number, number],
+      fov: 38,
     },
-    transitionDuration: 0.78,
-    parallaxX: 0.14,
-    parallaxY: 0.07,
+    transitionDuration: 0.82,
+    parallaxX: 0.13,
+    parallaxY: 0.06,
     orbit: {
-      minDist: 1.35,
+      minDist: 1.25,
       maxDist: 6.4,
-      minPitch: -0.18,
+      minPitch: -0.14,
       maxPitch: 1.25,
     },
   },

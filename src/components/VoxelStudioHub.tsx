@@ -106,6 +106,7 @@ declare global {
       ) => void;
       openBook: (id: string) => void;
       getBookIds: () => string[];
+      getStats: () => { calls: number; triangles: number; geometries: number; textures: number } | null;
     };
   }
 }
@@ -261,6 +262,7 @@ export default function VoxelStudioHub({
           }
         },
         getBookIds: () => manifest.allBooks.map((b) => b.id),
+        getStats: () => engine?.getRenderStats() ?? null,
       };
     } catch (err) {
       setWebglError(err instanceof Error ? err.message : 'WebGL initialization failed.');

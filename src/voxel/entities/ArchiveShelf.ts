@@ -195,39 +195,51 @@ export function createArchiveShelf(
   const articulatedBooks: ArticulatedBook[] = [];
   const bookMap = new Map<string, ArticulatedBook>();
 
-  // 1. Solid Oak Bookcase Frame
-  const sideW = (shelf.width - shelf.innerWidth) / 2;
-  // Back panel
-  kit.addBox(group, shelf.width, shelf.height, 0.04, 0, shelf.height / 2, -shelf.depth / 2 + 0.02, palette.woodDark);
-  // Left & right side uprights
-  kit.addBox(group, sideW, shelf.height, shelf.depth, -shelf.width / 2 + sideW / 2, shelf.height / 2, 0, palette.woodOak);
-  kit.addBox(group, sideW, shelf.height, shelf.depth, shelf.width / 2 - sideW / 2, shelf.height / 2, 0, palette.woodOak);
-  // Crown molding top + heavy base plinth
-  kit.addBox(group, shelf.width + 0.10, 0.09, shelf.depth + 0.08, 0, shelf.height + 0.02, 0.02, palette.woodDark);
-  kit.addBox(group, shelf.width + 0.06, 0.14, shelf.depth + 0.04, 0, 0.07, 0.01, palette.woodDark);
-  // Brass nameplate on crown
-  kit.addBox(group, 0.48, 0.042, 0.02, 0, shelf.height + 0.02, shelf.depth / 2 + 0.065, palette.brass);
+  // 1. Reference-Grade 4-Tier Oak Bookcase Frame + Sticky Notes + Specimen Props
+  kit.addBox(group, shelf.width, shelf.height, 0.05, 0, shelf.height / 2, -0.17, 0x4a301c); // Back panel
+  kit.addBox(group, 0.08, shelf.height, shelf.depth, -0.72, shelf.height / 2, 0, 0x684226); // Left side
+  kit.addBox(group, 0.08, shelf.height, shelf.depth, 0.72, shelf.height / 2, 0, 0x7a4e2c); // Right side
+  kit.addBox(group, shelf.width + 0.06, 0.07, shelf.depth + 0.04, 0, shelf.height - 0.03, 0.01, 0x845632); // Top crown
+  kit.addBox(group, shelf.width, 0.16, shelf.depth, 0, 0.08, 0, 0x603c22); // Base plinth
 
-  // Horizontal shelf planks for the 4 tiers
+  // 4 horizontal shelf planks
   for (const tierY of shelf.tierYs) {
-    kit.addBox(group, shelf.innerWidth + 0.02, 0.04, shelf.depth - 0.02, 0, tierY - 0.02, 0, palette.woodOak);
-    // Tiny brass tier rail lip
-    kit.addBox(group, shelf.innerWidth, 0.012, 0.015, 0, tierY - 0.02, shelf.depth / 2 - 0.01, palette.brassDark);
+    kit.addBox(group, 1.38, 0.05, 0.38, 0, tierY - 0.03, 0.01, 0x845632);
   }
 
-  // Decorative archival specimen jar & small clock on top of bookcase
-  kit.addBox(group, 0.24, 0.16, 0.18, -0.45, shelf.height + 0.14, 0, palette.forest);
-  kit.addBox(group, 0.18, 0.10, 0.02, -0.45, shelf.height + 0.14, 0.095, palette.brassHi);
-  kit.addBox(group, 0.16, 0.22, 0.16, 0.48, shelf.height + 0.17, 0, palette.terracotta);
-  kit.addBox(group, 0.11, 0.12, 0.11, 0.48, shelf.height + 0.30, 0, palette.emeraldBright);
+  // Sticky notes on left exterior of bookcase
+  kit.addBox(group, 0.01, 0.16, 0.12, -0.765, 1.84, 0.06, 0xece0c2);
+  kit.addBox(group, 0.01, 0.12, 0.10, -0.765, 1.54, 0.02, 0xe2ce98);
+
+  // Cardboard archive boxes on top crown
+  kit.addBox(group, 0.34, 0.18, 0.28, -0.44, 2.34, -0.02, 0xb89c74);
+  kit.addBox(group, 0.36, 0.04, 0.30, -0.44, 2.43, -0.02, 0xccb288);
+  kit.addBox(group, 0.36, 0.18, 0.28, 0.34, 2.34, -0.02, 0xc2b6a4);
+  kit.addBox(group, 0.26, 0.05, 0.22, 0.34, 2.45, -0.02, 0x484a52);
+
+  // Tier 1 Right Specimen Props: Glass Herbarium Jar & Mini Test-Tube Rack!
+  kit.addBox(group, 0.16, 0.24, 0.16, 0.22, 1.82, 0.02, 0x98a8a2, { shininess: 120, opacity: 0.78 });
+  kit.addBox(group, 0.12, 0.05, 0.12, 0.22, 1.95, 0.02, 0x94663e);
+  kit.addBox(group, 0.05, 0.14, 0.05, 0.22, 1.80, 0.02, 0x5c6c3e);
+
+  kit.addBox(group, 0.28, 0.05, 0.10, 0.48, 1.72, 0.03, 0x8e623e);
+  [0, 1, 2, 3].forEach((ti) => {
+    const tx = 0.38 + ti * 0.065;
+    kit.addBox(group, 0.032, 0.20, 0.032, tx, 1.82, 0.03, 0xc0d4d6, { shininess: 140, opacity: 0.8 });
+    kit.addBox(group, 0.026, 0.09, 0.026, tx, 1.77, 0.03, ti === 2 ? 0xb2564e : 0x84a8a2);
+  });
+
+  // Tier 2 & Tier 3 Right Cardboard Archive Boxes
+  kit.addBox(group, 0.34, 0.24, 0.28, 0.44, 1.31, 0, 0xbca684);
+  kit.addBox(group, 0.36, 0.04, 0.30, 0.44, 1.44, 0, 0xccb694);
+  kit.addBox(group, 0.10, 0.035, 0.012, 0.44, 1.32, 0.145, 0x5c4832);
+  kit.addBox(group, 0.34, 0.26, 0.28, 0.44, 0.82, 0, 0x9e886c);
 
   // 2. Procedurally populate ALL 4 tiers with real articulated hinged 3D books!
+  //    Left-aligned cleanly so right-side specimen props on Tiers 1-3 never collide!
   manifest.tiers.forEach((tier, tierIdx) => {
-    const plankY = shelf.tierYs[tierIdx] ?? 0.30;
-    const totalW =
-      tier.books.reduce((s, b) => s + b.width, 0) +
-      Math.max(0, tier.books.length - 1) * shelf.bookGap;
-    let cursorX = -Math.min(shelf.innerWidth / 2 - 0.02, totalW / 2 + 0.08);
+    const plankY = shelf.tierYs[tierIdx] ?? 0.19;
+    let cursorX = -0.64;
 
     tier.books.forEach((record) => {
       const bookX = cursorX + record.width / 2;

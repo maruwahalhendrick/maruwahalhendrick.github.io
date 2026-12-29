@@ -156,31 +156,28 @@ export class VoxelAtelierEngine {
     this.renderer.domElement.setAttribute('aria-label', 'Interactive 3D Open R&D Atelier');
     container.appendChild(this.renderer.domElement);
 
-    // 3. Global Warm Sunlit Atelier Lighting
-    const hemiLight = new THREE.HemisphereLight(0xfff6e5, 0x4b5c4d, 0.72);
+    // 3. Reference-Grade Sunlit Warm Atelier Lighting
+    const hemiLight = new THREE.HemisphereLight(0xfff3dc, 0x6e4e34, 0.74);
     this.scene.add(hemiLight);
 
-    const sunLight = new THREE.DirectionalLight(0xffe6bf, 1.32);
-    sunLight.position.set(-1.6, 5.2, -3.4);
+    // Warm sunlight streaming from arched window (back-right -> front-left)
+    const sunLight = new THREE.DirectionalLight(0xffe7ba, 1.08);
+    sunLight.position.set(3.2, 4.2, -3.5);
     sunLight.castShadow = true;
     sunLight.shadow.mapSize.set(1024, 1024);
     sunLight.shadow.camera.near = 0.5;
-    sunLight.shadow.camera.far = 16;
-    sunLight.shadow.camera.left = -4.2;
-    sunLight.shadow.camera.right = 4.2;
-    sunLight.shadow.camera.top = 4.2;
-    sunLight.shadow.camera.bottom = -4.2;
-    sunLight.shadow.bias = -0.0008;
+    sunLight.shadow.camera.far = 14;
+    sunLight.shadow.camera.left = -4.5;
+    sunLight.shadow.camera.right = 4.5;
+    sunLight.shadow.camera.top = 4.5;
+    sunLight.shadow.camera.bottom = -4.5;
+    sunLight.shadow.bias = -0.002;
     this.scene.add(sunLight);
 
-    const fillLight = new THREE.DirectionalLight(0xfff1dc, 0.52);
-    fillLight.position.set(2.8, 2.6, 4.2);
-    this.scene.add(fillLight);
-
-    // Warm interior studio bounce so bookshelf spines & armored warrior read crisply
-    const shelfBounce = new THREE.PointLight(0xffe7c2, 0.72, 6.2, 1.4);
-    shelfBounce.position.set(-0.9, 1.85, 1.55);
-    this.scene.add(shelfBounce);
+    // Warm front specular fill so Armored Warrior's steel helm, breastplate & bookshelf pop crisply
+    const frontFill = new THREE.DirectionalLight(0xffe4c0, 0.42);
+    frontFill.position.set(-1.2, 2.4, 3.8);
+    this.scene.add(frontFill);
 
     // 4. Assemble all 7 Independent Modular Voxel Entities
     const room = createVoxelRoom(this.kit);
@@ -260,13 +257,17 @@ export class VoxelAtelierEngine {
       if (patch.freeOrbit) {
         this.enterFreeOrbitSmoothly();
       } else {
-        this.startCameraTransition(this.getCameraAnchorFor(this.state.activeZone));
+        this.startCameraTransition(
+          this.getCameraAnchorFor(this.state.activeZone),
+          this.state.activeZone === 'thinkpad' ? 0.55 : 0.25
+        );
       }
     } else if (patch.activeZone !== undefined && patch.activeZone !== prevZone) {
       if (this.state.freeOrbit) {
         this.state.freeOrbit = false;
       }
-      this.startCameraTransition(this.getCameraAnchorFor(patch.activeZone));
+      const arcLift = patch.activeZone === 'thinkpad' || prevZone === 'thinkpad' ? 0.55 : 0.25;
+      this.startCameraTransition(this.getCameraAnchorFor(patch.activeZone), arcLift);
     }
 
     if (patch.renderMode !== undefined && patch.renderMode !== prevRender) {
@@ -325,15 +326,15 @@ export class VoxelAtelierEngine {
     }
   }
 
-  private startCameraTransition(target: CameraAnchor): void {
+  private startCameraTransition(target: CameraAnchor, arcLift = 0.25): void {
     this.camStartPos.copy(this.camCurrentPos);
     this.camEndPos.copy(target.pos);
-    // Gentle outward Bezier arc mid-control point so camera never clips through desk/warrior
+    // Outward curved Bezier arc so Over-the-Shoulder transitions glide smoothly above Warrior's helm!
     this.camCtrlPos
       .addVectors(this.camStartPos, this.camEndPos)
       .multiplyScalar(0.5);
-    this.camCtrlPos.y += 0.24;
-    this.camCtrlPos.z += 0.28;
+    this.camCtrlPos.y += arcLift;
+    this.camCtrlPos.z += 0.22;
 
     this.camStartLook.copy(this.camCurrentLook);
     this.camEndLook.copy(target.look);
@@ -624,6 +625,15 @@ export class VoxelAtelierEngine {
     };
 
     this.rafId = requestAnimationFrame(tick);
+  }
+
+  public getRenderStats(): { calls: number; triangles: number; geometries: number; textures: number } {
+    return {
+      calls: this.renderer.info.render.calls,
+      triangles: this.renderer.info.render.triangles,
+      geometries: this.renderer.info.memory.geometries,
+      textures: this.renderer.info.memory.textures,
+    };
   }
 
   public dispose(): void {

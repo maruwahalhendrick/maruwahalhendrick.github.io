@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { ATELIER_PARAMS } from '../params';
+import { ATELIER_PARAMS, deskLocalToWorld } from '../params';
 import type { VoxelKit } from '../primitives';
 import type {
   AtelierManifest,
@@ -16,59 +16,46 @@ function drawThinkPadScreen(
   page: ThinkPadScreenPage,
   elapsed: number
 ): void {
-  // Deep Forest terminal display matching Archival Risograph brand
-  ctx.fillStyle = '#07170E';
+  ctx.fillStyle = '#0D1714';
   ctx.fillRect(0, 0, w, h);
 
-  // Subtle CRT scanline grid
-  ctx.fillStyle = 'rgba(235, 228, 210, 0.04)';
-  for (let y = 0; y < h; y += 4) {
-    ctx.fillRect(0, y, w, 1);
-  }
-
-  // Top terminal status bar
-  ctx.fillStyle = '#0E2B1A';
-  ctx.fillRect(0, 0, w, 26);
+  ctx.fillStyle = '#1E3A2F';
+  ctx.fillRect(0, 0, w, 28);
   ctx.fillStyle = page.accentHex;
   ctx.font = 'bold 12px monospace';
-  ctx.fillText(page.kicker, 10, 17);
+  ctx.fillText(`> ${page.kicker}`, 10, 18);
 
-  // Live blinking indicator dot
   const blink = Math.floor(elapsed * 2.5) % 2 === 0;
-  ctx.fillStyle = blink ? '#27E084' : '#086B3E';
-  ctx.fillRect(w - 20, 8, 10, 10);
+  ctx.fillStyle = blink ? '#5CF2A0' : '#086B3E';
+  ctx.fillRect(w - 20, 9, 10, 10);
 
-  // Main headline
   ctx.fillStyle = '#EBE4D2';
-  ctx.font = 'bold 16px monospace';
-  ctx.fillText(page.title, 12, 50);
+  ctx.font = 'bold 15px monospace';
+  ctx.fillText(page.title, 12, 52);
 
-  ctx.fillStyle = '#B78946';
-  ctx.fillRect(12, 58, w - 24, 2);
+  ctx.fillStyle = '#D49A3A';
+  ctx.fillRect(12, 60, w - 24, 2);
 
-  // Real telemetry lines
-  ctx.font = '13px monospace';
+  ctx.font = '12.5px monospace';
   page.lines.forEach((line, idx) => {
-    ctx.fillStyle = idx === 0 ? page.accentHex : '#DFD7C3';
-    ctx.fillText(line, 12, 82 + idx * 24);
+    ctx.fillStyle = idx === 0 ? '#F4BE6C' : '#4AE396';
+    ctx.fillText(line, 12, 84 + idx * 24);
   });
 
-  // Live scrolling CPU core load bar at bottom
-  const barY = h - 28;
-  ctx.fillStyle = 'rgba(235, 228, 210, 0.14)';
-  ctx.fillRect(12, barY, w - 24, 12);
-  const pulse = 0.52 + 0.34 * Math.sin(elapsed * 2.2);
-  ctx.fillStyle = '#086B3E';
-  ctx.fillRect(12, barY, (w - 24) * pulse, 12);
-  ctx.fillStyle = '#EBE4D2';
-  ctx.font = 'bold 10px monospace';
-  ctx.fillText('CPU0+1 PINNED // 0 MB IDLE PROXY', 18, barY + 10);
+  // Live animated bar graph in bottom right
+  for (let b = 0; b < 6; b++) {
+    const bh = 8 + Math.floor((Math.sin(elapsed * 4.5 + b * 1.1) * 0.5 + 0.5) * 24);
+    ctx.fillStyle = b === 5 ? '#F4BE6C' : '#34D399';
+    ctx.fillRect(w - 64 + b * 9, h - 14 - bh, 6, bh);
+  }
 }
 
 /**
- * Independent Station 03 ('thinkpad'): Voxel ThinkPad E430 Workstation
- * with red TrackPoint, 24 individually depressible voxel keys, throttled 12 Hz
- * live benchmark terminal display, and Ceramic Coffee Mug with rising steam.
+ * Independent Reference-Grade Station 03 ('thinkpad'):
+ * - Matte Charcoal ThinkPad E430 facing the Warrior (-Z) with 36 individual keys (4x9),
+ *   glowing Red TrackPoint, red ThinkPad lid LED on the back facing Overview,
+ *   live 12 Hz terminal display, and Over-the-Shoulder camera anchor!
+ * - White Ceramic Coffee Mug (shininess: 80) + 6 rising voxel steam cubes!
  */
 export function createThinkPadMug(
   kit: VoxelKit,
@@ -78,106 +65,98 @@ export function createThinkPadMug(
 
   const group = new THREE.Group();
   group.name = 'ThinkPadAndMug';
-  group.position.set(
-    desk.pos[0] + stations.thinkpadOffset[0],
-    desk.topY + 0.012, // sits flush on desk blotter pad
-    desk.pos[2] + stations.thinkpadOffset[2]
-  );
+  const [wx, wy, wz] = deskLocalToWorld(...stations.thinkpadDeskLocal);
+  group.position.set(wx, wy, wz);
+  group.rotation.y = desk.rotY;
 
-  // ---------------------------------------------------------------------------
-  // 1. THINKPAD E430 CHASSIS, TRACKPOINT & 24 ARTICULATED KEYS
-  // ---------------------------------------------------------------------------
-  const laptop = new THREE.Group();
-  group.add(laptop);
+  // 1. ThinkPad Matte Charcoal Chassis
+  const tp = new THREE.Group();
+  tp.rotation.y = 0.04;
+  group.add(tp);
 
-  // Base chassis
-  kit.addBox(laptop, 0.56, 0.032, 0.38, 0, 0.016, 0, palette.thinkpadBody);
-  // Palm rest trim & touchpad
-  kit.addBox(laptop, 0.16, 0.006, 0.095, 0, 0.033, 0.125, 0x262c2a, { castShadow: false });
-  // Red TrackPoint click buttons
-  kit.addBox(laptop, 0.045, 0.007, 0.018, -0.05, 0.034, 0.068, palette.thinkpadKey, { castShadow: false });
-  kit.addBox(laptop, 0.045, 0.007, 0.018, 0.05, 0.034, 0.068, palette.thinkpadKey, { castShadow: false });
-  kit.addBox(laptop, 0.036, 0.008, 0.018, 0, 0.034, 0.068, palette.trackpointRed, { castShadow: false });
+  kit.addBox(tp, 0.62, 0.04, 0.44, 0, 0.02, 0, palette.thinkpadBody, { shininess: 48 });
 
-  // 24 physical voxel keys (3 rows × 8 columns)
+  // 36 physical voxel keys (4 rows x 9 columns)
   const keys: { mesh: THREE.Mesh; baseY: number }[] = [];
-  for (let row = 0; row < 3; row++) {
-    for (let col = 0; col < 8; col++) {
-      const kx = -0.21 + col * 0.06;
-      const kz = -0.10 + row * 0.052;
-      const keyMesh = kit.addBox(laptop, 0.048, 0.012, 0.042, kx, 0.036, kz, palette.thinkpadKey, {
-        castShadow: false,
-      });
-      keys.push({ mesh: keyMesh, baseY: 0.036 });
+  for (let r = 0; r < 4; r++) {
+    for (let c = 0; c < 9; c++) {
+      const kx = -0.23 + c * 0.058;
+      const kz = -0.10 + r * 0.056;
+      const isSpace = r === 0 && c >= 3 && c <= 5;
+      const km = kit.addBox(
+        tp,
+        0.048,
+        0.016,
+        0.044,
+        kx,
+        0.045,
+        kz,
+        isSpace ? palette.thinkpadSpace : palette.thinkpadKey,
+        { shininess: 30 }
+      );
+      keys.push({ mesh: km, baseY: 0.045 });
     }
   }
-  // Iconic red TrackPoint nub centered in keyboard
-  kit.addBox(laptop, 0.022, 0.018, 0.022, 0.0, 0.040, -0.048, palette.trackpointRed, {
-    emissive: 0x771108,
-    emissiveIntensity: 0.4,
-    castShadow: false,
+
+  // Iconic Glowing Red TrackPoint
+  kit.addBox(tp, 0.032, 0.022, 0.032, 0, 0.055, 0.01, palette.trackpointRed, {
+    emissive: 0xcc2222,
+    emissiveIntensity: 0.7,
   });
 
-  // Hinged Display Lid tilted cleanly toward Warrior
+  // Hinged Lid at +Z (0.21) facing -Z (toward Armored Warrior & Over-the-Shoulder camera!)
   const lid = new THREE.Group();
-  lid.position.set(0, 0.032, -0.185);
-  lid.rotation.x = -0.22;
-  laptop.add(lid);
+  lid.position.set(0, 0.035, 0.21);
+  lid.rotation.x = 0.22;
+  tp.add(lid);
 
-  kit.addBox(lid, 0.56, 0.36, 0.024, 0, 0.18, 0, palette.thinkpadBody);
-  // Subtle red ThinkPad LED dot on back of lid
-  kit.addBox(lid, 0.022, 0.022, 0.006, 0.20, 0.28, -0.014, palette.trackpointRed, {
-    emissive: 0xd93829,
-    emissiveIntensity: 0.8,
-    castShadow: false,
+  kit.addBox(lid, 0.62, 0.42, 0.028, 0, 0.21, 0.015, palette.thinkpadBody, { shininess: 65 });
+  // Glowing red ThinkPad LED dot on the back of the lid (visible in Overview!)
+  kit.addBox(lid, 0.028, 0.028, 0.008, 0.22, 0.34, 0.032, 0xee3333, {
+    emissive: 0xee3333,
+    emissiveIntensity: 0.9,
   });
 
-  // Live CanvasTexture Display
+  // Live 12 Hz Terminal Screen facing -Z (toward Warrior)
   const screenTex = kit.createCanvasTexture(384, 240);
-  const screenGeo = kit.trackGeometry(new THREE.PlaneGeometry(0.50, 0.31));
-  const screenMat = kit.trackMaterial(
-    new THREE.MeshBasicMaterial({ map: screenTex.texture })
-  );
-  const screenMesh = new THREE.Mesh(screenGeo, screenMat);
-  screenMesh.position.set(0, 0.18, 0.014);
-  lid.add(screenMesh);
+  const screenGeo = kit.trackGeometry(new THREE.PlaneGeometry(0.55, 0.35));
+  const screenMat = kit.trackMaterial(new THREE.MeshBasicMaterial({ map: screenTex.texture }));
+  const scrPlane = new THREE.Mesh(screenGeo, screenMat);
+  scrPlane.position.set(0, 0.21, -0.002);
+  scrPlane.rotation.y = Math.PI;
+  lid.add(scrPlane);
 
-  // Subtle emerald screen bounce light attached directly to lid
-  const screenLight = new THREE.PointLight(0x3ad98b, 0.42, 1.8, 1.8);
-  screenLight.position.set(0, 0.18, 0.18);
+  const screenLight = new THREE.PointLight(0x4ae396, 0.38, 1.5, 1.8);
+  screenLight.position.set(0, 0.21, -0.18);
   lid.add(screenLight);
 
-  // ---------------------------------------------------------------------------
-  // 2. CERAMIC COFFEE MUG & RISING VOXEL STEAM
-  // ---------------------------------------------------------------------------
-  const mugX = stations.mugOffset[0] - stations.thinkpadOffset[0];
-  const mugZ = stations.mugOffset[2] - stations.thinkpadOffset[2];
-  const mugGroup = new THREE.Group();
-  mugGroup.position.set(mugX, 0, mugZ);
-  group.add(mugGroup);
+  // 2. White Ceramic Coffee Mug + 6 Rising Voxel Steam Cubes
+  const mugOffX = stations.mugDeskLocal[0] - stations.thinkpadDeskLocal[0];
+  const mugOffZ = stations.mugDeskLocal[2] - stations.thinkpadDeskLocal[2];
+  const mug = new THREE.Group();
+  mug.position.set(mugOffX, 0, mugOffZ);
+  group.add(mug);
 
-  // Parchment ceramic mug with Emerald stripe & dark coffee fill
-  kit.addBox(mugGroup, 0.12, 0.13, 0.12, 0, 0.065, 0, palette.ceramicMug);
-  kit.addBox(mugGroup, 0.124, 0.03, 0.124, 0, 0.065, 0, palette.emerald);
-  kit.addBox(mugGroup, 0.095, 0.015, 0.095, 0, 0.124, 0, palette.coffee, { castShadow: false });
-  // Mug handle
-  kit.addBox(mugGroup, 0.035, 0.08, 0.025, 0.072, 0.068, 0, palette.ceramicMug);
+  kit.addBox(mug, 0.15, 0.18, 0.15, 0, 0.09, 0, palette.ceramicMug, { shininess: 80 });
+  kit.addBox(mug, 0.11, 0.01, 0.11, 0, 0.182, 0, palette.coffee, { shininess: 100 });
+  kit.addBox(mug, 0.05, 0.028, 0.032, 0.095, 0.13, 0, 0xe0dace);
+  kit.addBox(mug, 0.028, 0.08, 0.032, 0.11, 0.09, 0, 0xe0dace);
+  kit.addBox(mug, 0.05, 0.028, 0.032, 0.095, 0.05, 0, 0xe0dace);
 
-  // Rising voxel steam puffs (deterministic sine phases)
-  const steams: THREE.Mesh[] = [];
-  for (let i = 0; i < 3; i++) {
-    const s = kit.addBox(mugGroup, 0.028, 0.028, 0.028, 0, 0.17 + i * 0.055, 0, 0xfaf6ee, {
+  const steams: { mesh: THREE.Mesh; phase: number }[] = [];
+  for (let i = 0; i < 6; i++) {
+    const s = kit.addBox(mug, 0.036, 0.036, 0.036, (i % 2 - 0.5) * 0.05, 0.22 + i * 0.06, 0, 0xf8f4ec, {
+      emissive: 0xf8f4ec,
+      emissiveIntensity: 0.35,
       opacity: 0.45,
       castShadow: false,
       receiveShadow: false,
     });
-    steams.push(s);
+    steams.push({ mesh: s, phase: i * 1.05 });
   }
 
-  // Auto-derived hitbox around ThinkPad + Mug
   const hitMesh = kit.createAutoHitbox(group, 'thinkpad', [0.06, 0.06, 0.06]);
 
-  // Draw initial frame
   if (manifest.thinkpadPages[0]) {
     drawThinkPadScreen(screenTex.ctx, 384, 240, manifest.thinkpadPages[0], 0);
     screenTex.texture.needsUpdate = true;
@@ -196,16 +175,17 @@ export function createThinkPadMug(
       return new THREE.Box3().setFromObject(group);
     },
     getCameraAnchor(): CameraAnchor {
+      // Clear Over-the-Shoulder framing above Warrior's right pauldron -> full terminal + 10 fingers!
       group.updateMatrixWorld(true);
-      const screenWorld = new THREE.Vector3(0, 0.21, -0.10).applyMatrix4(group.matrixWorld);
+      const lookWorld = new THREE.Vector3(0.04, 0.16, 0.10).applyMatrix4(group.matrixWorld);
+      const posWorld = new THREE.Vector3(-0.62, 0.74, -0.70).applyMatrix4(group.matrixWorld);
       return {
-        pos: screenWorld.clone().add(new THREE.Vector3(0.06, 0.18, 0.86)),
-        look: screenWorld.clone().add(new THREE.Vector3(0, -0.02, -0.02)),
-        fov: 38,
+        pos: posWorld,
+        look: lookWorld,
+        fov: 36,
       };
     },
     update(_dt: number, elapsed: number, ctx: EntityUpdateContext) {
-      // Throttled 12 Hz CanvasTexture update (or immediate when page index switches)
       const pages = manifest.thinkpadPages;
       const pageIdx = pages.length > 0 ? ctx.thinkpadPageIndex % pages.length : 0;
       if (pages[pageIdx] && (ctx.textureTick || pageIdx !== lastPageIdx)) {
@@ -214,24 +194,24 @@ export function createThinkPadMug(
         screenTex.texture.needsUpdate = true;
       }
 
-      // Physical key depression synced with typing
-      const activeKey = Math.floor(elapsed * 9.4) % keys.length;
+      const activeKey = Math.floor(elapsed * 10.5) % keys.length;
       const typingActive = ctx.motionEnabled && (ctx.activeZone === 'overview' || ctx.activeZone === 'thinkpad');
       for (let i = 0; i < keys.length; i++) {
         keys[i].mesh.position.y =
-          typingActive && i === activeKey ? keys[i].baseY - 0.006 : keys[i].baseY;
+          typingActive && (i === activeKey || i === (activeKey + 7) % keys.length)
+            ? keys[i].baseY - 0.007
+            : keys[i].baseY;
       }
 
-      // Deterministic rising coffee steam
       if (ctx.motionEnabled) {
-        steams.forEach((s, idx) => {
-          const cycle = (elapsed * 0.48 + idx * 0.33) % 1;
-          s.position.y = 0.15 + cycle * 0.24;
-          s.position.x = Math.sin(elapsed * 2.1 + idx * 2.0) * 0.024;
-          s.position.z = Math.cos(elapsed * 1.7 + idx * 1.4) * 0.018;
-          const sc = 0.024 * (1 - cycle * 0.55);
-          s.scale.set(sc, sc, sc);
-        });
+        for (const st of steams) {
+          const cycle = (elapsed * 0.42 + st.phase * 0.16) % 1;
+          st.mesh.position.y = 0.20 + cycle * 0.32;
+          st.mesh.position.x = Math.sin(elapsed * 1.9 + st.phase) * 0.032;
+          st.mesh.position.z = Math.cos(elapsed * 1.5 + st.phase) * 0.022;
+          const sc = 0.034 * (1 - cycle * 0.55);
+          st.mesh.scale.set(sc, sc, sc);
+        }
       }
     },
     dispose() {},

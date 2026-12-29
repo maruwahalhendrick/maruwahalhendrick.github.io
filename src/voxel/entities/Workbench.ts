@@ -4,86 +4,65 @@ import type { VoxelKit } from '../primitives';
 import type { CameraAnchor, VoxelEntity } from '../types';
 
 /**
- * Independent Oak Workbench & Drafting Chair.
- * All dimensions and heights derive strictly from ATELIER_PARAMS.desk & ATELIER_PARAMS.chair
- * so props and the full-body Armored Warrior align flush with zero floating gaps.
+ * Independent Reference-Grade Walnut Workbench, Gridded Emerald Cutting Mat
+ * & Studio Chair seated BEHIND desk facing +Z toward the camera!
  */
 export function createWorkbench(kit: VoxelKit): VoxelEntity {
   const { desk, chair, palette } = ATELIER_PARAMS;
   const group = new THREE.Group();
   group.name = 'Workbench';
   group.position.set(...desk.pos);
+  group.rotation.y = desk.rotY;
 
-  // 1. Solid Oak Tabletop (top surface sits strictly at y = desk.topY)
-  const topCenterY = desk.topY - desk.topThickness / 2;
-  kit.addBox(group, desk.width, desk.topThickness, desk.depth, 0, topCenterY, 0, palette.woodOak);
-  // Under-apron rail
-  kit.addBox(group, desk.width - 0.16, 0.08, desk.depth - 0.16, 0, desk.topY - desk.topThickness - 0.04, 0, palette.woodDark);
+  // 1. Thick Walnut Tabletop (top surface sits strictly at y = desk.topY)
+  kit.addBox(group, desk.width, desk.topThickness, desk.depth, 0, 0.82, 0, palette.woodOak);
+  // Subtle wood plank seam lines
+  kit.addBox(group, desk.width - 0.03, 0.006, 0.015, 0, 0.866, -0.22, 0x603a20, { castShadow: false });
+  kit.addBox(group, desk.width - 0.03, 0.006, 0.015, 0, 0.866, 0.22, 0x603a20, { castShadow: false });
 
-  // Desk Blotter Pad (Archival Deep Forest leather mat centered on desk)
-  kit.addBox(group, 1.18, 0.012, 0.62, 0.02, desk.topY + 0.006, 0.02, palette.forest, {
-    castShadow: false,
-  });
-  kit.addBox(group, 1.14, 0.014, 0.58, 0.02, desk.topY + 0.007, 0.02, palette.forestMid, {
-    castShadow: false,
-  });
+  // Left Drawer Pedestal + Right Walnut Legs + Back Stretcher
+  kit.addBox(group, 0.42, 0.78, 1.16, -1.25, 0.39, 0, palette.woodDark);
+  kit.addBox(group, 0.34, 0.24, 0.03, -1.25, 0.56, 0.59, 0x422616);
+  kit.addBox(group, 0.34, 0.24, 0.03, -1.25, 0.26, 0.59, 0x422616);
+  kit.addBox(group, 0.10, 0.025, 0.03, -1.25, 0.56, 0.615, palette.brass, { metal: true });
+  kit.addBox(group, 0.10, 0.025, 0.03, -1.25, 0.26, 0.615, palette.brass, { metal: true });
 
-  // 2. Four Heavy Oak Legs reaching floor y = 0
-  const legH = desk.topY - desk.topThickness;
-  const lx = desk.width / 2 - desk.legInsetX;
-  const lz = desk.depth / 2 - desk.legInsetZ;
-  const legCoords: [number, number][] = [
-    [-lx, -lz],
-    [lx, -lz],
-    [-lx, lz],
-    [lx, lz],
-  ];
-  for (const [x, z] of legCoords) {
-    kit.addBox(group, 0.095, legH, 0.095, x, legH / 2, z, palette.woodDark);
+  kit.addBox(group, 0.12, 0.78, 0.12, 1.32, 0.39, -0.52, 0x56321c);
+  kit.addBox(group, 0.12, 0.78, 0.12, 1.32, 0.39, 0.52, 0x56321c);
+  kit.addBox(group, 2.55, 0.12, 0.08, 0.04, 0.72, -0.54, 0x4e2e18);
+
+  // 2. Iconic Emerald Green Cutting Mat with Mint Grid Lines
+  const cmW = 1.62;
+  const cmD = 0.86;
+  kit.addBox(group, cmW, 0.014, cmD, -0.14, 0.872, 0.04, palette.cuttingMat, { castShadow: false });
+  for (let gx = -5; gx <= 5; gx++) {
+    kit.addBox(group, 0.008, 0.003, cmD - 0.06, -0.14 + gx * 0.14, 0.880, 0.04, palette.cuttingGrid, {
+      castShadow: false,
+    });
+  }
+  for (let gz = -2; gz <= 2; gz++) {
+    kit.addBox(group, cmW - 0.06, 0.003, 0.008, -0.14, 0.880, 0.04 + gz * 0.16, palette.cuttingGrid, {
+      castShadow: false,
+    });
   }
 
-  // Right-side Drawer Pedestal tucked under right desk leg (gives open knee space in center!)
-  const drawerW = 0.52;
-  const drawerH = legH - 0.04;
-  kit.addBox(group, drawerW, drawerH, desk.depth - 0.18, lx - drawerW / 2 - 0.02, drawerH / 2 + 0.02, 0, palette.woodOak);
-  for (let d = 0; d < 3; d++) {
-    const dy = 0.15 + d * 0.21;
-    kit.addBox(group, drawerW - 0.06, 0.17, 0.03, lx - drawerW / 2 - 0.02, dy, (desk.depth - 0.18) / 2 + 0.015, palette.woodFloor);
-    kit.addBox(group, 0.14, 0.028, 0.04, lx - drawerW / 2 - 0.02, dy, (desk.depth - 0.18) / 2 + 0.04, palette.brass);
-  }
-
-  // 3. Drafting Chair (independent child positioned by ATELIER_PARAMS.chair)
+  // 3. Studio Chair BEHIND Desk (facing +Z toward camera!)
   const chairGroup = new THREE.Group();
-  chairGroup.name = 'DraftingChair';
-  chairGroup.position.set(...chair.offsetFromDesk);
+  chairGroup.name = 'StudioChair';
+  chairGroup.position.set(...chair.deskLocalPos);
+  chairGroup.rotation.y = chair.deskLocalRotY;
 
-  // Four legs reaching y = 0 cleanly
-  const clx = chair.seatWidth / 2 - 0.05;
-  const clz = chair.seatDepth / 2 - 0.05;
-  const chairLegs: [number, number][] = [
-    [-clx, -clz],
-    [clx, -clz],
-    [-clx, clz],
-    [clx, clz],
-  ];
-  for (const [x, z] of chairLegs) {
-    kit.addBox(chairGroup, 0.055, chair.seatY, 0.055, x, chair.seatY / 2, z, palette.woodDark);
+  kit.addBox(chairGroup, chair.seatWidth, 0.06, chair.seatDepth, 0, chair.seatY, 0, 0x6e3e28);
+  kit.addBox(chairGroup, 0.52, chair.backHeight, 0.06, 0, 0.94, -0.24, 0x703e2a);
+  kit.addBox(chairGroup, 0.34, 0.66, 0.07, 0, 0.94, -0.23, 0x562e1e);
+  for (const [lx, lz] of [
+    [-0.22, -0.20],
+    [0.22, -0.20],
+    [-0.22, 0.20],
+    [0.22, 0.20],
+  ]) {
+    kit.addBox(chairGroup, 0.06, chair.seatY, 0.06, lx, chair.seatY / 2, lz, 0x58301e);
   }
-  // Cross stretchers
-  kit.addBox(chairGroup, chair.seatWidth - 0.10, 0.035, 0.035, 0, 0.16, clz, palette.woodDark);
-  kit.addBox(chairGroup, 0.035, 0.035, chair.seatDepth - 0.10, -clx, 0.16, 0, palette.woodDark);
-  kit.addBox(chairGroup, 0.035, 0.035, chair.seatDepth - 0.10, clx, 0.16, 0, palette.woodDark);
-
-  // Seat slab + Emerald archival cushion (top of cushion = chair.seatY + 0.045)
-  kit.addBox(chairGroup, chair.seatWidth, 0.05, chair.seatDepth, 0, chair.seatY, 0, palette.woodOak);
-  kit.addBox(chairGroup, chair.seatWidth - 0.06, 0.045, chair.seatDepth - 0.06, 0, chair.seatY + 0.035, 0, palette.tunicForest);
-
-  // Backrest uprights + curved slats (positioned behind warrior's back at +clz)
-  kit.addBox(chairGroup, 0.055, chair.backHeight, 0.055, -clx, chair.seatY + chair.backHeight / 2, clz, palette.woodDark);
-  kit.addBox(chairGroup, 0.055, chair.backHeight, 0.055, clx, chair.seatY + chair.backHeight / 2, clz, palette.woodDark);
-  kit.addBox(chairGroup, chair.seatWidth - 0.04, 0.12, 0.045, 0, chair.seatY + chair.backHeight - 0.08, clz, palette.woodOak);
-  kit.addBox(chairGroup, chair.seatWidth - 0.08, 0.09, 0.04, 0, chair.seatY + chair.backHeight * 0.48, clz, palette.woodOak);
-
   group.add(chairGroup);
 
   return {

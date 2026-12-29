@@ -1,387 +1,449 @@
 import * as THREE from 'three';
-import { ATELIER_PARAMS } from '../params';
+import { ATELIER_PARAMS, deskLocalToWorld } from '../params';
 import type { VoxelKit } from '../primitives';
 import type { CameraAnchor, EntityUpdateContext, VoxelEntity } from '../types';
 
 /**
- * Exact 3D 2-Bone Analytical Inverse Kinematics.
- * Returns BOTH outElbow and clamped outWrist (strictly respecting bone lengths
- * so hands NEVER detach or stretch away from forearms!).
+ * Right-handed bone orientation: aligns local -Y along `dir` and +Z toward `hintZ`.
+ */
+function orientBoneAlongDir(dir: THREE.Vector3, hintZ: THREE.Vector3): THREE.Quaternion {
+  const yAxis = dir.clone().negate().normalize();
+  const xAxis = new THREE.Vector3().crossVectors(yAxis, hintZ);
+  if (xAxis.lengthSq() < 1e-5) xAxis.set(1, 0, 0);
+  xAxis.normalize();
+  const zAxis = new THREE.Vector3().crossVectors(xAxis, yAxis).normalize();
+  const m = new THREE.Matrix4().makeBasis(xAxis, yAxis, zAxis);
+  return new THREE.Quaternion().setFromRotationMatrix(m);
+}
+
+/**
+ * Exact 3D 2-Bone Analytical IK returning BOTH elbow and strictly clamped wrist
+ * (zero limb stretch, zero detached hands!).
  */
 function solveArmIK3D(
-  shoulderPos: THREE.Vector3,
-  desiredTarget: THREE.Vector3,
-  upperLen: number,
-  lowerLen: number,
-  poleHint: THREE.Vector3,
+  S: THREE.Vector3,
+  desiredW: THREE.Vector3,
+  L1: number,
+  L2: number,
+  poleDir: THREE.Vector3,
   outElbow: THREE.Vector3,
   outWrist: THREE.Vector3
 ): void {
-  const dir = new THREE.Vector3().subVectors(desiredTarget, shoulderPos);
-  const rawDist = dir.length();
-  const minDist = Math.abs(upperLen - lowerLen) + 0.04;
-  const maxDist = upperLen + lowerLen - 0.012;
-  const d = THREE.MathUtils.clamp(rawDist, minDist, maxDist);
+  const toW = new THREE.Vector3().subVectors(desiredW, S);
+  const rawDist = toW.length() || 0.001;
+  const dist = THREE.MathUtils.clamp(rawDist, Math.abs(L1 - L2) + 0.03, L1 + L2 - 0.015);
+  const dir = toW.divideScalar(rawDist);
 
-  if (rawDist < 1e-5) {
-    dir.set(0, -1, 0);
-  } else {
-    dir.divideScalar(rawDist);
-  }
+  outWrist.copy(S).addScaledVector(dir, dist);
 
-  outWrist.copy(shoulderPos).addScaledVector(dir, d);
+  const cosA = THREE.MathUtils.clamp((L1 * L1 + dist * dist - L2 * L2) / (2 * L1 * dist), -1, 1);
+  const sinA = Math.sqrt(Math.max(0, 1 - cosA * cosA));
 
-  const cosAngle = THREE.MathUtils.clamp(
-    (upperLen * upperLen + d * d - lowerLen * lowerLen) / (2 * upperLen * d),
-    -1,
-    1
-  );
-  const sinAngle = Math.sqrt(Math.max(0, 1 - cosAngle * cosAngle));
-
-  // Orthogonalize pole hint against shoulder->wrist axis
-  const bendDir = poleHint
-    .clone()
-    .addScaledVector(dir, -poleHint.dot(dir));
-  if (bendDir.lengthSq() < 1e-5) {
-    bendDir.set(0, -1, 0);
-  } else {
-    bendDir.normalize();
-  }
+  const bendAxis = poleDir.clone().addScaledVector(dir, -poleDir.dot(dir));
+  if (bendAxis.lengthSq() < 1e-5) bendAxis.set(0, -1, 0);
+  bendAxis.normalize();
 
   outElbow
-    .copy(shoulderPos)
-    .addScaledVector(dir, upperLen * cosAngle)
-    .addScaledVector(bendDir, upperLen * sinAngle);
+    .copy(S)
+    .addScaledVector(dir, L1 * cosA)
+    .addScaledVector(bendAxis, L1 * sinA);
 }
 
-function orientLimbSegment(
-  segmentGroup: THREE.Object3D,
-  start: THREE.Vector3,
-  end: THREE.Vector3
-): void {
-  segmentGroup.position.copy(start);
+function orientLegSegment(seg: THREE.Object3D, start: THREE.Vector3, end: THREE.Vector3): void {
+  seg.position.copy(start);
   const dir = new THREE.Vector3().subVectors(end, start);
   const len = dir.length();
   if (len < 1e-4) return;
   dir.divideScalar(len);
-  const quat = new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, -1, 0), dir);
-  segmentGroup.quaternion.copy(quat);
+  seg.quaternion.setFromUnitVectors(new THREE.Vector3(0, -1, 0), dir);
 }
 
 /**
- * Independent FULL-BODY Armored Warrior Rig.
- * - Complete seated anatomy: pelvis -> thighs -> knee cops -> greaves -> steel boots planted at y = 0.
- * - Hands are parented directly to the forearm tip (0, -forearmLen, 0) so detachment is impossible.
- * - World-space deterministic targets for ThinkPad typing, Field Logbook writing (with torso lean & pen!),
- *   and Robotic Harness inspection, smoothly interpolated with an organic hand-lift arc.
+ * Reference-Grade FULL-BODY Armored Warrior seated BEHIND the desk facing +Z toward the camera!
+ * - Weathered steel Phong specular armor (close-helm with breather dots, V-taper cuirass,
+ *   vertical brown leather chest strap + silver buckle, chainmail aventail, 3-plate pauldrons)
+ * - 10 individually articulated 2-joint voxel fingers (5 per hand) parented strictly to forearms
+ * - COMPLETE LOWER BODY: thighs (cuisses), poleyn knee cops, armored greaves & steel sabaton boots
+ *   firmly planted on floor y = 0!
  */
 export function createSeatedWarriorRig(kit: VoxelKit): VoxelEntity {
-  const { desk, chair, warrior, stations, palette } = ATELIER_PARAMS;
+  const { desk, warrior, stations, palette } = ATELIER_PARAMS;
 
   const group = new THREE.Group();
   group.name = 'FullBodyArmoredWarrior';
 
-  // Position character squarely at chair's world X/Z, grounded at floor y = 0
-  const worldX = desk.pos[0] + chair.offsetFromDesk[0];
-  const worldZ = desk.pos[2] + chair.offsetFromDesk[2];
-  group.position.set(worldX, 0, worldZ);
+  const [wx, , wz] = deskLocalToWorld(
+    warrior.deskLocalPos[0],
+    0,
+    warrior.deskLocalPos[2]
+  );
+  group.position.set(wx, 0, wz);
+  group.rotation.y = desk.rotY + warrior.deskLocalRotY;
+
+  const steelMid = { metal: true, shininess: 95 };
+  const steelDark = { metal: true, shininess: 70 };
+  const steelHi = { metal: true, shininess: 120 };
+  const chainOpt = { metal: true, shininess: 40 };
 
   // ---------------------------------------------------------------------------
-  // 1. LOWER BODY (FULL ANATOMY: PELVIS -> THIGHS -> KNEES -> GREAVES -> BOOTS @ y = 0)
+  // 1. FULL LOWER BODY (PELVIS -> CUISSES -> POLEYN KNEES -> GREAVES -> STEEL BOOTS @ y = 0)
+  //    Facing +Z (toward desk & camera!)
   // ---------------------------------------------------------------------------
-  const lowerBody = new THREE.Group();
-  lowerBody.name = 'WarriorLowerBody';
-  group.add(lowerBody);
+  const pelvis = new THREE.Group();
+  pelvis.position.set(0, warrior.pelvisY, 0);
+  group.add(pelvis);
 
-  // Armored pelvis & hip faulds resting directly on chair cushion
-  kit.addBox(lowerBody, 0.39, 0.14, 0.27, 0, warrior.pelvisY, 0.02, palette.steelDark);
-  kit.addBox(lowerBody, 0.06, 0.16, 0.22, -0.21, warrior.pelvisY - 0.03, 0.0, palette.steelMid, { rz: 0.12 });
-  kit.addBox(lowerBody, 0.06, 0.16, 0.22, 0.21, warrior.pelvisY - 0.03, 0.0, palette.steelMid, { rz: -0.12 });
-  // Forest-emerald tabard cloth hanging neatly between knees
-  kit.addBox(lowerBody, 0.14, 0.26, 0.04, 0, warrior.pelvisY - 0.11, -0.14, palette.tunicForest, { rx: 0.25 });
-  kit.addBox(lowerBody, 0.10, 0.03, 0.045, 0, warrior.pelvisY - 0.22, -0.17, palette.brass);
+  // Pelvis faulds + brown leather waist belt + silver buckle
+  kit.addBox(pelvis, 0.46, 0.16, 0.30, 0, 0.06, 0, palette.steelDark, steelDark);
+  kit.addBox(pelvis, 0.48, 0.07, 0.33, 0, 0.16, 0, palette.leatherBrown);
+  kit.addBox(pelvis, 0.09, 0.08, 0.025, 0, 0.16, 0.17, palette.buckleSilver, steelHi);
 
   const bootGroups: THREE.Group[] = [];
-
   for (const side of [-1, 1] as const) {
     const legX = side * warrior.hipSpreadX;
-    const hipPt = new THREE.Vector3(legX, warrior.pelvisY - 0.01, -0.02);
-    const kneePt = new THREE.Vector3(legX * 1.12, warrior.pelvisY - 0.06, warrior.footRestZOffset + 0.04);
-    const anklePt = new THREE.Vector3(legX * 1.12, warrior.bootHeight, warrior.footRestZOffset);
+    // Joint coordinates in group space (floor = y 0, seated facing +Z under desk)
+    const hipPt = new THREE.Vector3(legX, warrior.pelvisY + 0.02, 0.04);
+    const kneePt = new THREE.Vector3(legX * 1.06, warrior.kneeY, warrior.kneeZ);
+    const anklePt = new THREE.Vector3(legX * 1.06, warrior.ankleY, warrior.kneeZ + 0.04);
 
     // Thigh (Cuisse)
     const thighLen = hipPt.distanceTo(kneePt);
-    const thighGroup = new THREE.Group();
-    kit.addBox(thighGroup, 0.145, thighLen, 0.155, 0, -thighLen / 2, 0, palette.steelMid);
-    kit.addBox(thighGroup, 0.11, thighLen * 0.78, 0.04, 0, -thighLen / 2, -0.075, palette.steelLight);
-    kit.addBox(thighGroup, 0.155, 0.03, 0.165, 0, -thighLen * 0.55, 0, palette.leatherDark);
-    orientLimbSegment(thighGroup, hipPt, kneePt);
-    lowerBody.add(thighGroup);
+    const thighGrp = new THREE.Group();
+    kit.addBox(thighGrp, 0.16, thighLen, 0.16, 0, -thighLen / 2, 0, 0x444646, steelDark);
+    kit.addBox(thighGrp, 0.125, thighLen * 0.78, 0.04, 0, -thighLen / 2, 0.075, palette.steelMid, steelMid);
+    orientLegSegment(thighGrp, hipPt, kneePt);
+    group.add(thighGrp);
 
-    // Articulated Knee Cop (Poleyn)
-    const kneeGroup = new THREE.Group();
-    kneeGroup.position.copy(kneePt);
-    kit.addBox(kneeGroup, 0.155, 0.13, 0.16, 0, 0, -0.02, palette.steelLight);
-    kit.addBox(kneeGroup, 0.165, 0.035, 0.165, 0, 0, -0.025, palette.brass);
-    lowerBody.add(kneeGroup);
+    // Articulated Steel Knee Cop (Poleyn)
+    const kneeGrp = new THREE.Group();
+    kneeGrp.position.copy(kneePt);
+    kit.addBox(kneeGrp, 0.165, 0.135, 0.165, 0, 0, 0.02, palette.steelHi, steelHi);
+    kit.addBox(kneeGrp, 0.17, 0.032, 0.17, 0, 0, 0.024, palette.leatherBrown);
+    group.add(kneeGrp);
 
     // Lower Leg / Calf (Greave)
     const shinLen = kneePt.distanceTo(anklePt);
-    const shinGroup = new THREE.Group();
-    kit.addBox(shinGroup, 0.135, shinLen, 0.145, 0, -shinLen / 2, 0, palette.steelMid);
-    kit.addBox(shinGroup, 0.105, shinLen * 0.86, 0.045, 0, -shinLen / 2, -0.065, palette.steelLight);
-    kit.addBox(shinGroup, 0.142, 0.038, 0.152, 0, -shinLen + 0.03, 0, palette.brassDark);
-    orientLimbSegment(shinGroup, kneePt, anklePt);
-    lowerBody.add(shinGroup);
+    const shinGrp = new THREE.Group();
+    kit.addBox(shinGrp, 0.14, shinLen, 0.145, 0, -shinLen / 2, 0, palette.steelMid, steelMid);
+    kit.addBox(shinGrp, 0.105, shinLen * 0.86, 0.04, 0, -shinLen / 2, 0.068, palette.steelHi, steelHi);
+    kit.addBox(shinGrp, 0.148, 0.034, 0.155, 0, -shinLen + 0.04, 0, palette.leatherBrown);
+    orientLegSegment(shinGrp, kneePt, anklePt);
+    group.add(shinGrp);
 
-    // Steel Sabaton / Armored Boot planted FLAT on floor y = 0!
-    const bootGroup = new THREE.Group();
-    bootGroup.position.set(anklePt.x, 0, anklePt.z);
-    kit.addBox(bootGroup, 0.145, 0.03, warrior.bootLength, 0, 0.015, -0.06, palette.leatherDark);
-    kit.addBox(bootGroup, 0.14, 0.075, 0.14, 0, 0.065, 0.0, palette.steelDark);
-    kit.addBox(bootGroup, 0.138, 0.062, 0.13, 0, 0.06, -0.11, palette.steelLight);
-    kit.addBox(bootGroup, 0.148, 0.024, 0.035, 0, 0.088, -0.04, palette.brass);
-    lowerBody.add(bootGroup);
-    bootGroups.push(bootGroup);
+    // Armored Steel Sabaton / Boot planted FLAT on floor y = 0!
+    const bootGrp = new THREE.Group();
+    bootGrp.position.set(anklePt.x, 0, anklePt.z);
+    kit.addBox(bootGrp, 0.15, 0.03, warrior.bootLength, 0, 0.015, 0.06, palette.leatherDark);
+    kit.addBox(bootGrp, 0.145, 0.075, 0.14, 0, 0.065, 0, palette.steelDark, steelDark);
+    kit.addBox(bootGrp, 0.14, 0.062, 0.14, 0, 0.06, 0.11, palette.steelHi, steelHi);
+    kit.addBox(bootGrp, 0.152, 0.024, 0.036, 0, 0.088, 0.04, palette.buckleSilver, steelHi);
+    group.add(bootGrp);
+    bootGroups.push(bootGrp);
   }
 
   // ---------------------------------------------------------------------------
-  // 2. UPPER TORSO (CUIRASS, PAULDRONS, BELT, EMERALD SASH)
+  // 2. UPPER TORSO / CUIRASS BREASTPLATE (REFERENCE EXACT SILHOUETTE)
   // ---------------------------------------------------------------------------
-  const torsoPivot = new THREE.Group();
-  const baseTorsoY = warrior.pelvisY + 0.05;
-  torsoPivot.position.set(0, baseTorsoY, 0.01);
-  group.add(torsoPivot);
+  const torso = new THREE.Group();
+  torso.position.set(0, 0.20, 0);
+  pelvis.add(torso);
 
-  kit.addBox(torsoPivot, 0.41, 0.065, 0.28, 0, 0.03, 0, palette.leatherDark);
-  kit.addBox(torsoPivot, 0.09, 0.06, 0.04, 0, 0.03, -0.14, palette.brassHi);
+  // Plackart abdomen + V-taper breastplate + central ridge + vertical brown leather strap & buckle
+  kit.addBox(torso, 0.44, 0.24, 0.28, 0, 0.12, 0.01, palette.steelPlackart, steelMid);
+  kit.addBox(torso, 0.54, 0.30, 0.32, 0, 0.36, 0.02, palette.steelMid, steelMid);
+  kit.addBox(torso, 0.14, 0.26, 0.04, 0, 0.36, 0.17, palette.steelLight, steelHi);
+  kit.addBox(torso, 0.065, 0.26, 0.02, 0, 0.32, 0.195, palette.leatherBrown);
+  kit.addBox(torso, 0.085, 0.065, 0.02, 0, 0.35, 0.205, palette.buckleSilver, steelHi);
+  // Chainmail gorget collar & aventail
+  kit.addBox(torso, 0.34, 0.08, 0.28, 0, 0.52, 0.02, palette.chainmail, chainOpt);
+  kit.addBox(torso, 0.30, 0.06, 0.14, 0, 0.49, 0.12, 0x585a59, chainOpt);
 
-  kit.addBox(torsoPivot, 0.40, 0.36, 0.26, 0, 0.24, 0, palette.steelMid);
-  kit.addBox(torsoPivot, 0.34, 0.28, 0.05, 0, 0.26, -0.13, palette.steelLight);
-  kit.addBox(torsoPivot, 0.36, 0.055, 0.28, 0, 0.42, 0, palette.brassDark);
-  kit.addBox(torsoPivot, 0.24, 0.055, 0.24, 0, 0.46, 0, palette.steelDark);
-  kit.addBox(torsoPivot, 0.10, 0.14, 0.03, 0, 0.28, -0.152, palette.emerald);
-  kit.addBox(torsoPivot, 0.04, 0.08, 0.034, 0, 0.28, -0.156, palette.brassHi);
+  // ---------------------------------------------------------------------------
+  // 3. CLOSE-HELM / ARMET (SLEEK WEATHERED STEEL, NO PLUME, 12 BREATHER DOTS)
+  // ---------------------------------------------------------------------------
+  const head = new THREE.Group();
+  head.position.set(0, 0.58, 0.02);
+  torso.add(head);
 
-  kit.addBox(torsoPivot, 0.30, 0.26, 0.05, 0, 0.26, 0.13, palette.steelDark);
-  kit.addBox(torsoPivot, 0.22, 0.36, 0.035, 0, 0.22, 0.155, palette.tunicForest);
-
-  for (const side of [-1, 1] as const) {
-    const px = side * warrior.shoulderSpreadX;
-    kit.addBox(torsoPivot, 0.15, 0.14, 0.24, px, 0.41, 0, palette.steelLight, { rz: -side * 0.22 });
-    kit.addBox(torsoPivot, 0.16, 0.045, 0.25, px + side * 0.01, 0.35, 0, palette.brass, { rz: -side * 0.18 });
+  kit.addBox(head, 0.18, 0.14, 0.18, 0, 0.04, 0, palette.chainmail, chainOpt);
+  kit.addBox(head, 0.34, 0.34, 0.36, 0, 0.22, 0, palette.steelMid, steelMid);
+  kit.addBox(head, 0.26, 0.06, 0.30, 0, 0.40, 0, 0x9a9c97, steelHi);
+  kit.addBox(head, 0.06, 0.07, 0.34, 0, 0.43, -0.02, 0xb4b6b0, steelHi);
+  kit.addBox(head, 0.30, 0.14, 0.08, 0, 0.08, -0.17, 0x525453, steelDark);
+  // Brow visor plate + face plate + pointed central ridge + dark visor slit
+  kit.addBox(head, 0.34, 0.08, 0.06, 0, 0.31, 0.18, 0xb2b3ae, steelHi);
+  kit.addBox(head, 0.30, 0.18, 0.07, 0, 0.17, 0.19, 0x6c6e6c, steelMid);
+  kit.addBox(head, 0.10, 0.17, 0.04, 0, 0.17, 0.22, 0x8e908c, steelHi);
+  kit.addBox(head, 0.26, 0.028, 0.03, 0, 0.255, 0.21, palette.visorSlit);
+  // 12 breather dots
+  for (let row = 0; row < 3; row++) {
+    for (let col = 0; col < 2; col++) {
+      kit.addBox(head, 0.018, 0.018, 0.015, 0.07 + col * 0.045, 0.19 - row * 0.04, 0.23, 0x121314);
+      kit.addBox(head, 0.018, 0.018, 0.015, -0.07 - col * 0.045, 0.19 - row * 0.04, 0.23, 0x121314);
+    }
   }
 
   // ---------------------------------------------------------------------------
-  // 3. ARTICULATED CLOSE-HELM HEAD + EMERALD & BRASS PLUME CREST
+  // 4. 3D 2-BONE IK ARMS + LAYERED PAULDRONS + 10 ARTICULATED VOXEL FINGERS!
+  //    Facing +Z: Left arm is +X (s=+1), Right arm is -X (s=-1, next to Logbook!)
   // ---------------------------------------------------------------------------
-  const headPivot = new THREE.Group();
-  headPivot.position.set(0, 0.51, 0);
-  torsoPivot.add(headPivot);
+  interface FingerRig {
+    prox: THREE.Group;
+    dist: THREE.Group;
+    idx: number;
+    isThumb: boolean;
+  }
 
-  kit.addBox(headPivot, 0.16, 0.07, 0.16, 0, 0.02, 0, palette.steelDark);
-  kit.addBox(headPivot, 0.28, 0.29, 0.29, 0, 0.18, 0, palette.steelLight);
-  kit.addBox(headPivot, 0.05, 0.07, 0.31, 0, 0.34, 0.01, palette.brass);
-  kit.addBox(headPivot, 0.26, 0.11, 0.09, 0, 0.16, -0.15, palette.steelMid);
-  kit.addBox(headPivot, 0.22, 0.032, 0.04, 0, 0.19, -0.185, palette.visorSlit);
-  kit.addBox(headPivot, 0.03, 0.03, 0.02, -0.06, 0.12, -0.19, palette.visorSlit);
-  kit.addBox(headPivot, 0.03, 0.03, 0.02, 0.06, 0.12, -0.19, palette.visorSlit);
-  kit.addBox(headPivot, 0.295, 0.035, 0.305, 0, 0.25, -0.005, palette.brassHi);
-
-  const plumeGroup = new THREE.Group();
-  plumeGroup.position.set(0, 0.36, 0.11);
-  kit.addBox(plumeGroup, 0.08, 0.10, 0.14, 0, 0.03, 0.04, palette.plumeEmerald);
-  kit.addBox(plumeGroup, 0.07, 0.11, 0.14, 0, -0.02, 0.15, palette.emeraldBright);
-  kit.addBox(plumeGroup, 0.055, 0.12, 0.10, 0, -0.10, 0.23, palette.plumeBrass);
-  headPivot.add(plumeGroup);
-
-  // ---------------------------------------------------------------------------
-  // 4. 3D 2-BONE IK ARMS WITH PARENTED GAUNTLETS (ZERO DETACHMENT GUARANTEED!)
-  // ---------------------------------------------------------------------------
   interface ArmRig {
-    side: -1 | 1;
-    upper: THREE.Group;
-    lower: THREE.Group;
+    side: 'L' | 'R';
+    s: 1 | -1;
+    shoulderPivot: THREE.Vector3;
+    upperArm: THREE.Group;
+    forearm: THREE.Group;
     hand: THREE.Group;
-    shoulderLocal: THREE.Vector3;
-    poleHint: THREE.Vector3;
+    fingers: FingerRig[];
+    poleDir: THREE.Vector3;
   }
 
   let writingPen: THREE.Group | null = null;
-  const arms: ArmRig[] = [];
+  const L1 = warrior.upperArmLen;
+  const L2 = warrior.forearmLen;
 
-  for (const side of [-1, 1] as const) {
-    // Upper arm (rerebrace) extends along -Y from 0 to -upperArmLen
-    const upper = new THREE.Group();
-    kit.addBox(upper, 0.105, warrior.upperArmLen, 0.105, 0, -warrior.upperArmLen / 2, 0, palette.steelMid);
-    // Articulated elbow cop (couter)
-    kit.addBox(upper, 0.122, 0.068, 0.122, 0, -warrior.upperArmLen + 0.015, 0, palette.steelLight);
-    kit.addBox(upper, 0.128, 0.024, 0.128, 0, -warrior.upperArmLen + 0.015, 0, palette.brassDark);
-    torsoPivot.add(upper);
+  const buildArm = (side: 'L' | 'R'): ArmRig => {
+    const s: 1 | -1 = side === 'L' ? 1 : -1;
+    const shoulderPivot = new THREE.Vector3(s * warrior.shoulderSpreadX, 0.43, 0.02);
 
-    // Forearm (vambrace) extends along -Y from 0 to -forearmLen
-    const lower = new THREE.Group();
-    kit.addBox(lower, 0.092, warrior.forearmLen, 0.092, 0, -warrior.forearmLen / 2, 0, palette.steelLight);
-    // Brass wrist cuff right before gauntlet
-    kit.addBox(lower, 0.102, 0.036, 0.102, 0, -warrior.forearmLen + 0.028, 0, palette.brass);
-    torsoPivot.add(lower);
+    // Layered 3-plate Pauldron with haute-piece flange
+    const pauldron = new THREE.Group();
+    pauldron.position.copy(shoulderPivot);
+    torso.add(pauldron);
+    kit.addBox(pauldron, 0.24, 0.15, 0.25, s * 0.02, 0.06, 0, 0x848682, steelMid);
+    kit.addBox(pauldron, 0.06, 0.10, 0.18, -s * 0.05, 0.15, 0, 0xb8bab4, steelHi);
+    kit.addBox(pauldron, 0.20, 0.07, 0.21, s * 0.04, -0.05, 0, 0x6a6c6b, steelDark);
+    kit.addBox(pauldron, 0.18, 0.06, 0.19, s * 0.04, -0.11, 0, 0x585a59, steelDark);
 
-    // Articulated Steel Gauntlet PARENTED directly to forearm tip (0, -forearmLen, 0)!
-    // Mathematically impossible to ever separate from the arm!
+    // Upper Arm (Chainmail)
+    const upperArm = new THREE.Group();
+    upperArm.position.copy(shoulderPivot);
+    torso.add(upperArm);
+    kit.addBox(upperArm, 0.125, L1 * 0.92, 0.125, 0, -L1 * 0.5, 0, palette.chainmail, chainOpt);
+
+    // Forearm (Couter elbow guard + Vambrace + leather wrist strap + V-flare cuff)
+    const forearm = new THREE.Group();
+    forearm.position.set(0, -L1, 0);
+    upperArm.add(forearm);
+    kit.addBox(forearm, 0.155, 0.135, 0.155, 0, 0, -0.02, palette.steelHi, steelHi);
+    kit.addBox(forearm, 0.115, L2 * 0.82, 0.115, 0, -L2 * 0.48, 0, 0x80827e, steelMid);
+    kit.addBox(forearm, 0.13, 0.032, 0.13, 0, -L2 + 0.05, 0, 0x563422);
+    kit.addBox(forearm, 0.142, 0.048, 0.142, 0, -L2 + 0.015, 0, 0x9c9e98, steelHi);
+
+    // Gauntlet Hand PARENTED strictly to forearm tip (0, -L2, 0) -> ZERO DETACHMENT!
     const hand = new THREE.Group();
-    hand.position.set(0, -warrior.forearmLen, 0);
-    // Palm & dorsal armored plate extending forward along -Y (continuation of forearm!)
-    kit.addBox(hand, 0.082, 0.082, 0.052, 0, -0.036, 0, palette.steelDark);
-    kit.addBox(hand, 0.078, 0.055, 0.022, 0, -0.025, 0.028, palette.steelLight);
-    // Articulated armored fingers curled gently at tip
-    kit.addBox(hand, 0.072, 0.042, 0.026, 0, -0.085, -0.008, palette.steelMid, { rx: 0.35 });
-    // Thumb block on inner side
-    kit.addBox(hand, 0.026, 0.048, 0.026, -side * 0.046, -0.045, -0.012, palette.steelMid, { rz: side * 0.25 });
-    lower.add(hand);
+    hand.position.set(0, -L2, 0);
+    forearm.add(hand);
+    kit.addBox(hand, 0.132, 0.092, 0.030, 0, -0.045, 0.016, 0x868884, steelMid); // Dorsal steel plate
+    kit.addBox(hand, 0.124, 0.090, 0.036, 0, -0.045, -0.012, palette.leatherDark); // Leather palm
+    kit.addBox(hand, 0.130, 0.018, 0.022, 0, -0.088, 0.020, 0xc4c2ba, steelHi); // Riveted knuckle bar
 
-    // Brass Fountain Pen held inside the RIGHT gauntlet (visible ONLY when writing in Field Notes!)
-    if (side === 1) {
+    // 5 Individually Articulated 2-Joint Voxel Fingers
+    const fSpecs = [
+      { x: -s * 0.068, y: -0.036, z: -0.012, l1: 0.048, l2: 0.042, thick: 0.024, spreadZ: s * 0.24 },
+      { x: -s * 0.046, y: -0.094, z: 0.004, l1: 0.056, l2: 0.046, thick: 0.021, spreadZ: s * 0.04 },
+      { x: -s * 0.015, y: -0.097, z: 0.005, l1: 0.062, l2: 0.050, thick: 0.021, spreadZ: 0.0 },
+      { x: s * 0.016, y: -0.094, z: 0.004, l1: 0.056, l2: 0.044, thick: 0.020, spreadZ: -s * 0.04 },
+      { x: s * 0.046, y: -0.089, z: 0.002, l1: 0.046, l2: 0.038, thick: 0.018, spreadZ: -s * 0.08 },
+    ];
+
+    const fingers: FingerRig[] = fSpecs.map((fs, fIdx) => {
+      const prox = new THREE.Group();
+      prox.position.set(fs.x, fs.y, fs.z);
+      prox.rotation.z = fs.spreadZ;
+      kit.addBox(prox, fs.thick, fs.l1, fs.thick, 0, -fs.l1 * 0.5, 0.003, fIdx === 0 ? palette.leatherDark : 0xa4a6a0, fIdx === 0 ? {} : steelHi);
+      kit.addBox(prox, fs.thick * 0.9, 0.012, fs.thick * 0.9, 0, -fs.l1, 0, 0x1e2022);
+      hand.add(prox);
+
+      const dist = new THREE.Group();
+      dist.position.set(0, -fs.l1, 0);
+      kit.addBox(dist, fs.thick * 0.86, fs.l2, fs.thick * 0.86, 0, -fs.l2 * 0.5, 0, 0x828480, steelMid);
+      prox.add(dist);
+
+      return { prox, dist, idx: fIdx, isThumb: fIdx === 0 };
+    });
+
+    // Yellow/Brass Drafting Pencil held in RIGHT hand (-X) ONLY when writing in Field Notes!
+    if (side === 'R') {
       const pen = new THREE.Group();
-      pen.position.set(-0.028, -0.082, -0.016);
-      pen.rotation.set(0.75, 0.12, 0.25);
-      kit.addBox(pen, 0.016, 0.20, 0.016, 0, 0.03, 0, palette.brassHi, { castShadow: false });
-      kit.addBox(pen, 0.012, 0.042, 0.012, 0, -0.085, 0, palette.ink, { castShadow: false });
+      pen.position.set(0.032, -0.095, -0.018);
+      pen.rotation.set(0.65, -0.15, -0.22);
+      kit.addBox(pen, 0.018, 0.21, 0.018, 0, 0.02, 0, 0xdeae3e, { metal: true });
+      kit.addBox(pen, 0.014, 0.038, 0.014, 0, -0.095, 0, palette.ink);
       pen.visible = false;
       hand.add(pen);
       writingPen = pen;
     }
 
-    arms.push({
+    return {
       side,
-      upper,
-      lower,
+      s,
+      shoulderPivot,
+      upperArm,
+      forearm,
       hand,
-      shoulderLocal: new THREE.Vector3(side * warrior.shoulderSpreadX, 0.39, 0.0),
-      // Outward + downward + slight backward elbow pole for natural seated typing & writing
-      poleHint: new THREE.Vector3(side * 0.78, -0.48, 0.42).normalize(),
-    });
-  }
+      fingers,
+      poleDir: new THREE.Vector3(s * 0.72, -0.58, -0.35).normalize(),
+    };
+  };
+
+  const armL = buildArm('L'); // +X (viewer's right, near Coffee Mug & Harness)
+  const armR = buildArm('R'); // -X (viewer's left, RIGHT NEXT TO Field Logbook!)
+  const arms = [armL, armR];
 
   // ---------------------------------------------------------------------------
-  // 5. DETERMINISTIC WORLD-SPACE HAND TARGETS & SMOOTH POSE INTERPOLATION
+  // 5. DETERMINISTIC WORLD-SPACE HAND TARGETS + SMOOTH POSE LERP
   // ---------------------------------------------------------------------------
-  const thinkpadWorld = new THREE.Vector3(
-    desk.pos[0] + stations.thinkpadOffset[0],
-    desk.topY + 0.056,
-    desk.pos[2] + stations.thinkpadOffset[2] + 0.01
-  );
-  const logbookWorld = new THREE.Vector3(
-    desk.pos[0] + stations.logbookOffset[0],
-    desk.topY + 0.068,
-    desk.pos[2] + stations.logbookOffset[2]
-  );
-  const harnessWorld = new THREE.Vector3(
-    desk.pos[0] + stations.robotArmOffset[0],
-    desk.topY + 0.13,
-    desk.pos[2] + stations.robotArmOffset[2] + 0.12
-  );
+  const tpWorld = new THREE.Vector3(...deskLocalToWorld(...stations.thinkpadDeskLocal));
+  const lbWorld = new THREE.Vector3(...deskLocalToWorld(...stations.logbookDeskLocal));
+  const robWorld = new THREE.Vector3(...deskLocalToWorld(...stations.robotArmDeskLocal));
 
-  // Persistent smoothly-interpolated world wrist targets (eliminates instant snapping!)
-  const curWorldL = new THREE.Vector3(thinkpadWorld.x - 0.11, thinkpadWorld.y, thinkpadWorld.z + 0.05);
-  const curWorldR = new THREE.Vector3(thinkpadWorld.x + 0.11, thinkpadWorld.y, thinkpadWorld.z + 0.05);
+  // Desk surface Y + hover clearance
+  const kbY = tpWorld.y + 0.10;
+  // Convert desk-local offsets neatly
+  const deskRightDir = new THREE.Vector3(Math.cos(desk.rotY), 0, -Math.sin(desk.rotY)); // +X desk
+  const deskFwdDir = new THREE.Vector3(Math.sin(desk.rotY), 0, Math.cos(desk.rotY)); // +Z desk
+
+  const curWorldL = tpWorld.clone().addScaledVector(deskRightDir, 0.13).addScaledVector(deskFwdDir, -0.10);
+  curWorldL.y = kbY;
+  const curWorldR = tpWorld.clone().addScaledVector(deskRightDir, -0.13).addScaledVector(deskFwdDir, -0.10);
+  curWorldR.y = kbY;
+
   const goalWorldL = curWorldL.clone();
   const goalWorldR = curWorldR.clone();
-
-  const localGoalL = new THREE.Vector3();
-  const localGoalR = new THREE.Vector3();
+  const localGoal = new THREE.Vector3();
   const tmpElbow = new THREE.Vector3();
   const tmpWrist = new THREE.Vector3();
+  const upHint = new THREE.Vector3(0, 1, 0);
 
   let prevZone = 'overview';
   let transitionLift = 0;
 
-  const computeGoalTargets = (elapsed: number, ctx: EntityUpdateContext) => {
+  const computeGoals = (elapsed: number, ctx: EntityUpdateContext) => {
     const typing = ctx.motionEnabled && (ctx.activeZone === 'overview' || ctx.activeZone === 'thinkpad');
     const writing = ctx.activeZone === 'papers';
-    const inspectingHarness = ctx.activeZone === 'harness';
-    const browsingArchive = ctx.activeZone === 'archive';
+    const harness = ctx.activeZone === 'harness';
 
     if (writing) {
-      // Left gauntlet gently rests on the open logbook's lower-left margin;
-      // Right gauntlet holds the brass fountain pen and writes smoothly across the RIGHT page lines!
-      goalWorldL.set(
-        logbookWorld.x - 0.08,
-        logbookWorld.y + 0.006,
-        logbookWorld.z + 0.15
-      );
-      const lineProgress = (elapsed * 0.55) % 1;
-      const scribbleX = ctx.motionEnabled
-        ? (lineProgress - 0.5) * 0.11 + Math.sin(elapsed * 12.0) * 0.008
-        : 0.0;
-      const scribbleZ = ctx.motionEnabled
-        ? Math.sin(elapsed * 4.5) * 0.012 + (Math.floor(elapsed * 0.55) % 3) * 0.028 - 0.03
-        : 0.0;
-      goalWorldR.set(
-        logbookWorld.x + 0.14 + scribbleX,
-        logbookWorld.y + 0.038 + (ctx.motionEnabled ? Math.abs(Math.sin(elapsed * 9.5)) * 0.006 : 0),
-        logbookWorld.z + 0.04 + scribbleZ
-      );
-    } else if (inspectingHarness) {
-      // Left gauntlet rests calmly near desk front; right reaches smoothly toward the harness PCB
-      goalWorldL.set(thinkpadWorld.x - 0.14, thinkpadWorld.y - 0.01, thinkpadWorld.z + 0.09);
-      goalWorldR.set(
-        harnessWorld.x - 0.24,
-        harnessWorld.y + (ctx.motionEnabled ? Math.sin(elapsed * 2.2) * 0.02 : 0),
-        harnessWorld.z + 0.12
-      );
-    } else if (browsingArchive) {
-      // Relaxed seated posture while warrior glances left toward bookshelf
-      goalWorldL.set(thinkpadWorld.x - 0.17, thinkpadWorld.y - 0.01, thinkpadWorld.z + 0.10);
-      goalWorldR.set(thinkpadWorld.x + 0.13, thinkpadWorld.y - 0.01, thinkpadWorld.z + 0.09);
+      // RIGHT hand (-X, viewer's left) reaches naturally straight down to the Field Logbook & writes!
+      // LEFT hand (+X) rests calmly near left edge of ThinkPad/cutting mat!
+      const scribbleX = ctx.motionEnabled ? Math.sin(elapsed * 4.2) * 0.065 : 0;
+      const scribbleZ = ctx.motionEnabled ? Math.cos(elapsed * 2.8) * 0.03 : 0;
+      goalWorldR
+        .copy(lbWorld)
+        .addScaledVector(deskRightDir, 0.14 + scribbleX)
+        .addScaledVector(deskFwdDir, -0.06 + scribbleZ);
+      goalWorldR.y = lbWorld.y + 0.11 + (ctx.motionEnabled ? Math.abs(Math.sin(elapsed * 8.5)) * 0.008 : 0);
+
+      goalWorldL
+        .copy(tpWorld)
+        .addScaledVector(deskRightDir, -0.02)
+        .addScaledVector(deskFwdDir, -0.12);
+      goalWorldL.y = kbY - 0.01;
+    } else if (harness) {
+      // LEFT hand (+X, viewer's right) gestures smoothly toward Robotic Harness Arm & CRT!
+      goalWorldL
+        .copy(robWorld)
+        .addScaledVector(deskRightDir, -0.42)
+        .addScaledVector(deskFwdDir, 0.18);
+      goalWorldL.y = robWorld.y + 0.16 + (ctx.motionEnabled ? Math.sin(elapsed * 2.2) * 0.025 : 0);
+
+      goalWorldR
+        .copy(tpWorld)
+        .addScaledVector(deskRightDir, -0.12)
+        .addScaledVector(deskFwdDir, -0.11);
+      goalWorldR.y = kbY - 0.01;
     } else if (typing) {
-      const beatL = Math.sin(elapsed * 9.4);
-      const beatR = Math.sin(elapsed * 9.4 + 2.1);
-      goalWorldL.set(
-        thinkpadWorld.x - 0.11 + Math.sin(elapsed * 2.7) * 0.05,
-        thinkpadWorld.y + (beatL > 0.35 ? 0.022 : 0.0),
-        thinkpadWorld.z + 0.03 + Math.cos(elapsed * 3.4) * 0.03
-      );
-      goalWorldR.set(
-        thinkpadWorld.x + 0.11 + Math.cos(elapsed * 3.1) * 0.05,
-        thinkpadWorld.y + (beatR > 0.35 ? 0.022 : 0.0),
-        thinkpadWorld.z + 0.03 + Math.sin(elapsed * 2.9) * 0.03
-      );
+      const beatL = Math.sin(elapsed * 8.8);
+      const beatR = Math.sin(elapsed * 8.8 + 2.2);
+      goalWorldL
+        .copy(tpWorld)
+        .addScaledVector(deskRightDir, 0.13 + Math.sin(elapsed * 2.5) * 0.045)
+        .addScaledVector(deskFwdDir, -0.11 + Math.cos(elapsed * 3.1) * 0.03);
+      goalWorldL.y = kbY + (beatL > 0.35 ? 0.016 : 0);
+
+      goalWorldR
+        .copy(tpWorld)
+        .addScaledVector(deskRightDir, -0.13 + Math.cos(elapsed * 2.9) * 0.045)
+        .addScaledVector(deskFwdDir, -0.11 + Math.sin(elapsed * 2.6) * 0.03);
+      goalWorldR.y = kbY + (beatR > 0.35 ? 0.016 : 0);
     } else {
-      goalWorldL.set(thinkpadWorld.x - 0.11, thinkpadWorld.y, thinkpadWorld.z + 0.04);
-      goalWorldR.set(thinkpadWorld.x + 0.11, thinkpadWorld.y, thinkpadWorld.z + 0.04);
+      goalWorldL.copy(tpWorld).addScaledVector(deskRightDir, 0.14).addScaledVector(deskFwdDir, -0.12);
+      goalWorldL.y = kbY;
+      goalWorldR.copy(tpWorld).addScaledVector(deskRightDir, -0.14).addScaledVector(deskFwdDir, -0.12);
+      goalWorldR.y = kbY;
     }
   };
 
-  const applyIK = () => {
+  const applyArmsIK = (elapsed: number, ctx: EntityUpdateContext) => {
     group.updateMatrixWorld(true);
-    torsoPivot.updateMatrixWorld(true);
+    torso.updateMatrixWorld(true);
 
-    // Convert current world-space wrist positions cleanly into torsoPivot local coordinates
-    localGoalL.copy(curWorldL);
-    localGoalR.copy(curWorldR);
-    torsoPivot.worldToLocal(localGoalL);
-    torsoPivot.worldToLocal(localGoalR);
-
-    const targets = [localGoalL, localGoalR];
+    const targets = [curWorldL, curWorldR];
     arms.forEach((arm, idx) => {
-      const tgt = targets[idx];
+      localGoal.copy(targets[idx]);
+      torso.worldToLocal(localGoal);
+
       solveArmIK3D(
-        arm.shoulderLocal,
-        tgt,
-        warrior.upperArmLen,
-        warrior.forearmLen,
-        arm.poleHint,
+        arm.shoulderPivot,
+        localGoal,
+        L1,
+        L2,
+        arm.poleDir,
         tmpElbow,
         tmpWrist
       );
-      orientLimbSegment(arm.upper, arm.shoulderLocal, tmpElbow);
-      orientLimbSegment(arm.lower, tmpElbow, tmpWrist);
-      // Hand is already parented to arm.lower at (0, -warrior.forearmLen, 0) -> zero detachment!
+
+      // Orient upper arm from shoulder -> elbow
+      const upperDir = new THREE.Vector3().subVectors(tmpElbow, arm.shoulderPivot);
+      const upperQuat = orientBoneAlongDir(upperDir, upHint);
+      arm.upperArm.quaternion.copy(upperQuat);
+
+      // Orient forearm from elbow -> wrist in upperArm local space
+      const lowerDirWorld = new THREE.Vector3().subVectors(tmpWrist, tmpElbow);
+      const lowerQuatTorso = orientBoneAlongDir(lowerDirWorld, upHint);
+      const invUpper = upperQuat.clone().invert();
+      arm.forearm.quaternion.copy(invUpper.multiply(lowerQuatTorso));
+
+      // Animate 5 individual 2-joint voxel fingers curling cleanly!
+      const isTyping = ctx.motionEnabled && (ctx.activeZone === 'overview' || ctx.activeZone === 'thinkpad');
+      const isWritingHand = ctx.activeZone === 'papers' && arm.side === 'R';
+      arm.fingers.forEach((f) => {
+        if (isWritingHand) {
+          // Curl index + thumb gently around pencil
+          f.prox.rotation.x = f.isThumb ? 0.55 : f.idx <= 2 ? 0.72 : 0.95;
+          f.dist.rotation.x = f.isThumb ? 0.35 : 0.65;
+        } else if (isTyping) {
+          const wave = Math.sin(elapsed * 11.5 + f.idx * 1.4 + (arm.side === 'L' ? 0 : 2.1));
+          const tap = wave > 0.45 ? (wave - 0.45) * 0.85 : 0;
+          f.prox.rotation.x = (f.isThumb ? 0.25 : 0.36) + tap;
+          f.dist.rotation.x = (f.isThumb ? 0.22 : 0.48) + tap * 0.75;
+        } else {
+          f.prox.rotation.x = f.isThumb ? 0.22 : 0.32;
+          f.dist.rotation.x = f.isThumb ? 0.20 : 0.40;
+        }
+      });
     });
   };
 
-  // Initialize crisp resting pose on frame 0
-  applyIK();
+  applyArmsIK(0, {
+    activeZone: 'overview',
+    activeBookId: null,
+    logIndex: 0,
+    thinkpadPageIndex: 0,
+    oscModeIndex: 0,
+    lampOn: true,
+    motionEnabled: false,
+    textureTick: false,
+    lang: 'en',
+  });
 
   return {
     id: 'warrior',
@@ -394,7 +456,7 @@ export function createSeatedWarriorRig(kit: VoxelKit): VoxelEntity {
     },
     getCameraAnchor(): CameraAnchor {
       const bounds = new THREE.Box3().setFromObject(group);
-      return kit.computeCameraAnchorFromBounds(bounds, [0.95, 0.35, 1.45], [0, 0.1, 0], 42);
+      return kit.computeCameraAnchorFromBounds(bounds, [0.9, 0.3, 1.5], [0, 0.1, 0], 40);
     },
     update(dt: number, elapsed: number, ctx: EntityUpdateContext) {
       if (ctx.activeZone !== prevZone) {
@@ -402,70 +464,63 @@ export function createSeatedWarriorRig(kit: VoxelKit): VoxelEntity {
         transitionLift = 1.0;
       }
 
-      // Smooth torso lean, shift & head gaze so warrior naturally leans toward active station!
+      // Smooth head gaze & torso posture (facing +Z: -Y rotates toward viewer-left/logbook, +Y toward viewer-right/harness)
       let targetHeadY = 0;
-      let targetHeadX = 0.14;
+      let targetHeadX = 0.20;
       let targetTorsoY = 0;
-      let targetTorsoX = 0.04;
+      let targetTorsoX = 0.06;
       let targetTorsoShiftX = 0;
-      let targetTorsoShiftZ = 0.01;
+      let targetTorsoShiftZ = 0;
 
       if (ctx.activeZone === 'archive') {
-        targetHeadY = 0.72;
-        targetHeadX = 0.02;
-        targetTorsoY = 0.24;
+        targetHeadY = -0.68;
+        targetHeadX = 0.04;
+        targetTorsoY = -0.22;
       } else if (ctx.activeZone === 'papers') {
-        // Lean naturally forward & left toward Field Logbook so BOTH arms comfortably reach!
-        targetHeadY = 0.36;
-        targetHeadX = 0.28;
-        targetTorsoY = 0.44;
-        targetTorsoX = -0.14;
-        targetTorsoShiftX = -0.15;
-        targetTorsoShiftZ = -0.07;
+        targetHeadY = -0.44;
+        targetHeadX = 0.30;
+        targetTorsoY = -0.28;
+        targetTorsoX = 0.12;
+        targetTorsoShiftX = -0.14;
+        targetTorsoShiftZ = 0.06;
       } else if (ctx.activeZone === 'harness') {
-        targetHeadY = -0.46;
-        targetHeadX = 0.10;
-        targetTorsoY = -0.26;
+        targetHeadY = 0.54;
+        targetHeadX = 0.12;
+        targetTorsoY = 0.24;
         targetTorsoShiftX = 0.08;
-        targetTorsoShiftZ = -0.03;
       } else if (ctx.activeZone === 'thinkpad') {
-        targetHeadY = 0.0;
-        targetHeadX = 0.22;
-        targetTorsoY = 0.0;
-        targetTorsoX = -0.05;
+        targetHeadY = 0;
+        targetHeadX = 0.28;
+        targetTorsoX = 0.09;
       } else if (ctx.motionEnabled) {
         targetHeadY = Math.sin(elapsed * 0.55) * 0.14;
-        targetHeadX = 0.15 + Math.sin(elapsed * 0.9) * 0.04;
+        targetHeadX = 0.22 + Math.sin(elapsed * 0.9) * 0.04;
       }
 
-      const bodyLerp = Math.min(1, dt * (ctx.motionEnabled ? 6.5 : 24));
-      headPivot.rotation.y = THREE.MathUtils.lerp(headPivot.rotation.y, targetHeadY, bodyLerp);
-      headPivot.rotation.x = THREE.MathUtils.lerp(headPivot.rotation.x, targetHeadX, bodyLerp);
-      torsoPivot.rotation.y = THREE.MathUtils.lerp(torsoPivot.rotation.y, targetTorsoY, bodyLerp);
-      torsoPivot.rotation.x = THREE.MathUtils.lerp(torsoPivot.rotation.x, targetTorsoX, bodyLerp);
-      torsoPivot.position.x = THREE.MathUtils.lerp(torsoPivot.position.x, targetTorsoShiftX, bodyLerp);
-      torsoPivot.position.z = THREE.MathUtils.lerp(torsoPivot.position.z, targetTorsoShiftZ, bodyLerp);
+      const bodyLerp = Math.min(1, dt * (ctx.motionEnabled ? 6.0 : 24));
+      head.rotation.y = THREE.MathUtils.lerp(head.rotation.y, targetHeadY, bodyLerp);
+      head.rotation.x = THREE.MathUtils.lerp(head.rotation.x, targetHeadX, bodyLerp);
+      torso.rotation.y = THREE.MathUtils.lerp(torso.rotation.y, targetTorsoY, bodyLerp);
+      torso.rotation.x = THREE.MathUtils.lerp(torso.rotation.x, targetTorsoX, bodyLerp);
+      torso.position.x = THREE.MathUtils.lerp(torso.position.x, targetTorsoShiftX, bodyLerp);
+      torso.position.z = THREE.MathUtils.lerp(torso.position.z, targetTorsoShiftZ, bodyLerp);
 
       const breathe = ctx.motionEnabled ? Math.sin(elapsed * 1.8) * 0.007 : 0;
-      torsoPivot.position.y = baseTorsoY + breathe;
+      torso.position.y = 0.20 + breathe;
 
-      if (ctx.motionEnabled) {
-        plumeGroup.rotation.x = Math.sin(elapsed * 2.4) * 0.06;
-        if (bootGroups[1]) {
-          bootGroups[1].rotation.x = Math.max(0, Math.sin(elapsed * 2.8)) * 0.03;
-        }
+      if (ctx.motionEnabled && bootGroups[0]) {
+        bootGroups[0].rotation.x = -Math.max(0, Math.sin(elapsed * 2.6)) * 0.028;
       }
 
-      // Show brass fountain pen in right gauntlet while writing in Field Notes
       if (writingPen) {
         writingPen.visible = ctx.activeZone === 'papers';
       }
 
-      // Smoothly interpolate hand targets with gentle lift arc when switching stations
-      computeGoalTargets(elapsed, ctx);
-      const handLerp = Math.min(1, dt * (ctx.motionEnabled ? 8.5 : 30));
-      transitionLift = Math.max(0, transitionLift - dt * 2.6);
-      const liftArcY = ctx.motionEnabled ? Math.sin(transitionLift * Math.PI) * 0.065 : 0;
+      // Smooth world-space hand interpolation with gentle lift arc
+      computeGoals(elapsed, ctx);
+      const handLerp = Math.min(1, dt * (ctx.motionEnabled ? 8.0 : 28));
+      transitionLift = Math.max(0, transitionLift - dt * 2.5);
+      const liftArcY = ctx.motionEnabled ? Math.sin(transitionLift * Math.PI) * 0.07 : 0;
 
       curWorldL.lerp(goalWorldL, handLerp);
       curWorldR.lerp(goalWorldR, handLerp);
@@ -474,7 +529,7 @@ export function createSeatedWarriorRig(kit: VoxelKit): VoxelEntity {
         curWorldR.y = Math.max(curWorldR.y, goalWorldR.y + liftArcY);
       }
 
-      applyIK();
+      applyArmsIK(elapsed, ctx);
     },
     dispose() {},
   };

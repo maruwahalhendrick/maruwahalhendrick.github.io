@@ -149,19 +149,19 @@ function deterministicBookDimensions(
  * Scales widths within a single shelf tier so that regardless of how many repos
  * are synced, books ALWAYS pack deterministically inside shelf.innerWidth.
  */
-function packTierWidths(books: BookRecord[]): BookRecord[] {
+function packTierWidths(books: BookRecord[], tierId: ArchiveTierId): BookRecord[] {
   if (books.length === 0) return books;
-  const innerW = ATELIER_PARAMS.shelf.innerWidth;
+  const spanW = ATELIER_PARAMS.shelf.bookSpanByTier[tierId] ?? ATELIER_PARAMS.shelf.innerWidth;
   const gap = ATELIER_PARAMS.shelf.bookGap;
   const totalGaps = gap * Math.max(0, books.length - 1);
   const sumW = books.reduce((acc, b) => acc + b.width, 0);
-  const maxBookArea = innerW - 0.04 - totalGaps;
+  const maxBookArea = spanW - 0.02 - totalGaps;
 
   if (sumW <= maxBookArea) return books;
   const scale = maxBookArea / sumW;
   return books.map((b) => ({
     ...b,
-    width: Math.max(0.056, Number((b.width * scale).toFixed(4))),
+    width: Math.max(0.052, Number((b.width * scale).toFixed(4))),
   }));
 }
 
@@ -283,7 +283,7 @@ export function buildAtelierManifest(input: {
   const tiers = ([0, 1, 2, 3] as ArchiveTierId[]).map((id) => ({
     id,
     label: TIER_LABELS[id],
-    books: packTierWidths(tierBuckets[id]),
+    books: packTierWidths(tierBuckets[id], id),
   }));
 
   const allBooks = tiers.flatMap((t) => t.books);

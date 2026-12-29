@@ -1,9 +1,26 @@
 {
   "protocol": "maruwahal-atelier/v1",
-  "syncedAt": "2026-12-29T03:03:04.371Z",
+  "syncedAt": "2026-12-29T03:17:24.393Z",
   "username": "maruwahalhendrick",
   "source": "github-api",
   "entries": [
+    {
+      "repo": {
+        "name": "katsya",
+        "fullName": "maruwahalhendrick/katsya",
+        "description": "Katsya — 189 KB pure-C11 multi-architecture GGUF inference engine (LFM3, Qwen3, Qwen2.5, Llama-3.2/SmolLM2) + embedded tiny-model agentic harness & OpenAI SSE server for legacy CPUs",
+        "htmlUrl": "https://github.com/maruwahalhendrick/katsya",
+        "homepage": null,
+        "language": "C",
+        "stars": 0,
+        "forks": 0,
+        "updatedAt": "2026-12-28T18:12:48Z",
+        "topics": []
+      },
+      "manifest": null,
+      "manifestSource": "github-fallback",
+      "validationErrors": []
+    },
     {
       "repo": {
         "name": "pi-tek-edge-agent",

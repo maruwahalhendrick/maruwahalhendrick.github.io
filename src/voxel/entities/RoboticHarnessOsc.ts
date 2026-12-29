@@ -1,13 +1,13 @@
 import * as THREE from 'three';
-import { ATELIER_PARAMS } from '../params';
+import { ATELIER_PARAMS, deskLocalToWorld } from '../params';
 import type { VoxelKit } from '../primitives';
 import type { CameraAnchor, EntityUpdateContext, VoxelEntity } from '../types';
 
 const OSC_MODES = [
-  { id: 'avx1', label: 'AVX1 2-CORE ROOF', stat: '6.78 t/s | 0% SMT', color: '#27E084' },
-  { id: 'idle', label: 'PI-TEK 0 MB IDLE', stat: 'PROXY 13 MiB | WAKE 1.5s', color: '#DFBA78' },
-  { id: 'guard', label: 'L1 SAFETY GUARD', stat: '4/4 OOD BLOCKED', color: '#27E084' },
-  { id: 'moe', label: 'NEMOTRON 3.5 MoE', stat: '375.5 tok/s | 12B ACT', color: '#DFBA78' },
+  { id: 'avx1', label: 'AVX1 2-CORE', stat: '6.78 t/s | 0% SMT', color: '#6EFFA8' },
+  { id: 'idle', label: '0 MB IDLE', stat: 'PROXY 13 MiB', color: '#F4BE6C' },
+  { id: 'guard', label: 'L1 GUARD', stat: '4/4 OOD PASS', color: '#6EFFA8' },
+  { id: 'moe', label: 'NEMOTRON MoE', stat: '375.5 tok/s', color: '#F4BE6C' },
 ];
 
 function drawOscilloscopeScreen(
@@ -19,192 +19,181 @@ function drawOscilloscopeScreen(
 ): void {
   const mode = OSC_MODES[modeIdx % OSC_MODES.length];
 
-  // Deep phosphor CRT background
-  ctx.fillStyle = '#06190F';
+  ctx.fillStyle = '#0F3B24';
   ctx.fillRect(0, 0, w, h);
 
-  // Graticule grid
-  ctx.strokeStyle = 'rgba(39, 224, 132, 0.16)';
+  ctx.strokeStyle = '#1E6440';
   ctx.lineWidth = 1;
-  for (let x = 24; x < w; x += 24) {
+  for (let gx = 20; gx < w; gx += 20) {
     ctx.beginPath();
-    ctx.moveTo(x, 0);
-    ctx.lineTo(x, h);
+    ctx.moveTo(gx, 0);
+    ctx.lineTo(gx, h);
     ctx.stroke();
   }
-  for (let y = 24; y < h; y += 24) {
+  for (let gy = 20; gy < h; gy += 20) {
     ctx.beginPath();
-    ctx.moveTo(0, y);
-    ctx.lineTo(w, y);
+    ctx.moveTo(0, gy);
+    ctx.lineTo(w, gy);
     ctx.stroke();
   }
 
-  // Header & Stat labels
-  ctx.fillStyle = mode.color;
+  ctx.fillStyle = '#92FFC0';
   ctx.font = 'bold 11px monospace';
   ctx.fillText(mode.label, 8, 16);
   ctx.fillStyle = '#EBE4D2';
   ctx.font = '10px monospace';
   ctx.fillText(mode.stat, 8, h - 8);
 
-  // Live deterministic telemetry waveform
   ctx.strokeStyle = mode.color;
-  ctx.lineWidth = 2.5;
+  ctx.lineWidth = 2.4;
   ctx.beginPath();
-  for (let x = 8; x < w - 8; x += 3) {
-    const nx = (x - 8) / (w - 16);
-    let yOff = 0;
+  for (let x = 4; x < w - 4; x += 2) {
+    const u = x * 0.11 + elapsed * 4.6;
+    let val = 0;
     if (mode.id === 'avx1') {
-      yOff = Math.sin(nx * 14 + elapsed * 3.8) * 26 + Math.sin(nx * 28 - elapsed * 2.1) * 9;
+      val = Math.sin(u) * 26 + Math.sin(u * 2.2 - elapsed * 2.4) * 8;
     } else if (mode.id === 'idle') {
-      // Flat 0 MB idle baseline with crisp 1.5s wake spike
-      const spikePos = (elapsed * 0.28) % 1;
-      const dist = Math.abs(nx - spikePos);
-      yOff = dist < 0.08 ? -Math.cos((dist / 0.08) * Math.PI * 0.5) * 42 : 20;
+      const cyc = ((u * 0.35) % (Math.PI * 2) + Math.PI * 2) % (Math.PI * 2);
+      val = cyc < 0.7 ? -Math.sin((cyc / 0.7) * Math.PI) * 34 + 14 : 14;
     } else if (mode.id === 'guard') {
-      // Deterministic square logic pulses
-      yOff = Math.sin(nx * 18 + elapsed * 3.2) > 0 ? -24 : 20;
+      val = Math.sin(u) >= 0 ? -22 : 22;
     } else {
-      // High-frequency MoE burst wave
-      yOff = Math.sin(nx * 30 + elapsed * 6.0) * 18 * Math.sin(nx * Math.PI);
+      val = Math.sin(u * 1.9) * 24 * Math.sin((x / w) * Math.PI);
     }
-    const py = h * 0.52 + yOff;
-    if (x === 8) ctx.moveTo(x, py);
-    else ctx.lineTo(x, py);
+    const y = h * 0.52 + val;
+    if (x === 4) ctx.moveTo(x, y);
+    else ctx.lineTo(x, y);
   }
   ctx.stroke();
 }
 
 /**
- * Independent Station 04 ('harness'): Brass & Forest-Steel Robotic Harness Arm
- * (interlocking spinning gears, shoulder/elbow/wrist joints, 2-jaw pincer)
- * + Vintage CRT Oscilloscope plotting real pi-tek / AVX1 / Nemotron waveforms.
+ * Independent Reference-Grade Station 04 ('harness'):
+ * - Steel & Gold-Geared Kinematic Robotic Arm (8-tooth spinning golden gear, hydraulic piston,
+ *   emerald calibration LED, 2-jaw pincer claw!)
+ * - Vintage Cream-Grey CRT Oscilloscope (wire stand, handle, rotary knobs, twin LEDs,
+ *   2 voxel probe cables, live 12 Hz phosphor CRT trace & emerald PointLight!)
  */
 export function createRoboticHarnessOsc(kit: VoxelKit): VoxelEntity {
   const { desk, stations, palette } = ATELIER_PARAMS;
 
   const group = new THREE.Group();
   group.name = 'RoboticHarnessAndOsc';
-  group.position.set(
-    desk.pos[0] + stations.robotArmOffset[0],
-    desk.topY,
-    desk.pos[2] + stations.robotArmOffset[2]
-  );
+  const [wx, wy, wz] = deskLocalToWorld(...stations.robotArmDeskLocal);
+  group.position.set(wx, wy, wz);
+  group.rotation.y = desk.rotY;
 
-  // ---------------------------------------------------------------------------
-  // 1. MULTI-JOINTED BRASS & FOREST-STEEL ROBOTIC HARNESS ARM
-  // ---------------------------------------------------------------------------
-  const armBase = new THREE.Group();
-  group.add(armBase);
+  // 1. Metallic Steel & Golden-Geared Robotic Arm
+  const base = new THREE.Group();
+  base.rotation.y = -0.35;
+  group.add(base);
 
-  // Heavy hexagonal-style base plinth + Edge PCB test module on desk
-  kit.addBox(armBase, 0.24, 0.05, 0.24, 0, 0.025, 0, palette.forest);
-  kit.addBox(armBase, 0.18, 0.04, 0.18, 0, 0.07, 0, palette.brassDark);
-  // Mini edge PCB module under gripper reach
-  kit.addBox(armBase, 0.16, 0.016, 0.14, -0.06, 0.008, 0.24, palette.emerald);
-  kit.addBox(armBase, 0.06, 0.024, 0.06, -0.06, 0.02, 0.24, palette.ink);
-  kit.addBox(armBase, 0.018, 0.018, 0.018, 0.0, 0.02, 0.27, 0x27e084, {
-    emissive: 0x27e084,
-    emissiveIntensity: 0.9,
-    castShadow: false,
-  });
+  kit.addBox(base, 0.34, 0.06, 0.34, 0, 0.03, 0, 0x485056, { metal: true });
+  kit.addBox(base, 0.26, 0.08, 0.26, 0, 0.09, 0, 0x687278, { metal: true });
+  kit.addBox(base, 0.18, 0.12, 0.18, 0, 0.18, 0, 0x687278, { metal: true });
 
-  // Rotating Turret
-  const turret = new THREE.Group();
-  turret.position.set(0, 0.09, 0);
-  armBase.add(turret);
-  kit.addBox(turret, 0.14, 0.10, 0.14, 0, 0.05, 0, palette.steelDark);
+  const j0 = new THREE.Group();
+  j0.position.set(0, 0.22, 0);
+  base.add(j0);
+  kit.addBox(j0, 0.15, 0.15, 0.16, 0, 0, 0, 0x485056, { metal: true });
+  kit.addBox(j0, 0.07, 0.07, 0.03, 0, 0, 0.09, palette.brassHi, { metal: true });
 
-  // Spinning Brass Shoulder Gear
-  const gearA = new THREE.Group();
-  gearA.position.set(0.085, 0.09, 0);
-  kit.addBox(gearA, 0.024, 0.11, 0.11, 0, 0, 0, palette.brassHi);
-  kit.addBox(gearA, 0.024, 0.11, 0.11, 0, 0, 0, palette.brass, { rx: Math.PI / 4 });
-  turret.add(gearA);
+  const link1 = new THREE.Group();
+  link1.rotation.z = -0.25;
+  j0.add(link1);
+  kit.addBox(link1, 0.11, 0.48, 0.10, 0, 0.24, 0, 0x687278, { metal: true });
+  kit.addBox(link1, 0.04, 0.36, 0.04, -0.07, 0.22, 0, 0x949ea4, { metal: true });
 
-  // Lower Arm Boom
-  const boom = new THREE.Group();
-  boom.position.set(0, 0.09, 0);
-  boom.rotation.x = -0.25;
-  turret.add(boom);
-  kit.addBox(boom, 0.07, 0.28, 0.07, 0, 0.14, 0, palette.steelMid);
-  kit.addBox(boom, 0.085, 0.045, 0.085, 0, 0.28, 0, palette.brass);
+  const j1 = new THREE.Group();
+  j1.position.set(0, 0.48, 0);
+  link1.add(j1);
 
-  // Spinning Elbow Gear
-  const gearB = new THREE.Group();
-  gearB.position.set(-0.058, 0.28, 0);
-  kit.addBox(gearB, 0.022, 0.085, 0.085, 0, 0, 0, palette.brassHi);
-  kit.addBox(gearB, 0.022, 0.085, 0.085, 0, 0, 0, palette.brass, { rx: Math.PI / 4 });
-  boom.add(gearB);
+  // 8-tooth Spinning Golden Gear
+  const bigGear = new THREE.Group();
+  bigGear.position.set(0, 0, 0.075);
+  j1.add(bigGear);
+  kit.addBox(bigGear, 0.18, 0.18, 0.04, 0, 0, 0, palette.brassHi, { metal: true });
+  for (let g = 0; g < 8; g++) {
+    const ga = (g / 8) * Math.PI * 2;
+    kit.addBox(bigGear, 0.042, 0.042, 0.042, Math.cos(ga) * 0.105, Math.sin(ga) * 0.105, 0, 0xb88a2a, {
+      metal: true,
+    });
+  }
+  kit.addBox(bigGear, 0.08, 0.08, 0.03, 0, 0, 0.02, 0x485056, { metal: true });
 
-  // Forearm Segment
-  const forearm = new THREE.Group();
-  forearm.position.set(0, 0.28, 0);
-  forearm.rotation.x = 1.15;
-  boom.add(forearm);
-  kit.addBox(forearm, 0.056, 0.24, 0.056, 0, 0.12, 0, palette.forest);
-  kit.addBox(forearm, 0.066, 0.04, 0.066, 0, 0.24, 0, palette.brassHi);
+  const link2 = new THREE.Group();
+  link2.rotation.z = 1.15;
+  j1.add(link2);
+  kit.addBox(link2, 0.095, 0.44, 0.09, 0, 0.22, 0, 0x687278, { metal: true });
 
-  // 2-Jaw Pincer Gripper
+  const j2 = new THREE.Group();
+  j2.position.set(0, 0.44, 0);
+  link2.add(j2);
+  kit.addBox(j2, 0.12, 0.12, 0.12, 0, 0, 0, palette.brassHi, { metal: true });
+
   const wrist = new THREE.Group();
-  wrist.position.set(0, 0.25, 0);
-  forearm.add(wrist);
-  const jawL = new THREE.Group();
-  jawL.position.set(-0.026, 0, 0);
-  kit.addBox(jawL, 0.018, 0.09, 0.028, 0, 0.045, 0, palette.steelLight);
-  wrist.add(jawL);
-
-  const jawR = new THREE.Group();
-  jawR.position.set(0.026, 0, 0);
-  kit.addBox(jawR, 0.018, 0.09, 0.028, 0, 0.045, 0, palette.steelLight);
-  wrist.add(jawR);
-
-  // ---------------------------------------------------------------------------
-  // 2. VINTAGE CRT OSCILLOSCOPE (RELATIVE TO HARNESS STATION)
-  // ---------------------------------------------------------------------------
-  const oscOffsetX = stations.oscilloscopeOffset[0] - stations.robotArmOffset[0];
-  const oscOffsetZ = stations.oscilloscopeOffset[2] - stations.robotArmOffset[2];
-  const oscGroup = new THREE.Group();
-  oscGroup.name = 'CRTOscilloscope';
-  oscGroup.position.set(oscOffsetX, 0, oscOffsetZ);
-  oscGroup.rotation.y = -0.34;
-  group.add(oscGroup);
-
-  // Forest-slate metal chassis + brass feet + bezel
-  kit.addBox(oscGroup, 0.34, 0.26, 0.30, 0, 0.145, 0, palette.crtBody);
-  kit.addBox(oscGroup, 0.355, 0.03, 0.315, 0, 0.28, 0, palette.forest);
-  // Rubber feet
-  kit.addBox(oscGroup, 0.04, 0.02, 0.04, -0.13, 0.01, 0.11, palette.ink);
-  kit.addBox(oscGroup, 0.04, 0.02, 0.04, 0.13, 0.01, 0.11, palette.ink);
-  kit.addBox(oscGroup, 0.04, 0.02, 0.04, -0.13, 0.01, -0.11, palette.ink);
-  kit.addBox(oscGroup, 0.04, 0.02, 0.04, 0.13, 0.01, -0.11, palette.ink);
-
-  // Control knobs on right bezel
-  kit.addBox(oscGroup, 0.034, 0.034, 0.025, 0.125, 0.20, 0.155, palette.brassHi);
-  kit.addBox(oscGroup, 0.034, 0.034, 0.025, 0.125, 0.13, 0.155, palette.brass);
-  kit.addBox(oscGroup, 0.022, 0.022, 0.02, 0.125, 0.07, 0.155, 0x27e084, {
-    emissive: 0x27e084,
-    emissiveIntensity: 0.9,
-    castShadow: false,
+  wrist.rotation.z = 1.05;
+  j2.add(wrist);
+  kit.addBox(wrist, 0.08, 0.28, 0.08, 0, 0.14, 0, 0x687278, { metal: true });
+  kit.addBox(wrist, 0.045, 0.045, 0.045, 0, 0.28, 0.05, 0x5cffa8, {
+    emissive: 0x40f892,
+    emissiveIntensity: 1.2,
   });
 
-  // Live 12 Hz CRT CanvasTexture Screen
-  const oscTex = kit.createCanvasTexture(224, 168);
-  const oscGeo = kit.trackGeometry(new THREE.PlaneGeometry(0.20, 0.165));
+  const clawL = new THREE.Group();
+  clawL.position.set(-0.04, 0.28, 0);
+  kit.addBox(clawL, 0.035, 0.14, 0.04, -0.04, 0.07, 0, 0x949ea4, { metal: true });
+  kit.addBox(clawL, 0.03, 0.10, 0.035, -0.01, 0.16, 0, 0x485056, { metal: true });
+  wrist.add(clawL);
+
+  const clawR = new THREE.Group();
+  clawR.position.set(0.04, 0.28, 0);
+  kit.addBox(clawR, 0.035, 0.14, 0.04, 0.04, 0.07, 0, 0x949ea4, { metal: true });
+  kit.addBox(clawR, 0.03, 0.10, 0.035, 0.01, 0.16, 0, 0x485056, { metal: true });
+  wrist.add(clawR);
+
+  // 2. Vintage Cream-Grey CRT Oscilloscope (Front-Right of Desk)
+  const oscOffX = stations.oscilloscopeDeskLocal[0] - stations.robotArmDeskLocal[0];
+  const oscOffZ = stations.oscilloscopeDeskLocal[2] - stations.robotArmDeskLocal[2];
+  const osc = new THREE.Group();
+  osc.position.set(oscOffX, 0, oscOffZ);
+  osc.rotation.y = -0.22;
+  group.add(osc);
+
+  kit.addBox(osc, 0.56, 0.03, 0.03, 0, 0.02, 0.16, 0x60666a, { metal: true });
+  kit.addBox(osc, 0.62, 0.38, 0.42, 0, 0.22, 0, palette.crtBody, { shininess: 48 });
+  kit.addBox(osc, 0.60, 0.02, 0.40, 0, 0.41, 0, palette.crtTop);
+  kit.addBox(osc, 0.03, 0.18, 0.04, -0.32, 0.22, 0.02, 0x4c5256, { metal: true });
+  kit.addBox(osc, 0.22, 0.32, 0.015, 0.18, 0.22, 0.212, palette.crtPanel);
+  // Rotary control knobs + twin green LEDs
+  kit.addBox(osc, 0.06, 0.06, 0.04, 0.13, 0.24, 0.23, 0x363c40, { metal: true });
+  kit.addBox(osc, 0.06, 0.06, 0.04, 0.23, 0.24, 0.23, 0x363c40, { metal: true });
+  kit.addBox(osc, 0.045, 0.045, 0.03, 0.13, 0.14, 0.23, 0x444a4e, { metal: true });
+  kit.addBox(osc, 0.025, 0.025, 0.02, 0.24, 0.16, 0.225, 0x56ff98, { emissive: 0x40f88e, emissiveIntensity: 1.5 });
+  kit.addBox(osc, 0.025, 0.025, 0.02, 0.24, 0.11, 0.225, 0x56ff98, { emissive: 0x40f88e, emissiveIntensity: 1.2 });
+
+  // Bezel & Live CRT Screen
+  kit.addBox(osc, 0.32, 0.28, 0.02, -0.11, 0.22, 0.212, palette.crtBezel);
+  const oscTex = kit.createCanvasTexture(192, 160);
+  const oscGeo = kit.trackGeometry(new THREE.PlaneGeometry(0.28, 0.24));
   const oscMat = kit.trackMaterial(new THREE.MeshBasicMaterial({ map: oscTex.texture }));
-  const oscScreen = new THREE.Mesh(oscGeo, oscMat);
-  oscScreen.position.set(-0.04, 0.145, 0.153);
-  oscGroup.add(oscScreen);
+  const crtPlane = new THREE.Mesh(oscGeo, oscMat);
+  crtPlane.position.set(-0.11, 0.22, 0.224);
+  osc.add(crtPlane);
 
-  // Phosphor glow PointLight attached directly to oscGroup
-  const oscLight = new THREE.PointLight(0x27e084, 0.55, 1.9, 1.8);
-  oscLight.position.set(-0.04, 0.16, 0.28);
-  oscGroup.add(oscLight);
+  // 2 Voxel Probe Cables
+  for (let i = 0; i < 6; i++) {
+    kit.addBox(osc, 0.026, 0.026, 0.026, 0.12 + i * 0.03, 0.06 - i * 0.025, 0.23 + i * 0.03, 0x22262a);
+    kit.addBox(osc, 0.026, 0.026, 0.026, 0.22 + i * 0.035, 0.06 - i * 0.025, 0.23 + i * 0.025, 0x22262a);
+  }
 
-  // Auto-derived hitbox covering robotic harness + oscilloscope
+  const oscLight = new THREE.PointLight(0x42f592, 0.58, 1.9, 1.8);
+  oscLight.position.set(-0.11, 0.22, 0.36);
+  osc.add(oscLight);
+
   const hitMesh = kit.createAutoHitbox(group, 'harness', [0.07, 0.07, 0.07]);
 
-  drawOscilloscopeScreen(oscTex.ctx, 224, 168, 0, 0);
+  drawOscilloscopeScreen(oscTex.ctx, 192, 160, 0, 0);
   oscTex.texture.needsUpdate = true;
 
   let lastOscMode = 0;
@@ -221,30 +210,28 @@ export function createRoboticHarnessOsc(kit: VoxelKit): VoxelEntity {
     },
     getCameraAnchor(): CameraAnchor {
       group.updateMatrixWorld(true);
-      const center = new THREE.Vector3(0.14, 0.22, 0.0).applyMatrix4(group.matrixWorld);
+      const center = new THREE.Vector3(-0.08, 0.36, 0.18).applyMatrix4(group.matrixWorld);
       return {
-        pos: center.clone().add(new THREE.Vector3(0.32, 0.36, 1.02)),
-        look: center.clone().add(new THREE.Vector3(-0.02, -0.02, 0)),
+        pos: center.clone().add(new THREE.Vector3(-0.32, 0.44, 1.58)),
+        look: center.clone().add(new THREE.Vector3(0.0, -0.02, -0.06)),
         fov: 38,
       };
     },
     update(dt: number, elapsed: number, ctx: EntityUpdateContext) {
       if (ctx.motionEnabled) {
-        // Mechanical robotic arm patrol & gear spin
-        turret.rotation.y = Math.sin(elapsed * 0.72) * 0.42;
-        boom.rotation.x = -0.25 + Math.sin(elapsed * 1.15) * 0.14;
-        forearm.rotation.x = 1.15 + Math.cos(elapsed * 1.15) * 0.18;
+        j0.rotation.y = Math.sin(elapsed * 0.72) * 0.34;
+        link1.rotation.z = -0.25 + Math.sin(elapsed * 1.1) * 0.12;
+        link2.rotation.z = 1.15 + Math.cos(elapsed * 1.1) * 0.16;
+        wrist.rotation.z = 1.05 + Math.sin(elapsed * 1.6) * 0.14;
+        bigGear.rotation.z += dt * 1.4;
         const grip = 0.08 + Math.max(0, Math.sin(elapsed * 2.4)) * 0.24;
-        jawL.rotation.z = grip;
-        jawR.rotation.z = -grip;
-        gearA.rotation.x += dt * 1.45;
-        gearB.rotation.x -= dt * 2.15;
+        clawL.rotation.z = grip;
+        clawR.rotation.z = -grip;
       }
 
-      // Throttled 12 Hz CRT waveform refresh
       if (ctx.textureTick || ctx.oscModeIndex !== lastOscMode) {
         lastOscMode = ctx.oscModeIndex;
-        drawOscilloscopeScreen(oscTex.ctx, 224, 168, ctx.oscModeIndex, elapsed);
+        drawOscilloscopeScreen(oscTex.ctx, 192, 160, ctx.oscModeIndex, elapsed);
         oscTex.texture.needsUpdate = true;
       }
     },

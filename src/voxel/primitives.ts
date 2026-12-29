@@ -2,6 +2,8 @@ import * as THREE from 'three';
 import type { CameraAnchor, StudioZoneId } from './types';
 
 export interface BoxOptions {
+  metal?: boolean;
+  shininess?: number;
   emissive?: number;
   emissiveIntensity?: number;
   opacity?: number;
@@ -11,16 +13,18 @@ export interface BoxOptions {
   rx?: number;
   ry?: number;
   rz?: number;
+  uniqueMat?: boolean;
 }
 
 /**
  * Shared voxel primitive & resource manager per engine instance.
- * Every geometry, cached material, and canvas texture created through VoxelKit
- * is tracked and cleanly released when dispose() is called on React unmount.
+ * Supports crisp flat-shaded MeshPhongMaterial specular highlights for weathered steel,
+ * brass, ceramic, and glass alongside matte MeshLambertMaterial for wood & plaster.
+ * Tracks every geometry, material, and CanvasTexture for clean React unmount disposal.
  */
 export class VoxelKit {
   public readonly unitBox: THREE.BoxGeometry;
-  private readonly materials = new Map<string, THREE.MeshLambertMaterial>();
+  private readonly materials = new Map<string, THREE.Material>();
   private readonly extraGeometries: THREE.BufferGeometry[] = [];
   private readonly extraMaterials: THREE.Material[] = [];
   private readonly textures: THREE.Texture[] = [];
@@ -29,22 +33,45 @@ export class VoxelKit {
     this.unitBox = new THREE.BoxGeometry(1, 1, 1);
   }
 
-  public getMaterial(
-    color: number,
-    emissive = 0x000000,
-    emissiveIntensity = 0,
-    opacity = 1
-  ): THREE.MeshLambertMaterial {
-    const key = `${color}_${emissive}_${emissiveIntensity.toFixed(2)}_${opacity.toFixed(2)}`;
+  public getMaterial(color: number, opts: BoxOptions = {}): THREE.Material {
+    const metal = Boolean(opts.metal);
+    const shininess = opts.shininess ?? (metal ? 78 : 12);
+    const emissive = opts.emissive ?? 0x000000;
+    const emissiveIntensity = opts.emissiveIntensity ?? (emissive ? 0.85 : 0);
+    const opacity = opts.opacity ?? 1;
+
+    const createMat = () => {
+      if (metal || shininess > 20) {
+        return new THREE.MeshPhongMaterial({
+          color,
+          shininess,
+          specular: metal ? 0xcfd4d0 : 0x555555,
+          emissive,
+          emissiveIntensity,
+          flatShading: true,
+          transparent: opacity < 1,
+          opacity,
+        });
+      }
+      return new THREE.MeshLambertMaterial({
+        color,
+        emissive,
+        emissiveIntensity,
+        transparent: opacity < 1,
+        opacity,
+      });
+    };
+
+    if (opts.uniqueMat) {
+      const m = createMat();
+      this.extraMaterials.push(m);
+      return m;
+    }
+
+    const key = `${color}_${metal ? 1 : 0}_${shininess}_${emissive}_${emissiveIntensity.toFixed(2)}_${opacity.toFixed(2)}`;
     const existing = this.materials.get(key);
     if (existing) return existing;
-    const mat = new THREE.MeshLambertMaterial({
-      color,
-      emissive,
-      emissiveIntensity,
-      transparent: opacity < 1,
-      opacity,
-    });
+    const mat = createMat();
     this.materials.set(key, mat);
     return mat;
   }
@@ -60,12 +87,7 @@ export class VoxelKit {
     color: number,
     opts: BoxOptions = {}
   ): THREE.Mesh {
-    const mat = this.getMaterial(
-      color,
-      opts.emissive ?? 0x000000,
-      opts.emissiveIntensity ?? 0,
-      opts.opacity ?? 1
-    );
+    const mat = this.getMaterial(color, opts);
     const mesh = new THREE.Mesh(this.unitBox, mat);
     mesh.scale.set(w, h, d);
     mesh.position.set(x, y, z);
@@ -100,7 +122,7 @@ export class VoxelKit {
     const texture = new THREE.CanvasTexture(canvas);
     texture.colorSpace = THREE.SRGBColorSpace;
     texture.magFilter = THREE.NearestFilter;
-    texture.minFilter = THREE.LinearFilter;
+    texture.minFilter = THREE.NearestFilter;
     this.textures.push(texture);
     return { canvas, ctx, texture };
   }
@@ -108,7 +130,6 @@ export class VoxelKit {
   /**
    * Builds a raycast hitbox automatically derived from an independent entity's
    * real rendered geometry bounding box (in local space of the entity group).
-   * Moving the entity moves its collider automatically with zero hardcoded drift.
    */
   public createAutoHitbox(
     entityGroup: THREE.Group,
@@ -145,9 +166,6 @@ export class VoxelKit {
     return hitMesh;
   }
 
-  /**
-   * Computes a camera anchor deterministically from an entity's world bounding box.
-   */
   public computeCameraAnchorFromBounds(
     bounds: THREE.Box3,
     offsetLocal: [number, number, number],
