@@ -1,0 +1,106 @@
+{
+  "protocol": "maruwahal-atelier/v1",
+  "slug": "pi-tek-edge-agent",
+  "kind": "project",
+  "shelfTier": 0,
+  "station": "harness",
+  "date": "2026-11-23",
+  "title": {
+    "en": "pi-tek-edge-agent: Offline Edge AI Agent with 0 MB Idle RAM",
+    "id": "pi-tek-edge-agent: Agen AI Edge Offline dengan 0 MB Idle RAM"
+  },
+  "subtitle": {
+    "en": "Three-layer offline edge AI harness for CPU-only Linux laptops",
+    "id": "Harness AI edge tiga lapisan offline untuk laptop Linux CPU-only"
+  },
+  "summary": {
+    "en": "Plug-and-play offline edge AI agent turning legacy Linux laptops into privacy-preserving tool-calling technicians. Uses 0 MB idle model RAM, wakes llama-server in ~1.5s, and auto-sleeps after 5 minutes.",
+    "id": "Agen AI edge offline plug-and-play yang mengubah laptop Linux lama menjadi teknisi PC privat. Menggunakan 0 MB RAM model saat idle, bangun dalam ~1,5 detik, dan auto-sleep setelah 5 menit."
+  },
+  "headlineStat": "0 MB idle model RAM",
+  "hardwareTarget": "Linux CPU-only (tested on ThinkPad E430, i5-2520M, 5.63 GiB RAM)",
+  "installCmd": "./install.sh --lang en --install-llamacpp --download-model --enable-proxy",
+  "tags": ["pi-tek", "edge-ai", "offline", "0mb-idle", "llama-server"],
+  "metrics": [
+    {
+      "label": { "en": "Idle model RAM", "id": "RAM model idle" },
+      "value": "0 MB",
+      "note": { "en": "~13 MiB Python proxy only", "id": "hanya proxy Python ~13 MiB" }
+    },
+    {
+      "label": { "en": "Wake latency", "id": "Latensi bangun" },
+      "value": "~1.5s",
+      "note": { "en": "llama-server cold start", "id": "cold start llama-server" }
+    },
+    {
+      "label": { "en": "In-domain accuracy", "id": "Akurasi in-domain" },
+      "value": "90.0%",
+      "note": { "en": "40 tasks", "id": "40 tugas" }
+    }
+  ],
+  "visualizations": [
+    {
+      "id": "pi-tek-layers",
+      "type": "architecture-layers",
+      "title": { "en": "Three-Layer Offline Architecture", "id": "Arsitektur Tiga Lapisan Offline" },
+      "layers": [
+        {
+          "tag": "LAYER 1",
+          "title": { "en": "Deterministic Safety Guard", "id": "Pengawal Keamanan Deterministik" },
+          "desc": {
+            "en": "Blocks destructive commands (rm -rf, dd, curl|bash) before execution with 4/4 OOD pass.",
+            "id": "Memblokir perintah berbahaya (rm -rf, dd, curl|bash) sebelum dieksekusi dengan 4/4 lulus OOD."
+          },
+          "tone": "emerald"
+        },
+        {
+          "tag": "LAYER 2",
+          "title": { "en": "Zero-RAM OS Helpers", "id": "Helper OS Nol-RAM" },
+          "desc": {
+            "en": "Instant native CLI tools (find-file, sys-diag, disk-top, safe-trash) with zero model memory.",
+            "id": "Alat CLI native instan (find-file, sys-diag, disk-top, safe-trash) tanpa memori model."
+          },
+          "tone": "brass"
+        },
+        {
+          "tag": "LAYER 3",
+          "title": { "en": "On-Demand Model Proxy", "id": "Proxy Model On-Demand" },
+          "desc": {
+            "en": "Spawns llama-server with physical-core pinning in ~1.5s and auto-sleeps to 0 MB after 5 min.",
+            "id": "Menjalankan llama-server dengan pin inti fisik dalam ~1,5s lalu tidur ke 0 MB setelah 5 menit."
+          },
+          "tone": "forest"
+        }
+      ]
+    }
+  ],
+  "notes": [
+    {
+      "id": "pi-tek-zero-idle",
+      "date": "2026-11-22",
+      "tag": "architecture",
+      "title": {
+        "en": "On-demand proxy keeps 0 MB model RAM idle",
+        "id": "Proxy on-demand menjaga 0 MB RAM model saat idle"
+      },
+      "body": {
+        "en": "Layer 3 spawns llama-server only on request and terminates after 5 minutes idle, leaving only a ~13 MiB Python proxy resident.",
+        "id": "Layer 3 hanya menjalankan llama-server saat diminta dan mematikannya setelah 5 menit idle, menyisakan proxy Python ~13 MiB."
+      }
+    }
+  ],
+  "telemetry": {
+    "thinkpadLines": [
+      "> LAYER 1 : Deterministic safety guard",
+      "> LAYER 2 : Zero-RAM OS CLI helpers",
+      "> LAYER 3 : ~13 MiB on-demand proxy",
+      "> WAKEUP  : ~1.5s cold llama-server",
+      "> SLEEP   : 5 min -> 0 MB model RAM"
+    ],
+    "crtWaveform": {
+      "label": "PI-TEK 0 MB IDLE",
+      "stat": "PROXY 13 MiB | WAKE 1.5s",
+      "shape": "spike"
+    }
+  }
+}

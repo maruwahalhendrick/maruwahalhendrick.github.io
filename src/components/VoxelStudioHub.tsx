@@ -21,6 +21,7 @@ import type {
   SyncedRepo,
   WorkItem,
 } from '../types/content';
+import type { SyncedProtocolEntry } from '../protocol/types';
 import { icons } from './Icons';
 import StudioSectionModal from './StudioSectionModal';
 
@@ -31,6 +32,7 @@ interface Props {
   benchmarks: BenchmarkModelRow[];
   notes: LabNote[];
   repos: SyncedRepo[];
+  protocolEntries?: SyncedProtocolEntry[];
   syncedAt: string;
   repoSource: string;
   activeZone: StudioZoneId | null;
@@ -115,6 +117,7 @@ export default function VoxelStudioHub({
   benchmarks,
   notes,
   repos,
+  protocolEntries = [],
   syncedAt,
   repoSource,
   activeZone,
@@ -127,8 +130,8 @@ export default function VoxelStudioHub({
   const engineRef = useRef<VoxelAtelierEngine | null>(null);
 
   const manifest = useMemo(
-    () => buildAtelierManifest({ works, artifacts, benchmarks, notes, repos }),
-    [works, artifacts, benchmarks, notes, repos]
+    () => buildAtelierManifest({ works, artifacts, benchmarks, notes, repos, protocolEntries }),
+    [works, artifacts, benchmarks, notes, repos, protocolEntries]
   );
 
   // 3D Camera Focus (overview vs any of the 4 stations) — independent from full-screen modal!

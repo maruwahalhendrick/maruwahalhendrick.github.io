@@ -23,11 +23,19 @@ import AboutPage from './pages/AboutPage';
 import { WORKS } from './data/works';
 import { ARTIFACTS } from './data/artifacts';
 import { BENCHMARK_MODELS } from './data/benchmarks';
-import githubPayloadRaw from './generated/github-repos.json';
+import { LAB_NOTES } from './data/notes';
+import atelierSyncRaw from './generated/atelier-sync.json';
+import { hydrateAtelierFromSync } from './protocol/adapter';
+import type { AtelierSyncPayload } from './protocol/types';
 import type { StudioZoneId } from './voxel/types';
-import type { SyncedGithubPayload, WorkItem } from './types/content';
+import type { WorkItem } from './types/content';
 
-const githubPayload = githubPayloadRaw as SyncedGithubPayload;
+const hydrated = hydrateAtelierFromSync({
+  syncPayload: atelierSyncRaw as AtelierSyncPayload,
+  baseWorks: WORKS,
+  baseNotes: LAB_NOTES,
+  baseArtifacts: ARTIFACTS,
+});
 
 function AppShell() {
   const { lang } = useLang();
@@ -138,7 +146,7 @@ function AppShell() {
   );
 
   const drawerRepo = drawerWork?.repoName
-    ? githubPayload.repos.find((r) => r.name === drawerWork.repoName)
+    ? hydrated.repos.find((r) => r.name === drawerWork.repoName)
     : undefined;
 
   return (
@@ -156,8 +164,8 @@ function AppShell() {
       <CommandPalette
         isOpen={paletteOpen}
         onClose={handleClosePalette}
-        works={WORKS}
-        artifacts={ARTIFACTS}
+        works={hydrated.works}
+        artifacts={hydrated.artifacts}
         lang={lang}
         onNavigate={handleNavigate}
       />
@@ -175,9 +183,13 @@ function AppShell() {
             path="/"
             element={
               <HomePage
-                repos={githubPayload.repos}
-                syncedAt={githubPayload.syncedAt}
-                repoSource={githubPayload.source}
+                works={hydrated.works}
+                artifacts={hydrated.artifacts}
+                notes={hydrated.notes}
+                repos={hydrated.repos}
+                protocolEntries={hydrated.protocolEntries}
+                syncedAt={hydrated.syncedAt}
+                repoSource={hydrated.source}
                 activeZone={activeStudioZone}
                 onChangeZone={setActiveStudioZone}
                 onQuickInspect={handleOpenDrawer}
@@ -191,23 +203,23 @@ function AppShell() {
             element={
               <WorkDetailPage
                 lang={lang}
-                works={WORKS}
-                repos={githubPayload.repos}
+                works={hydrated.works}
+                repos={hydrated.repos}
                 benchmarks={BENCHMARK_MODELS}
               />
             }
           />
           <Route
             path="/artifacts/:slug"
-            element={<ArtifactViewerPage lang={lang} artifacts={ARTIFACTS} />}
+            element={<ArtifactViewerPage lang={lang} artifacts={hydrated.artifacts} />}
           />
           <Route
             path="/about"
             element={
               <AboutPage
                 lang={lang}
-                repos={githubPayload.repos}
-                syncedAt={githubPayload.syncedAt}
+                repos={hydrated.repos}
+                syncedAt={hydrated.syncedAt}
               />
             }
           />

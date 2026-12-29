@@ -6,6 +6,7 @@ import { Flip } from 'gsap/Flip';
 import ReadingScrubber from '../components/ReadingScrubber';
 import BenchmarkExplorer from '../components/BenchmarkExplorer';
 import NemotronCompareExplorer from '../components/NemotronCompareExplorer';
+import ProtocolVisualizer from '../components/ProtocolVisualizer';
 import {
   BenchmarkModelRow,
   Lang,
@@ -576,6 +577,11 @@ export default function WorkDetailPage({
           </section>
           );
         })}
+
+        {/* Generic Protocol Visualizations (auto-rendered from repo atelier.json!) */}
+        {work.protocolVisualizations && work.protocolVisualizations.length > 0 && (
+          <ProtocolVisualizer visualizations={work.protocolVisualizations} lang={lang} />
+        )}
 
         {/* Benchmark Explorer for specific works */}
         {(work.slug === 'edge-llm-thinkpad-benchmark' || work.slug === 'lfm3-pi-tek-study') && (

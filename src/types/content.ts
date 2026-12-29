@@ -1,3 +1,6 @@
+import type { ProtocolVisualization } from '../protocol/types';
+import type { ArchiveTierId, StudioZoneId } from '../voxel/types';
+
 export type Lang = 'en' | 'id';
 
 export type WorkCategory = 'paper' | 'project' | 'interactive';
@@ -60,6 +63,9 @@ export interface WorkItem {
     | 'nemotron-gemini'
     | 'astrolabe-grid';
   sections: DepthSection[];
+  protocolVisualizations?: ProtocolVisualization[];
+  protocolShelfTier?: ArchiveTierId;
+  protocolStation?: StudioZoneId;
 }
 
 export interface ArtifactItem {

@@ -15,6 +15,7 @@ import type {
   SyncedRepo,
   WorkItem,
 } from '../types/content';
+import type { SyncedProtocolEntry } from '../protocol/types';
 
 const TIER_LABELS: Record<ArchiveTierId, BilingualText> = {
   0: { en: 'Open R&D Studies & Benchmarks', id: 'Studi Riset & Benchmark Terbuka' },
@@ -170,8 +171,9 @@ export function buildAtelierManifest(input: {
   benchmarks: BenchmarkModelRow[];
   notes: LabNote[];
   repos: SyncedRepo[];
+  protocolEntries?: SyncedProtocolEntry[];
 }): AtelierManifest {
-  const { works, artifacts, benchmarks, notes, repos } = input;
+  const { works, artifacts, benchmarks, notes, repos, protocolEntries = [] } = input;
 
   const tierBuckets: Record<ArchiveTierId, BookRecord[]> = {
     0: [],
@@ -180,23 +182,26 @@ export function buildAtelierManifest(input: {
     3: [],
   };
 
-  // Track which repos are already represented as flagship works on Tier 0
+  // Track which repos are already represented as flagship works or protocol works
   const flagshipRepoNames = new Set<string>();
+  const tierCounters: Record<ArchiveTierId, number> = { 0: 0, 1: 0, 2: 0, 3: 0 };
 
-  // 1. Place all curated Open R&D Works on Tier 0 (Top Archival Shelf)
-  works.forEach((w, idx) => {
+  // 1. Place all curated & protocol-defined Works onto their declared shelfTier (default Tier 0)
+  works.forEach((w) => {
     if (w.repoName) flagshipRepoNames.add(w.repoName);
-    const dims = deterministicBookDimensions(w.slug, 0, true);
+    const tier: ArchiveTierId = w.protocolShelfTier ?? 0;
+    tierCounters[tier] += 1;
+    const dims = deterministicBookDimensions(w.slug, tier, tier === 0);
     const metrics: BookMetric[] = w.keyMetrics.slice(0, 4).map((m) => ({
       label: m.label,
       value: m.value,
     }));
 
-    tierBuckets[0].push({
+    tierBuckets[tier].push({
       id: `work:${w.slug}`,
-      code: `${TIER_CODES[0]}-${String(idx + 1).padStart(2, '0')}`,
-      tier: 0,
-      tierLabel: TIER_LABELS[0],
+      code: `${TIER_CODES[tier]}-${String(tierCounters[tier]).padStart(2, '0')}`,
+      tier,
+      tierLabel: TIER_LABELS[tier],
       kind: 'work',
       title: w.title,
       subtitle: w.subtitle,
@@ -210,7 +215,7 @@ export function buildAtelierManifest(input: {
       width: dims.width,
       height: dims.height,
       depth: ATELIER_PARAMS.shelf.bookDepth,
-      diagramKind: pickDiagramKind(w.slug, 0),
+      diagramKind: pickDiagramKind(w.slug, tier),
       workSlug: w.slug,
       artifactSlug: w.artifactSlug,
       repoUrl: w.repoUrl || 'https://github.com/maruwahalhendrick',
@@ -219,11 +224,8 @@ export function buildAtelierManifest(input: {
     });
   });
 
-  // 2. Deterministically sort & place ALL live synced GitHub repos across Tiers 1-3
-  //    (Skip repos already represented on Tier 0 as flagship studies except pi-tek-edge-agent source mirror if desired;
-  //     here we include every non-flagship repo so all 19 GitHub repos are directly reachable on the 3D shelf!)
+  // 2. Deterministically sort & place ALL remaining live synced GitHub repos across Tiers 1-3
   const sortedRepos = [...repos].sort((a, b) => b.updatedAt.localeCompare(a.updatedAt));
-  const tierCounters: Record<ArchiveTierId, number> = { 0: works.length, 1: 0, 2: 0, 3: 0 };
 
   for (const repo of sortedRepos) {
     if (flagshipRepoNames.has(repo.name)) {
@@ -361,6 +363,20 @@ export function buildAtelierManifest(input: {
       accentHex: '#DFBA78',
     },
   ];
+
+  // Append any extra ThinkPad telemetry pages declared in remote `atelier.json` manifests!
+  for (const entry of protocolEntries) {
+    const lines = entry.manifest?.telemetry?.thinkpadLines;
+    if (entry.manifest && lines && lines.length > 0) {
+      thinkpadPages.push({
+        id: `proto-${entry.manifest.slug}`,
+        kicker: `ATELIER/V1 // ${entry.repo.name.toUpperCase()}`,
+        title: entry.manifest.title.en.toUpperCase().slice(0, 32),
+        lines: lines.slice(0, 5),
+        accentHex: '#27E084',
+      });
+    }
+  }
 
   return {
     tiers,

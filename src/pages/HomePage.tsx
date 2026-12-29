@@ -2,15 +2,17 @@ import { useCallback } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useLang } from '../context/LangContext';
 import VoxelStudioHub from '../components/VoxelStudioHub';
-import { WORKS } from '../data/works';
 import { BENCHMARK_MODELS } from '../data/benchmarks';
-import { ARTIFACTS } from '../data/artifacts';
-import { LAB_NOTES } from '../data/notes';
+import type { SyncedProtocolEntry } from '../protocol/types';
 import type { StudioZoneId } from '../voxel/types';
-import type { SyncedRepo, WorkItem } from '../types/content';
+import type { ArtifactItem, LabNote, SyncedRepo, WorkItem } from '../types/content';
 
 export default function HomePage({
+  works,
+  artifacts,
+  notes,
   repos,
+  protocolEntries,
   syncedAt,
   repoSource,
   activeZone,
@@ -19,7 +21,11 @@ export default function HomePage({
   onOpenWork,
   onOpenArtifact,
 }: {
+  works: WorkItem[];
+  artifacts: ArtifactItem[];
+  notes: LabNote[];
   repos: SyncedRepo[];
+  protocolEntries: SyncedProtocolEntry[];
   syncedAt: string;
   repoSource: string;
   activeZone: StudioZoneId | null;
@@ -49,11 +55,12 @@ export default function HomePage({
     <div className="mh-home-page">
       <VoxelStudioHub
         lang={lang}
-        works={WORKS}
-        artifacts={ARTIFACTS}
+        works={works}
+        artifacts={artifacts}
         benchmarks={BENCHMARK_MODELS}
-        notes={LAB_NOTES}
+        notes={notes}
         repos={repos}
+        protocolEntries={protocolEntries}
         syncedAt={syncedAt}
         repoSource={repoSource}
         activeZone={activeZone}
