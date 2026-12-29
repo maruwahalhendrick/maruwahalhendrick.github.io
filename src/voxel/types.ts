@@ -3,7 +3,6 @@ import type { Lang } from '../types/content';
 
 export type StudioZoneId = 'archive' | 'papers' | 'thinkpad' | 'harness';
 export type CameraFocusId = 'overview' | StudioZoneId;
-export type RenderMode = 'retro' | 'hd2d' | 'sharp';
 export type FpsCap = 24 | 30 | 60;
 export type ArchiveTierId = 0 | 1 | 2 | 3;
 

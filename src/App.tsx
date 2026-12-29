@@ -1,25 +1,14 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
-import { useGSAP } from '@gsap/react';
-import gsap from 'gsap';
+import { lazy, Suspense, useCallback, useEffect, useState } from 'react';
 import { HashRouter, Routes, Route, Navigate, useLocation, useNavigate } from 'react-router-dom';
-import { Theme } from '@astryxdesign/core';
-import { neutralTheme } from '@astryxdesign/theme-neutral/built';
-import '@astryxdesign/core/astryx.css';
-import '@astryxdesign/theme-neutral/theme.css';
-import './styles/maruwahal-theme.css';
-import './styles/shell.css';
-import './styles/pages.css';
-import './styles/spatial.css';
+import './styles/theme.css';
 import './styles/studio.css';
+import './styles/pages.css';
 import { LangProvider, useLang } from './context/LangContext';
 import TopNav from './components/TopNav';
 import CommandPalette from './components/CommandPalette';
 import SpecimenDrawer from './components/SpecimenDrawer';
 import { TextureOverlay } from './components/TextureOverlay';
 import HomePage from './pages/HomePage';
-import WorkDetailPage from './pages/WorkDetailPage';
-import ArtifactViewerPage from './pages/ArtifactViewerPage';
-import AboutPage from './pages/AboutPage';
 import { WORKS } from './data/works';
 import { ARTIFACTS } from './data/artifacts';
 import { BENCHMARK_MODELS } from './data/benchmarks';
@@ -29,6 +18,10 @@ import { hydrateAtelierFromSync } from './protocol/adapter';
 import type { AtelierSyncPayload } from './protocol/types';
 import type { StudioZoneId } from './voxel/types';
 import type { WorkItem } from './types/content';
+
+const WorkDetailPage = lazy(() => import('./pages/WorkDetailPage'));
+const ArtifactViewerPage = lazy(() => import('./pages/ArtifactViewerPage'));
+const AboutPage = lazy(() => import('./pages/AboutPage'));
 
 const hydrated = hydrateAtelierFromSync({
   syncPayload: atelierSyncRaw as AtelierSyncPayload,
@@ -44,7 +37,6 @@ function AppShell() {
   const [activeStudioZone, setActiveStudioZone] = useState<StudioZoneId | null>(null);
   const location = useLocation();
   const navigate = useNavigate();
-  const prevPathRef = useRef<string>(location.pathname);
 
   // Scroll to top on route change
   useEffect(() => {
@@ -72,22 +64,6 @@ function AppShell() {
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
   }, [paletteOpen]);
-
-  // Subtle GSAP route transition
-  useGSAP(
-    () => {
-      if (prevPathRef.current === location.pathname) return;
-      prevPathRef.current = location.pathname;
-      const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-      if (reduced) return;
-      gsap.fromTo(
-        '.mh-route-wrap',
-        { opacity: 0.4, y: 12 },
-        { opacity: 1, y: 0, duration: 0.32, ease: 'power2.out' }
-      );
-    },
-    { dependencies: [location.pathname] }
-  );
 
   const handleOpenDrawer = useCallback((work: WorkItem) => {
     setDrawerWork(work);
@@ -178,7 +154,8 @@ function AppShell() {
         onOpenArtifact={handleOpenArtifact}
       />
       <main id="main-content" className="mh-route-wrap">
-        <Routes location={location} key={location.pathname}>
+        <Suspense fallback={null}>
+          <Routes location={location} key={location.pathname}>
           <Route
             path="/"
             element={
@@ -223,8 +200,9 @@ function AppShell() {
               />
             }
           />
-          <Route path="*" element={<Navigate to="/" replace />} />
-        </Routes>
+            <Route path="*" element={<Navigate to="/" replace />} />
+          </Routes>
+        </Suspense>
       </main>
     </div>
   );
@@ -232,12 +210,10 @@ function AppShell() {
 
 export default function App() {
   return (
-    <Theme theme={neutralTheme} mode="light">
-      <HashRouter>
-        <LangProvider>
-          <AppShell />
-        </LangProvider>
-      </HashRouter>
-    </Theme>
+    <HashRouter>
+      <LangProvider>
+        <AppShell />
+      </LangProvider>
+    </HashRouter>
   );
 }

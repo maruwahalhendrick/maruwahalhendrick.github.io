@@ -76,27 +76,33 @@ export function createThinkPadMug(
 
   kit.addBox(tp, 0.62, 0.04, 0.44, 0, 0.02, 0, palette.thinkpadBody, { shininess: 48 });
 
-  // 36 physical voxel keys (4 rows x 9 columns)
-  const keys: { mesh: THREE.Mesh; baseY: number }[] = [];
+  // 36 physical voxel keys batched into 1 InstancedMesh draw call (36x fewer draw calls!)
+  const keyInst = new THREE.InstancedMesh(
+    kit.unitBox,
+    kit.getMaterial(palette.thinkpadKey, { shininess: 30 }),
+    36
+  );
+  keyInst.userData.dynamic = true;
+  keyInst.castShadow = true;
+  keyInst.receiveShadow = true;
+  const keyMeta: { x: number; z: number }[] = [];
+  const tmpMat = new THREE.Matrix4();
+  const tmpPos = new THREE.Vector3();
+  const tmpQuat = new THREE.Quaternion();
+  const tmpScale = new THREE.Vector3(0.048, 0.016, 0.044);
   for (let r = 0; r < 4; r++) {
     for (let c = 0; c < 9; c++) {
+      const idx = r * 9 + c;
       const kx = -0.23 + c * 0.058;
       const kz = -0.10 + r * 0.056;
-      const isSpace = r === 0 && c >= 3 && c <= 5;
-      const km = kit.addBox(
-        tp,
-        0.048,
-        0.016,
-        0.044,
-        kx,
-        0.045,
-        kz,
-        isSpace ? palette.thinkpadSpace : palette.thinkpadKey,
-        { shininess: 30 }
-      );
-      keys.push({ mesh: km, baseY: 0.045 });
+      keyMeta.push({ x: kx, z: kz });
+      tmpPos.set(kx, 0.045, kz);
+      tmpMat.compose(tmpPos, tmpQuat, tmpScale);
+      keyInst.setMatrixAt(idx, tmpMat);
     }
   }
+  keyInst.instanceMatrix.needsUpdate = true;
+  tp.add(keyInst);
 
   // Iconic Glowing Red TrackPoint
   kit.addBox(tp, 0.032, 0.022, 0.032, 0, 0.055, 0.01, palette.trackpointRed, {
@@ -117,8 +123,8 @@ export function createThinkPadMug(
     emissiveIntensity: 0.9,
   });
 
-  // Live 12 Hz Terminal Screen facing -Z (toward Warrior)
-  const screenTex = kit.createCanvasTexture(384, 240);
+  // Live 12 Hz 3x HiDPI Vector Terminal Screen facing -Z (toward Warrior)
+  const screenTex = kit.createCanvasTexture(384, 240, 3);
   const screenGeo = kit.trackGeometry(new THREE.PlaneGeometry(0.55, 0.35));
   const screenMat = kit.trackMaterial(new THREE.MeshBasicMaterial({ map: screenTex.texture }));
   const scrPlane = new THREE.Mesh(screenGeo, screenMat);
@@ -143,17 +149,22 @@ export function createThinkPadMug(
   kit.addBox(mug, 0.028, 0.08, 0.032, 0.11, 0.09, 0, 0xe0dace);
   kit.addBox(mug, 0.05, 0.028, 0.032, 0.095, 0.05, 0, 0xe0dace);
 
-  const steams: { mesh: THREE.Mesh; phase: number }[] = [];
+  const steamInst = new THREE.InstancedMesh(
+    kit.unitBox,
+    kit.getMaterial(0xf8f4ec, { emissive: 0xf8f4ec, emissiveIntensity: 0.35, opacity: 0.45, castShadow: false, receiveShadow: false }),
+    6
+  );
+  steamInst.userData.dynamic = true;
+  steamInst.castShadow = false;
+  steamInst.receiveShadow = false;
+  const steamScale = new THREE.Vector3();
   for (let i = 0; i < 6; i++) {
-    const s = kit.addBox(mug, 0.036, 0.036, 0.036, (i % 2 - 0.5) * 0.05, 0.22 + i * 0.06, 0, 0xf8f4ec, {
-      emissive: 0xf8f4ec,
-      emissiveIntensity: 0.35,
-      opacity: 0.45,
-      castShadow: false,
-      receiveShadow: false,
-    });
-    steams.push({ mesh: s, phase: i * 1.05 });
+    tmpPos.set((i % 2 - 0.5) * 0.05, 0.22 + i * 0.06, 0);
+    tmpMat.compose(tmpPos, tmpQuat, steamScale.set(0.036, 0.036, 0.036));
+    steamInst.setMatrixAt(i, tmpMat);
   }
+  steamInst.instanceMatrix.needsUpdate = true;
+  mug.add(steamInst);
 
   const hitMesh = kit.createAutoHitbox(group, 'thinkpad', [0.06, 0.06, 0.06]);
 
@@ -194,24 +205,29 @@ export function createThinkPadMug(
         screenTex.texture.needsUpdate = true;
       }
 
-      const activeKey = Math.floor(elapsed * 10.5) % keys.length;
+      const activeKey = Math.floor(elapsed * 10.5) % keyMeta.length;
       const typingActive = ctx.motionEnabled && (ctx.activeZone === 'overview' || ctx.activeZone === 'thinkpad');
-      for (let i = 0; i < keys.length; i++) {
-        keys[i].mesh.position.y =
-          typingActive && (i === activeKey || i === (activeKey + 7) % keys.length)
-            ? keys[i].baseY - 0.007
-            : keys[i].baseY;
+      for (let i = 0; i < keyMeta.length; i++) {
+        const y =
+          typingActive && (i === activeKey || i === (activeKey + 7) % keyMeta.length)
+            ? 0.038
+            : 0.045;
+        tmpPos.set(keyMeta[i].x, y, keyMeta[i].z);
+        tmpMat.compose(tmpPos, tmpQuat, tmpScale);
+        keyInst.setMatrixAt(i, tmpMat);
       }
+      keyInst.instanceMatrix.needsUpdate = true;
 
       if (ctx.motionEnabled) {
-        for (const st of steams) {
-          const cycle = (elapsed * 0.42 + st.phase * 0.16) % 1;
-          st.mesh.position.y = 0.20 + cycle * 0.32;
-          st.mesh.position.x = Math.sin(elapsed * 1.9 + st.phase) * 0.032;
-          st.mesh.position.z = Math.cos(elapsed * 1.5 + st.phase) * 0.022;
+        for (let i = 0; i < 6; i++) {
+          const ph = i * 1.05;
+          const cycle = (elapsed * 0.42 + ph * 0.16) % 1;
           const sc = 0.034 * (1 - cycle * 0.55);
-          st.mesh.scale.set(sc, sc, sc);
+          tmpPos.set(Math.sin(elapsed * 1.9 + ph) * 0.032, 0.2 + cycle * 0.32, Math.cos(elapsed * 1.5 + ph) * 0.022);
+          tmpMat.compose(tmpPos, tmpQuat, steamScale.set(sc, sc, sc));
+          steamInst.setMatrixAt(i, tmpMat);
         }
+        steamInst.instanceMatrix.needsUpdate = true;
       }
     },
     dispose() {},

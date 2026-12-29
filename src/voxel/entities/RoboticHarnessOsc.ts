@@ -93,20 +93,25 @@ export function createRoboticHarnessOsc(kit: VoxelKit): VoxelEntity {
   kit.addBox(base, 0.18, 0.12, 0.18, 0, 0.18, 0, 0x687278, { metal: true });
 
   const j0 = new THREE.Group();
+  j0.userData.dynamic = true;
   j0.position.set(0, 0.22, 0);
   base.add(j0);
   kit.addBox(j0, 0.15, 0.15, 0.16, 0, 0, 0, 0x485056, { metal: true });
   kit.addBox(j0, 0.07, 0.07, 0.03, 0, 0, 0.09, palette.brassHi, { metal: true });
 
   const link1 = new THREE.Group();
+  link1.userData.dynamic = true;
   link1.rotation.z = -0.25;
   j0.add(link1);
   kit.addBox(link1, 0.11, 0.48, 0.10, 0, 0.24, 0, 0x687278, { metal: true });
   kit.addBox(link1, 0.04, 0.36, 0.04, -0.07, 0.22, 0, 0x949ea4, { metal: true });
 
   const j1 = new THREE.Group();
+  j1.userData.dynamic = true;
   j1.position.set(0, 0.48, 0);
   link1.add(j1);
+  kit.bakeStatic(link1);
+  kit.bakeStatic(j0);
 
   // 8-tooth Spinning Golden Gear
   const bigGear = new THREE.Group();
@@ -120,6 +125,7 @@ export function createRoboticHarnessOsc(kit: VoxelKit): VoxelEntity {
     });
   }
   kit.addBox(bigGear, 0.08, 0.08, 0.03, 0, 0, 0.02, 0x485056, { metal: true });
+  kit.bakeStatic(bigGear);
 
   const link2 = new THREE.Group();
   link2.rotation.z = 1.15;
@@ -142,14 +148,16 @@ export function createRoboticHarnessOsc(kit: VoxelKit): VoxelEntity {
 
   const clawL = new THREE.Group();
   clawL.position.set(-0.04, 0.28, 0);
-  kit.addBox(clawL, 0.035, 0.14, 0.04, -0.04, 0.07, 0, 0x949ea4, { metal: true });
-  kit.addBox(clawL, 0.03, 0.10, 0.035, -0.01, 0.16, 0, 0x485056, { metal: true });
+  kit.addBox(clawL, 0.035, 0.14, 0.04, -0.04, 0.07, 0, 0x949ea4, { metal: true, castShadow: false });
+  kit.addBox(clawL, 0.03, 0.10, 0.035, -0.01, 0.16, 0, 0x485056, { metal: true, castShadow: false });
+  kit.bakeStatic(clawL);
   wrist.add(clawL);
 
   const clawR = new THREE.Group();
   clawR.position.set(0.04, 0.28, 0);
-  kit.addBox(clawR, 0.035, 0.14, 0.04, 0.04, 0.07, 0, 0x949ea4, { metal: true });
-  kit.addBox(clawR, 0.03, 0.10, 0.035, 0.01, 0.16, 0, 0x485056, { metal: true });
+  kit.addBox(clawR, 0.035, 0.14, 0.04, 0.04, 0.07, 0, 0x949ea4, { metal: true, castShadow: false });
+  kit.addBox(clawR, 0.03, 0.10, 0.035, 0.01, 0.16, 0, 0x485056, { metal: true, castShadow: false });
+  kit.bakeStatic(clawR);
   wrist.add(clawR);
 
   // 2. Vintage Cream-Grey CRT Oscilloscope (Front-Right of Desk)
@@ -172,9 +180,9 @@ export function createRoboticHarnessOsc(kit: VoxelKit): VoxelEntity {
   kit.addBox(osc, 0.025, 0.025, 0.02, 0.24, 0.16, 0.225, 0x56ff98, { emissive: 0x40f88e, emissiveIntensity: 1.5 });
   kit.addBox(osc, 0.025, 0.025, 0.02, 0.24, 0.11, 0.225, 0x56ff98, { emissive: 0x40f88e, emissiveIntensity: 1.2 });
 
-  // Bezel & Live CRT Screen
+  // Bezel & Live 3x HiDPI Vector CRT Screen
   kit.addBox(osc, 0.32, 0.28, 0.02, -0.11, 0.22, 0.212, palette.crtBezel);
-  const oscTex = kit.createCanvasTexture(192, 160);
+  const oscTex = kit.createCanvasTexture(192, 160, 3);
   const oscGeo = kit.trackGeometry(new THREE.PlaneGeometry(0.28, 0.24));
   const oscMat = kit.trackMaterial(new THREE.MeshBasicMaterial({ map: oscTex.texture }));
   const crtPlane = new THREE.Mesh(oscGeo, oscMat);
@@ -210,11 +218,11 @@ export function createRoboticHarnessOsc(kit: VoxelKit): VoxelEntity {
     },
     getCameraAnchor(): CameraAnchor {
       group.updateMatrixWorld(true);
-      const center = new THREE.Vector3(-0.08, 0.36, 0.18).applyMatrix4(group.matrixWorld);
+      const center = new THREE.Vector3(-0.02, 0.36, 0.22).applyMatrix4(group.matrixWorld);
       return {
-        pos: center.clone().add(new THREE.Vector3(-0.32, 0.44, 1.58)),
-        look: center.clone().add(new THREE.Vector3(0.0, -0.02, -0.06)),
-        fov: 38,
+        pos: center.clone().add(new THREE.Vector3(-0.48, 0.58, 2.24)),
+        look: center.clone().add(new THREE.Vector3(-0.04, 0.0, -0.04)),
+        fov: 42,
       };
     },
     update(dt: number, elapsed: number, ctx: EntityUpdateContext) {

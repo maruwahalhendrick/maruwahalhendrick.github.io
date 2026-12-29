@@ -1,6 +1,4 @@
-import { useCallback, useEffect, useRef } from 'react';
-import { useGSAP } from '@gsap/react';
-import gsap from 'gsap';
+import { useCallback, useEffect } from 'react';
 import type { Lang, WorkItem, SyncedRepo } from '../types/content';
 import { UI_COPY } from '../data/i18n';
 
@@ -35,34 +33,6 @@ export default function SpecimenDrawer({
   onOpenWork,
   onOpenArtifact,
 }: Props) {
-  const drawerRef = useRef<HTMLDivElement>(null);
-  const backdropRef = useRef<HTMLDivElement>(null);
-
-  // GSAP slide-in from right on every work open (Emil drawer timing: crisp 240ms ease-out)
-  useGSAP(
-    () => {
-      if (!work || !drawerRef.current || !backdropRef.current) return;
-      const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-      if (reduced) {
-        gsap.set(backdropRef.current, { opacity: 1 });
-        gsap.set(drawerRef.current, { xPercent: 0 });
-        return;
-      }
-      const tl = gsap.timeline();
-      tl.fromTo(
-        backdropRef.current,
-        { opacity: 0 },
-        { opacity: 1, duration: 0.18, ease: 'power2.out' }
-      ).fromTo(
-        drawerRef.current,
-        { xPercent: 100 },
-        { xPercent: 0, duration: 0.26, ease: 'power3.out' },
-        0
-      );
-    },
-    { dependencies: [work?.slug] }
-  );
-
   const handleKey = useCallback(
     (e: KeyboardEvent) => {
       if (e.key === 'Escape') {
@@ -87,8 +57,8 @@ export default function SpecimenDrawer({
 
   return (
     <>
-      <div ref={backdropRef} className="mh-drawer-backdrop" onClick={handleCloseClick} />
-      <div ref={drawerRef} className="mh-drawer">
+      <div className="mh-drawer-backdrop" onClick={handleCloseClick} />
+      <div className="mh-drawer">
         <button type="button" className="mh-drawer-close" onClick={handleCloseClick} aria-label="Close drawer">
           {icons.close}
         </button>

@@ -8,17 +8,7 @@ import { createArchiveShelf, type ArchiveShelfEntity } from './entities/ArchiveS
 import { createFieldLogbookLamp, type FieldLogbookEntity } from './entities/FieldLogbookLamp';
 import { createThinkPadMug } from './entities/ThinkPadMug';
 import { createRoboticHarnessOsc } from './entities/RoboticHarnessOsc';
-import type {
-  AtelierManifest,
-  BookRecord,
-  CameraAnchor,
-  CameraFocusId,
-  EntityUpdateContext,
-  FpsCap,
-  RenderMode,
-  StudioZoneId,
-  VoxelEntity,
-} from './types';
+import type { AtelierManifest, BookRecord, CameraAnchor, CameraFocusId, FpsCap, StudioZoneId, VoxelEntity } from './types';
 import type { Lang } from '../types/content';
 
 export interface HoverTelemetry {
@@ -46,77 +36,60 @@ export interface VoxelEngineState {
   lampOn: boolean;
   motionEnabled: boolean;
   freeOrbit: boolean;
-  renderMode: RenderMode;
   fpsCap: FpsCap;
   lang: Lang;
 }
 
 export class VoxelAtelierEngine {
   private readonly container: HTMLElement;
-  private readonly manifest: AtelierManifest;
   private readonly callbacks: VoxelEngineCallbacks;
-  private readonly kit: VoxelKit;
-
-  private readonly scene: THREE.Scene;
+  private readonly kit = new VoxelKit();
+  private readonly scene = new THREE.Scene();
   private readonly camera: THREE.PerspectiveCamera;
   private readonly renderer: THREE.WebGLRenderer;
-
   private readonly entities: VoxelEntity[] = [];
   private readonly zoneEntities = new Map<StudioZoneId, VoxelEntity>();
   private readonly archiveShelf: ArchiveShelfEntity;
   private readonly fieldLogbook: FieldLogbookEntity;
   private readonly allHitMeshes: THREE.Object3D[] = [];
-
   private readonly raycaster = new THREE.Raycaster();
-  private readonly pointerNdc = new THREE.Vector2(0, 0);
+  private readonly ndc = new THREE.Vector2();
 
   private state: VoxelEngineState;
   private disposed = false;
   private rafId: number | null = null;
-  private lastRafTime = 0;
+  private lastRaf = 0;
   private frameAccum = 0;
   private elapsed = 0;
-  private textureAccum = 0;
+  private texAccum = 0;
 
-  // Camera transition state (Quadratic Bezier curve)
-  private camStartPos = new THREE.Vector3();
-  private camCtrlPos = new THREE.Vector3();
-  private camEndPos = new THREE.Vector3();
-  private camStartLook = new THREE.Vector3();
-  private camEndLook = new THREE.Vector3();
-  private camStartFov = 43;
-  private camEndFov = 43;
+  private camStart = new THREE.Vector3();
+  private camCtrl = new THREE.Vector3();
+  private camEnd = new THREE.Vector3();
+  private lookStart = new THREE.Vector3();
+  private lookEnd = new THREE.Vector3();
+  private camPos = new THREE.Vector3();
+  private camLook = new THREE.Vector3();
+  private fovStart = 38;
+  private fovEnd = 38;
   private camT = 1;
-  private camCurrentPos = new THREE.Vector3();
-  private camCurrentLook = new THREE.Vector3();
 
-  // Smooth Free Orbit spherical state (derived from current camera on entry!)
   private orbitTarget = new THREE.Vector3();
   private orbitYaw = 0;
-  private orbitPitch = 0.35;
+  private orbitPitch = 0.3;
   private orbitDist = 4.2;
-  private isDraggingOrbit = false;
+  private dragging = false;
   private dragMoved = false;
-  private pointerDownOnCanvas = false;
-  private lastPointerX = 0;
-  private lastPointerY = 0;
-
-  // Pointer parallax & hover cache
+  private downOnCanvas = false;
+  private lastX = 0;
+  private lastY = 0;
   private parallaxX = 0;
   private parallaxY = 0;
   private lastHoverKey = '';
 
-  constructor(
-    container: HTMLElement,
-    manifest: AtelierManifest,
-    initialState: Partial<VoxelEngineState>,
-    callbacks: VoxelEngineCallbacks = {}
-  ) {
+  constructor(container: HTMLElement, manifest: AtelierManifest, initial: Partial<VoxelEngineState>, callbacks: VoxelEngineCallbacks = {}) {
     this.container = container;
-    this.manifest = manifest;
     this.callbacks = callbacks;
-    this.kit = new VoxelKit();
-
     this.state = {
       activeZone: 'overview',
       activeBookId: null,
@@ -126,27 +99,17 @@ export class VoxelAtelierEngine {
       lampOn: ATELIER_PARAMS.defaults.lampOn,
       motionEnabled: ATELIER_PARAMS.defaults.motionEnabled,
       freeOrbit: false,
-      renderMode: ATELIER_PARAMS.defaults.renderMode,
       fpsCap: ATELIER_PARAMS.defaults.fpsCap,
       lang: 'en',
-      ...initialState,
+      ...initial,
     };
 
-    // 1. Scene & Sunlit Atelier Atmosphere
-    this.scene = new THREE.Scene();
     this.scene.background = new THREE.Color(ATELIER_PARAMS.palette.sky);
     this.scene.fog = new THREE.Fog(ATELIER_PARAMS.palette.fog, 8.5, 19.5);
+    this.camera = new THREE.PerspectiveCamera(ATELIER_PARAMS.camera.overview.fov, Math.max(1, container.clientWidth) / Math.max(1, container.clientHeight), 0.1, 40);
 
-    const w = Math.max(1, container.clientWidth);
-    const h = Math.max(1, container.clientHeight);
-    this.camera = new THREE.PerspectiveCamera(ATELIER_PARAMS.camera.overview.fov, w / h, 0.1, 40);
-
-    // 2. Renderer (lightweight, crisp shadows, hardware-friendly on ThinkPad E430)
-    this.renderer = new THREE.WebGLRenderer({
-      antialias: this.state.renderMode === 'sharp',
-      powerPreference: 'default',
-      alpha: false,
-    });
+    this.renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'default' });
+    this.kit.maxAnisotropy = Math.min(8, this.renderer.capabilities.getMaxAnisotropy());
     this.renderer.shadowMap.enabled = true;
     this.renderer.shadowMap.type = THREE.BasicShadowMap;
     this.renderer.outputColorSpace = THREE.SRGBColorSpace;
@@ -156,449 +119,260 @@ export class VoxelAtelierEngine {
     this.renderer.domElement.setAttribute('aria-label', 'Interactive 3D Open R&D Atelier');
     container.appendChild(this.renderer.domElement);
 
-    // 3. Reference-Grade Sunlit Warm Atelier Lighting
-    const hemiLight = new THREE.HemisphereLight(0xfff3dc, 0x6e4e34, 0.74);
-    this.scene.add(hemiLight);
+    // Sunlit Warm Atelier Lighting
+    this.scene.add(new THREE.HemisphereLight(0xfff3dc, 0x6e4e34, 0.74));
+    const sun = new THREE.DirectionalLight(0xffe7ba, 1.08);
+    sun.position.set(3.2, 4.2, -3.5);
+    sun.castShadow = true;
+    sun.shadow.mapSize.set(1024, 1024);
+    Object.assign(sun.shadow.camera, { near: 0.5, far: 14, left: -4.5, right: 4.5, top: 4.5, bottom: -4.5 });
+    sun.shadow.bias = -0.002;
+    this.scene.add(sun);
+    const fill = new THREE.DirectionalLight(0xffe4c0, 0.42);
+    fill.position.set(-1.2, 2.4, 3.8);
+    this.scene.add(fill);
 
-    // Warm sunlight streaming from arched window (back-right -> front-left)
-    const sunLight = new THREE.DirectionalLight(0xffe7ba, 1.08);
-    sunLight.position.set(3.2, 4.2, -3.5);
-    sunLight.castShadow = true;
-    sunLight.shadow.mapSize.set(1024, 1024);
-    sunLight.shadow.camera.near = 0.5;
-    sunLight.shadow.camera.far = 14;
-    sunLight.shadow.camera.left = -4.5;
-    sunLight.shadow.camera.right = 4.5;
-    sunLight.shadow.camera.top = 4.5;
-    sunLight.shadow.camera.bottom = -4.5;
-    sunLight.shadow.bias = -0.002;
-    this.scene.add(sunLight);
-
-    // Warm front specular fill so Armored Warrior's steel helm, breastplate & bookshelf pop crisply
-    const frontFill = new THREE.DirectionalLight(0xffe4c0, 0.42);
-    frontFill.position.set(-1.2, 2.4, 3.8);
-    this.scene.add(frontFill);
-
-    // 4. Assemble all 7 Independent Modular Voxel Entities
-    const room = createVoxelRoom(this.kit);
-    const workbench = createWorkbench(this.kit);
-    const warrior = createSeatedWarriorRig(this.kit);
-    this.archiveShelf = createArchiveShelf(this.kit, this.manifest);
-    this.fieldLogbook = createFieldLogbookLamp(this.kit, this.manifest);
-    const thinkpadMug = createThinkPadMug(this.kit, this.manifest);
-    const roboticHarness = createRoboticHarnessOsc(this.kit);
-
+    // Assemble Independent Modular Entities
+    this.archiveShelf = createArchiveShelf(this.kit, manifest);
+    this.fieldLogbook = createFieldLogbookLamp(this.kit, manifest);
     const ordered: VoxelEntity[] = [
-      room,
-      workbench,
-      warrior,
+      createVoxelRoom(this.kit),
+      createWorkbench(this.kit),
+      createSeatedWarriorRig(this.kit),
       this.archiveShelf,
       this.fieldLogbook,
-      thinkpadMug,
-      roboticHarness,
+      createThinkPadMug(this.kit, manifest),
+      createRoboticHarnessOsc(this.kit),
     ];
-
     for (const ent of ordered) {
       this.entities.push(ent);
       this.scene.add(ent.group);
-      if (ent.zoneId) {
-        this.zoneEntities.set(ent.zoneId, ent);
-      }
+      if (ent.zoneId) this.zoneEntities.set(ent.zoneId, ent);
       this.allHitMeshes.push(...ent.hitMeshes);
     }
+    // Single global InstancedMesh bake across ALL 7 static entities -> ~6-8 global draw calls!
+    this.kit.bakeStatic(this.scene);
 
-    // 5. Set Initial Camera Pose
-    const initAnchor = this.getCameraAnchorFor(this.state.activeZone);
-    this.camCurrentPos.copy(initAnchor.pos);
-    this.camCurrentLook.copy(initAnchor.look);
-    this.camEndPos.copy(initAnchor.pos);
-    this.camEndLook.copy(initAnchor.look);
-    this.camera.position.copy(initAnchor.pos);
-    this.camera.fov = initAnchor.fov;
-    this.camera.lookAt(initAnchor.look);
-    this.camera.updateProjectionMatrix();
+    const init = this.getAnchor(this.state.activeZone);
+    this.camPos.copy(init.pos);
+    this.camLook.copy(init.look);
+    this.camEnd.copy(init.pos);
+    this.lookEnd.copy(init.look);
+    this.camera.position.copy(init.pos);
+    this.camera.fov = init.fov;
+    this.camera.lookAt(init.look);
 
-    this.applyRenderResolution();
+    this.applyResolution();
     this.bindEvents();
     this.renderOnce(0.016, true);
     this.startLoop();
-
     this.callbacks.onReady?.();
   }
 
-  private getCameraAnchorFor(focus: CameraFocusId): CameraAnchor {
-    if (focus === 'overview') {
-      const ov = ATELIER_PARAMS.camera.overview;
-      return {
-        pos: new THREE.Vector3(...ov.pos),
-        look: new THREE.Vector3(...ov.look),
-        fov: ov.fov,
-      };
+  private getAnchor(focus: CameraFocusId): CameraAnchor {
+    if (focus !== 'overview') {
+      const ent = this.zoneEntities.get(focus);
+      if (ent) return ent.getCameraAnchor();
     }
-    const entity = this.zoneEntities.get(focus);
-    if (entity) return entity.getCameraAnchor();
     const ov = ATELIER_PARAMS.camera.overview;
-    return {
-      pos: new THREE.Vector3(...ov.pos),
-      look: new THREE.Vector3(...ov.look),
-      fov: ov.fov,
-    };
+    return { pos: new THREE.Vector3(...ov.pos), look: new THREE.Vector3(...ov.look), fov: ov.fov };
   }
 
   public syncState(patch: Partial<VoxelEngineState>): void {
-    const prevZone = this.state.activeZone;
-    const prevOrbit = this.state.freeOrbit;
-    const prevRender = this.state.renderMode;
-    const prevLog = this.state.logIndex;
-
-    this.state = { ...this.state, ...patch };
-
-    if (patch.freeOrbit !== undefined && patch.freeOrbit !== prevOrbit) {
-      if (patch.freeOrbit) {
-        this.enterFreeOrbitSmoothly();
-      } else {
-        this.startCameraTransition(
-          this.getCameraAnchorFor(this.state.activeZone),
-          this.state.activeZone === 'thinkpad' ? 0.55 : 0.25
-        );
-      }
-    } else if (patch.activeZone !== undefined && patch.activeZone !== prevZone) {
-      if (this.state.freeOrbit) {
-        this.state.freeOrbit = false;
-      }
-      const arcLift = patch.activeZone === 'thinkpad' || prevZone === 'thinkpad' ? 0.55 : 0.25;
-      this.startCameraTransition(this.getCameraAnchorFor(patch.activeZone), arcLift);
+    const prev = this.state;
+    this.state = { ...prev, ...patch };
+    if (patch.freeOrbit !== undefined && patch.freeOrbit !== prev.freeOrbit) {
+      if (patch.freeOrbit) this.enterOrbitSmoothly();
+      else this.transitionTo(this.getAnchor(this.state.activeZone), this.state.activeZone === 'thinkpad' ? 0.55 : 0.25);
+    } else if (patch.activeZone !== undefined && patch.activeZone !== prev.activeZone) {
+      this.state.freeOrbit = false;
+      this.transitionTo(this.getAnchor(patch.activeZone), patch.activeZone === 'thinkpad' || prev.activeZone === 'thinkpad' ? 0.55 : 0.25);
     }
-
-    if (patch.renderMode !== undefined && patch.renderMode !== prevRender) {
-      this.applyRenderResolution();
-    }
-
-    if (patch.logIndex !== undefined && patch.logIndex !== prevLog) {
-      this.fieldLogbook.triggerPageFlip();
-    }
+    if (patch.logIndex !== undefined && patch.logIndex !== prev.logIndex) this.fieldLogbook.triggerPageFlip();
   }
 
   public flipActiveBookPage(): void {
     this.archiveShelf.flipActiveBookPage();
   }
 
-  public triggerLogbookFlip(): void {
-    this.fieldLogbook.triggerPageFlip();
-  }
-
-  /**
-   * Fixes the jarring Free Orbit snap anomaly from the reference HTML:
-   * computes exact spherical coordinates (yaw, pitch, dist) directly from
-   * current camera position and look-at target!
-   */
-  private enterFreeOrbitSmoothly(): void {
-    this.orbitTarget.copy(this.camCurrentLook);
-    const offset = new THREE.Vector3().subVectors(this.camCurrentPos, this.orbitTarget);
+  private enterOrbitSmoothly(): void {
+    this.orbitTarget.copy(this.camLook);
+    const off = new THREE.Vector3().subVectors(this.camPos, this.orbitTarget);
     const { minDist, maxDist, minPitch, maxPitch } = ATELIER_PARAMS.camera.orbit;
-    this.orbitDist = THREE.MathUtils.clamp(offset.length(), minDist, maxDist);
-    this.orbitYaw = Math.atan2(offset.x, offset.z);
-    const horiz = Math.hypot(offset.x, offset.z);
-    this.orbitPitch = THREE.MathUtils.clamp(Math.atan2(offset.y, horiz), minPitch, maxPitch);
+    this.orbitDist = THREE.MathUtils.clamp(off.length(), minDist, maxDist);
+    this.orbitYaw = Math.atan2(off.x, off.z);
+    this.orbitPitch = THREE.MathUtils.clamp(Math.atan2(off.y, Math.hypot(off.x, off.z)), minPitch, maxPitch);
   }
 
-  /**
-   * Programmatic orbit inspection helper (also handy for keyboard/test camera sweeps).
-   */
-  public setFreeOrbitAngles(
-    yaw: number,
-    pitch: number,
-    dist?: number,
-    target?: [number, number, number]
-  ): void {
+  public setFreeOrbitAngles(yaw: number, pitch: number, dist?: number, target?: [number, number, number]): void {
     if (!this.state.freeOrbit) {
       this.state.freeOrbit = true;
-      this.enterFreeOrbitSmoothly();
+      this.enterOrbitSmoothly();
     }
-    if (target) {
-      this.orbitTarget.set(target[0], target[1], target[2]);
-    }
+    if (target) this.orbitTarget.set(...target);
     const { minDist, maxDist, minPitch, maxPitch } = ATELIER_PARAMS.camera.orbit;
     this.orbitYaw = yaw;
     this.orbitPitch = THREE.MathUtils.clamp(pitch, minPitch, maxPitch);
-    if (dist !== undefined) {
-      this.orbitDist = THREE.MathUtils.clamp(dist, minDist, maxDist);
-    }
+    if (dist !== undefined) this.orbitDist = THREE.MathUtils.clamp(dist, minDist, maxDist);
   }
 
-  private startCameraTransition(target: CameraAnchor, arcLift = 0.25): void {
-    this.camStartPos.copy(this.camCurrentPos);
-    this.camEndPos.copy(target.pos);
-    // Outward curved Bezier arc so Over-the-Shoulder transitions glide smoothly above Warrior's helm!
-    this.camCtrlPos
-      .addVectors(this.camStartPos, this.camEndPos)
-      .multiplyScalar(0.5);
-    this.camCtrlPos.y += arcLift;
-    this.camCtrlPos.z += 0.22;
-
-    this.camStartLook.copy(this.camCurrentLook);
-    this.camEndLook.copy(target.look);
-    this.camStartFov = this.camera.fov;
-    this.camEndFov = target.fov;
+  private transitionTo(target: CameraAnchor, arcLift = 0.25): void {
+    this.camStart.copy(this.camPos);
+    this.camEnd.copy(target.pos);
+    this.camCtrl.addVectors(this.camStart, this.camEnd).multiplyScalar(0.5);
+    this.camCtrl.y += arcLift;
+    this.camCtrl.z += 0.22;
+    this.lookStart.copy(this.camLook);
+    this.lookEnd.copy(target.look);
+    this.fovStart = this.camera.fov;
+    this.fovEnd = target.fov;
     this.camT = this.state.motionEnabled ? 0 : 1;
     if (this.camT >= 1) {
-      this.camCurrentPos.copy(this.camEndPos);
-      this.camCurrentLook.copy(this.camEndLook);
-      this.camera.fov = this.camEndFov;
+      this.camPos.copy(target.pos);
+      this.camLook.copy(target.look);
+      this.camera.fov = target.fov;
       this.camera.updateProjectionMatrix();
     }
   }
 
-  private applyRenderResolution(): void {
+  private applyResolution(): void {
     const cw = Math.max(1, this.container.clientWidth);
     const ch = Math.max(1, this.container.clientHeight);
-    const aspect = cw / ch;
-    const preset = ATELIER_PARAMS.renderTargets[this.state.renderMode];
-
-    let targetW: number;
-    let targetH: number;
-    if (this.state.renderMode === 'sharp') {
-      const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
-      targetW = Math.min(preset.width, Math.round(cw * dpr));
-      targetH = Math.min(preset.height, Math.round(ch * dpr));
-    } else {
-      targetH = preset.height;
-      targetW = Math.max(320, Math.round(targetH * aspect));
-    }
-
-    this.renderer.setPixelRatio(1);
-    this.renderer.setSize(targetW, targetH, false);
-    this.renderer.domElement.style.width = '100%';
-    this.renderer.domElement.style.height = '100%';
-    this.renderer.domElement.style.imageRendering =
-      this.state.renderMode === 'sharp' ? 'auto' : 'pixelated';
-
-    this.camera.aspect = aspect;
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    this.renderer.setPixelRatio(dpr);
+    this.renderer.setSize(cw, ch, false);
+    this.renderer.domElement.style.cssText = 'width:100%;height:100%;image-rendering:auto';
+    this.camera.aspect = cw / ch;
     this.camera.updateProjectionMatrix();
   }
 
-  private performRaycast(clientX: number, clientY: number): HoverTelemetry | null {
+  private raycast(cx: number, cy: number): HoverTelemetry | null {
     const rect = this.renderer.domElement.getBoundingClientRect();
     if (rect.width <= 0 || rect.height <= 0) return null;
-
-    this.pointerNdc.x = ((clientX - rect.left) / rect.width) * 2 - 1;
-    this.pointerNdc.y = -((clientY - rect.top) / rect.height) * 2 + 1;
-
-    this.raycaster.setFromCamera(this.pointerNdc, this.camera);
+    this.ndc.set(((cx - rect.left) / rect.width) * 2 - 1, -((cy - rect.top) / rect.height) * 2 + 1);
+    this.raycaster.setFromCamera(this.ndc, this.camera);
     const hits = this.raycaster.intersectObjects(this.allHitMeshes, false);
-    if (hits.length === 0) return null;
+    if (!hits.length) return null;
 
-    // Prefer direct book hits when zoomed into archive or hovering an individual spine
     const bookHit = hits.find((h) => h.object.userData?.hitType === 'book');
-    if (bookHit && (this.state.activeZone === 'archive' || this.state.freeOrbit)) {
-      const bookId = bookHit.object.userData.bookId as string;
-      const book = this.archiveShelf.getBookById(bookId);
-      if (book) {
-        return {
-          type: 'book',
-          zoneId: 'archive',
-          book,
-          screenX: clientX - rect.left,
-          screenY: clientY - rect.top,
-        };
-      }
-    }
-
     const zoneHit = hits.find((h) => h.object.userData?.hitType === 'zone');
-    if (zoneHit) {
-      return {
-        type: 'zone',
-        zoneId: zoneHit.object.userData.zoneId as StudioZoneId,
-        screenX: clientX - rect.left,
-        screenY: clientY - rect.top,
-      };
+    const pickBook = bookHit && (this.state.activeZone === 'archive' || this.state.freeOrbit || !zoneHit);
+    if (pickBook) {
+      const book = this.archiveShelf.getBookById(bookHit.object.userData.bookId as string);
+      if (book) return { type: 'book', zoneId: 'archive', book, screenX: cx - rect.left, screenY: cy - rect.top };
     }
-
-    if (bookHit) {
-      const bookId = bookHit.object.userData.bookId as string;
-      const book = this.archiveShelf.getBookById(bookId);
-      if (book) {
-        return {
-          type: 'book',
-          zoneId: 'archive',
-          book,
-          screenX: clientX - rect.left,
-          screenY: clientY - rect.top,
-        };
-      }
-    }
-
+    if (zoneHit) return { type: 'zone', zoneId: zoneHit.object.userData.zoneId as StudioZoneId, screenX: cx - rect.left, screenY: cy - rect.top };
     return null;
   }
 
-  private readonly onResize = () => {
-    this.applyRenderResolution();
-  };
-
-  private readonly onPointerMove = (e: PointerEvent) => {
+  private readonly onResize = () => this.applyResolution();
+  private readonly onMove = (e: PointerEvent) => {
     const rect = this.renderer.domElement.getBoundingClientRect();
     if (rect.width > 0 && rect.height > 0) {
       this.parallaxX = ((e.clientX - rect.left) / rect.width - 0.5) * 2;
       this.parallaxY = ((e.clientY - rect.top) / rect.height - 0.5) * 2;
     }
-
-    if (this.isDraggingOrbit && this.state.freeOrbit) {
-      const dx = e.clientX - this.lastPointerX;
-      const dy = e.clientY - this.lastPointerY;
+    if (this.dragging && this.state.freeOrbit) {
+      const dx = e.clientX - this.lastX;
+      const dy = e.clientY - this.lastY;
       if (Math.abs(dx) + Math.abs(dy) > 2) this.dragMoved = true;
-      this.lastPointerX = e.clientX;
-      this.lastPointerY = e.clientY;
-
+      this.lastX = e.clientX;
+      this.lastY = e.clientY;
       const { minPitch, maxPitch } = ATELIER_PARAMS.camera.orbit;
       this.orbitYaw -= dx * 0.0068;
       this.orbitPitch = THREE.MathUtils.clamp(this.orbitPitch + dy * 0.0055, minPitch, maxPitch);
       return;
     }
-
-    const hit = this.performRaycast(e.clientX, e.clientY);
-    this.renderer.domElement.style.cursor = this.state.freeOrbit
-      ? 'grab'
-      : hit
-        ? 'pointer'
-        : 'default';
-
+    const hit = this.raycast(e.clientX, e.clientY);
+    this.renderer.domElement.style.cursor = this.state.freeOrbit ? 'grab' : hit ? 'pointer' : 'default';
     const key = hit ? `${hit.type}:${hit.zoneId}:${hit.book?.id ?? ''}` : '';
     if (key !== this.lastHoverKey || hit) {
       this.lastHoverKey = key;
       this.callbacks.onHoverChange?.(hit);
     }
   };
-
-  private readonly onPointerDown = (e: PointerEvent) => {
+  private readonly onDown = (e: PointerEvent) => {
     if (e.button !== 0 || e.target !== this.renderer.domElement) return;
-    this.pointerDownOnCanvas = true;
+    this.downOnCanvas = true;
     this.dragMoved = false;
-    this.lastPointerX = e.clientX;
-    this.lastPointerY = e.clientY;
+    this.lastX = e.clientX;
+    this.lastY = e.clientY;
     if (this.state.freeOrbit) {
-      this.isDraggingOrbit = true;
+      this.dragging = true;
       this.renderer.domElement.style.cursor = 'grabbing';
     }
   };
-
-  private readonly onPointerUp = (e: PointerEvent) => {
-    const startedOnCanvas = this.pointerDownOnCanvas;
-    const wasDragging = this.isDraggingOrbit && this.dragMoved;
-    this.pointerDownOnCanvas = false;
-    this.isDraggingOrbit = false;
-    if (this.state.freeOrbit) {
-      this.renderer.domElement.style.cursor = 'grab';
-    }
-    if (!startedOnCanvas || wasDragging || e.target !== this.renderer.domElement) return;
-
-    const hit = this.performRaycast(e.clientX, e.clientY);
-    if (!hit) return;
-
-    if (hit.type === 'book' && hit.book) {
-      this.callbacks.onSelectBook?.(hit.book);
-    } else if (hit.type === 'zone') {
-      this.callbacks.onSelectZone?.(hit.zoneId);
-    }
+  private readonly onUp = (e: PointerEvent) => {
+    const ok = this.downOnCanvas && !(this.dragging && this.dragMoved) && e.target === this.renderer.domElement;
+    this.downOnCanvas = false;
+    this.dragging = false;
+    if (this.state.freeOrbit) this.renderer.domElement.style.cursor = 'grab';
+    if (!ok) return;
+    const hit = this.raycast(e.clientX, e.clientY);
+    if (hit?.type === 'book' && hit.book) this.callbacks.onSelectBook?.(hit.book);
+    else if (hit?.type === 'zone') this.callbacks.onSelectZone?.(hit.zoneId);
   };
-
-  private readonly onPointerLeave = () => {
-    this.isDraggingOrbit = false;
+  private readonly onLeave = () => {
+    this.dragging = false;
     this.lastHoverKey = '';
     this.callbacks.onHoverChange?.(null);
   };
-
   private readonly onWheel = (e: WheelEvent) => {
     if (!this.state.freeOrbit) return;
     e.preventDefault();
     const { minDist, maxDist } = ATELIER_PARAMS.camera.orbit;
-    this.orbitDist = THREE.MathUtils.clamp(
-      this.orbitDist + Math.sign(e.deltaY) * 0.28,
-      minDist,
-      maxDist
-    );
+    this.orbitDist = THREE.MathUtils.clamp(this.orbitDist + Math.sign(e.deltaY) * 0.28, minDist, maxDist);
   };
 
   private bindEvents(): void {
     const dom = this.renderer.domElement;
     window.addEventListener('resize', this.onResize);
-    dom.addEventListener('pointermove', this.onPointerMove);
-    dom.addEventListener('pointerdown', this.onPointerDown);
-    window.addEventListener('pointerup', this.onPointerUp);
-    dom.addEventListener('pointerleave', this.onPointerLeave);
+    window.addEventListener('pointerup', this.onUp);
+    dom.addEventListener('pointermove', this.onMove);
+    dom.addEventListener('pointerdown', this.onDown);
+    dom.addEventListener('pointerleave', this.onLeave);
     dom.addEventListener('wheel', this.onWheel, { passive: false });
   }
 
-  private renderOnce(dt: number, forceTextureTick = false): void {
+  private renderOnce(dt: number, forceTex = false): void {
     this.elapsed += dt;
-    this.textureAccum += dt;
-    const textureInterval = 1 / ATELIER_PARAMS.defaults.textureHz;
-    const textureTick = forceTextureTick || this.textureAccum >= textureInterval;
-    if (this.textureAccum >= textureInterval) {
-      this.textureAccum = 0;
-    }
+    this.texAccum += dt;
+    const texStep = 1 / ATELIER_PARAMS.defaults.textureHz;
+    const textureTick = forceTex || this.texAccum >= texStep;
+    if (this.texAccum >= texStep) this.texAccum = 0;
 
-    // Update camera
     if (this.state.freeOrbit) {
-      const cosP = Math.cos(this.orbitPitch);
-      this.camCurrentPos.set(
-        this.orbitTarget.x + Math.sin(this.orbitYaw) * cosP * this.orbitDist,
+      const cp = Math.cos(this.orbitPitch);
+      this.camPos.set(
+        this.orbitTarget.x + Math.sin(this.orbitYaw) * cp * this.orbitDist,
         Math.max(0.22, this.orbitTarget.y + Math.sin(this.orbitPitch) * this.orbitDist),
-        this.orbitTarget.z + Math.cos(this.orbitYaw) * cosP * this.orbitDist
+        this.orbitTarget.z + Math.cos(this.orbitYaw) * cp * this.orbitDist
       );
-      this.camCurrentLook.copy(this.orbitTarget);
-      this.camera.position.copy(this.camCurrentPos);
-      this.camera.lookAt(this.camCurrentLook);
+      this.camLook.copy(this.orbitTarget);
+      this.camera.position.copy(this.camPos);
+      this.camera.lookAt(this.camLook);
     } else {
       if (this.camT < 1) {
         this.camT = Math.min(1, this.camT + dt / ATELIER_PARAMS.camera.transitionDuration);
-        const e =
-          this.camT < 0.5
-            ? 4 * this.camT * this.camT * this.camT
-            : 1 - Math.pow(-2 * this.camT + 2, 3) / 2;
-        const oneMinus = 1 - e;
-        this.camCurrentPos.set(
-          oneMinus * oneMinus * this.camStartPos.x +
-            2 * oneMinus * e * this.camCtrlPos.x +
-            e * e * this.camEndPos.x,
-          oneMinus * oneMinus * this.camStartPos.y +
-            2 * oneMinus * e * this.camCtrlPos.y +
-            e * e * this.camEndPos.y,
-          oneMinus * oneMinus * this.camStartPos.z +
-            2 * oneMinus * e * this.camCtrlPos.z +
-            e * e * this.camEndPos.z
+        const e = this.camT < 0.5 ? 4 * this.camT ** 3 : 1 - Math.pow(-2 * this.camT + 2, 3) / 2;
+        const m = 1 - e;
+        this.camPos.set(
+          m * m * this.camStart.x + 2 * m * e * this.camCtrl.x + e * e * this.camEnd.x,
+          m * m * this.camStart.y + 2 * m * e * this.camCtrl.y + e * e * this.camEnd.y,
+          m * m * this.camStart.z + 2 * m * e * this.camCtrl.z + e * e * this.camEnd.z
         );
-        this.camCurrentLook.lerpVectors(this.camStartLook, this.camEndLook, e);
-        this.camera.fov = THREE.MathUtils.lerp(this.camStartFov, this.camEndFov, e);
+        this.camLook.lerpVectors(this.lookStart, this.lookEnd, e);
+        this.camera.fov = THREE.MathUtils.lerp(this.fovStart, this.fovEnd, e);
         this.camera.updateProjectionMatrix();
       }
-
       const px = this.state.motionEnabled ? this.parallaxX * ATELIER_PARAMS.camera.parallaxX : 0;
       const py = this.state.motionEnabled ? -this.parallaxY * ATELIER_PARAMS.camera.parallaxY : 0;
-      this.camera.position.set(
-        this.camCurrentPos.x + px,
-        this.camCurrentPos.y + py,
-        this.camCurrentPos.z
-      );
-      this.camera.lookAt(this.camCurrentLook);
+      this.camera.position.set(this.camPos.x + px, this.camPos.y + py, this.camPos.z);
+      this.camera.lookAt(this.camLook);
     }
 
-    // Update all independent entities
-    const ctx: EntityUpdateContext = {
-      activeZone: this.state.activeZone,
-      activeBookId: this.state.activeBookId,
-      logIndex: this.state.logIndex,
-      thinkpadPageIndex: this.state.thinkpadPageIndex,
-      oscModeIndex: this.state.oscModeIndex,
-      lampOn: this.state.lampOn,
-      motionEnabled: this.state.motionEnabled,
-      textureTick,
-      lang: this.state.lang,
-    };
-
-    for (const ent of this.entities) {
-      ent.update?.(dt, this.elapsed, ctx);
-    }
-
+    const ctx = { ...this.state, textureTick };
+    for (const ent of this.entities) ent.update?.(dt, this.elapsed, ctx);
     this.renderer.render(this.scene, this.camera);
   }
 
@@ -606,28 +380,19 @@ export class VoxelAtelierEngine {
     const tick = (now: number) => {
       if (this.disposed) return;
       this.rafId = requestAnimationFrame(tick);
-
-      if (this.lastRafTime === 0) {
-        this.lastRafTime = now;
-        return;
-      }
-
-      const rawDt = Math.min(0.1, (now - this.lastRafTime) / 1000);
-      this.lastRafTime = now;
+      if (!this.lastRaf) { this.lastRaf = now; return; }
+      const rawDt = Math.min(0.1, (now - this.lastRaf) / 1000);
+      this.lastRaf = now;
       this.frameAccum += rawDt;
-
-      const minStep = 1 / this.state.fpsCap;
-      if (this.frameAccum + 0.0005 < minStep) return;
-
-      const stepDt = Math.min(0.08, this.frameAccum);
+      if (this.frameAccum + 0.0005 < 1 / this.state.fpsCap) return;
+      const step = Math.min(0.08, this.frameAccum);
       this.frameAccum = 0;
-      this.renderOnce(stepDt, false);
+      this.renderOnce(step);
     };
-
     this.rafId = requestAnimationFrame(tick);
   }
 
-  public getRenderStats(): { calls: number; triangles: number; geometries: number; textures: number } {
+  public getRenderStats() {
     return {
       calls: this.renderer.info.render.calls,
       triangles: this.renderer.info.render.triangles,
@@ -639,26 +404,17 @@ export class VoxelAtelierEngine {
   public dispose(): void {
     if (this.disposed) return;
     this.disposed = true;
-    if (this.rafId !== null) {
-      cancelAnimationFrame(this.rafId);
-      this.rafId = null;
-    }
-
+    if (this.rafId !== null) cancelAnimationFrame(this.rafId);
     const dom = this.renderer.domElement;
     window.removeEventListener('resize', this.onResize);
-    dom.removeEventListener('pointermove', this.onPointerMove);
-    dom.removeEventListener('pointerdown', this.onPointerDown);
-    window.removeEventListener('pointerup', this.onPointerUp);
-    dom.removeEventListener('pointerleave', this.onPointerLeave);
+    window.removeEventListener('pointerup', this.onUp);
+    dom.removeEventListener('pointermove', this.onMove);
+    dom.removeEventListener('pointerdown', this.onDown);
+    dom.removeEventListener('pointerleave', this.onLeave);
     dom.removeEventListener('wheel', this.onWheel);
-
-    for (const ent of this.entities) {
-      ent.dispose();
-    }
+    this.entities.forEach((e) => e.dispose());
     this.kit.dispose();
     this.renderer.dispose();
-    if (dom.parentElement === this.container) {
-      this.container.removeChild(dom);
-    }
+    if (dom.parentElement === this.container) this.container.removeChild(dom);
   }
 }

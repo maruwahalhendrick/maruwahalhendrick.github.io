@@ -1,4 +1,4 @@
-import type { FpsCap, RenderMode } from './types';
+import type { FpsCap } from './types';
 
 /**
  * Deterministic 32-bit FNV-1a hash for mapping slugs/repo names to stable layout parameters.
@@ -50,17 +50,10 @@ export const ATELIER_PARAMS = {
   seed: 20261229,
 
   defaults: {
-    renderMode: 'hd2d' as RenderMode,
     fpsCap: 24 as FpsCap,
     textureHz: 12,
     lampOn: true,
     motionEnabled: true,
-  },
-
-  renderTargets: {
-    retro: { width: 640, height: 360, label: 'RETRO 360p' },
-    hd2d: { width: 960, height: 540, label: 'HD-2D 540p' },
-    sharp: { width: 1600, height: 900, label: 'SHARP 3D' },
   },
 
   // Sunlit Warm Atelier architecture + Archival Risograph brand accents

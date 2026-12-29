@@ -1,5 +1,4 @@
 import { useState, useCallback, useEffect, useMemo, useRef } from 'react';
-import gsap from 'gsap';
 import SpatialVisualStage from './SpatialVisualStage';
 import { RoughAnnotation } from './RoughAnnotation';
 import { icons } from './Icons';
@@ -84,25 +83,9 @@ export default function StickySpatialReader({
     const rowEl = rowRefs.current.get(activeWork.slug);
     const indicatorEl = railIndicatorRef.current;
     if (!rowEl || !indicatorEl) return;
-
-    const top = rowEl.offsetTop;
-    const height = rowEl.offsetHeight;
-    const reduced =
-      typeof window !== 'undefined' &&
-      window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-
-    if (reduced) {
-      gsap.set(indicatorEl, { y: top, height, opacity: 1 });
-    } else {
-      gsap.to(indicatorEl, {
-        y: top,
-        height,
-        opacity: 1,
-        duration: 0.2,
-        ease: 'power3.out',
-        overwrite: 'auto',
-      });
-    }
+    indicatorEl.style.transform = `translateY(${rowEl.offsetTop}px)`;
+    indicatorEl.style.height = `${rowEl.offsetHeight}px`;
+    indicatorEl.style.opacity = '1';
   }, [activeWork.slug, filtered, expanded, lang]);
 
   const activateWork = useCallback((work: WorkItem) => {
