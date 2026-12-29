@@ -1,8 +1,20 @@
 {
-  "syncedAt": "2026-12-29T03:25:52.557Z",
+  "syncedAt": "2026-12-29T04:06:17.220Z",
   "username": "maruwahalhendrick",
   "source": "github-api",
   "repos": [
+    {
+      "name": "voice-dictation",
+      "fullName": "maruwahalhendrick/voice-dictation",
+      "description": "Zero-idle-RAM hybrid multi-provider ID-EN voice dictation CLI (Linux) and 45 KB Android Voice IME",
+      "htmlUrl": "https://github.com/maruwahalhendrick/voice-dictation",
+      "homepage": null,
+      "language": "Python",
+      "stars": 0,
+      "forks": 0,
+      "updatedAt": "2026-12-29T03:34:24Z",
+      "topics": []
+    },
     {
       "name": "katsya",
       "fullName": "maruwahalhendrick/katsya",

@@ -117,6 +117,25 @@ export function createThinkPadMug(
   tp.add(lid);
 
   kit.addBox(lid, 0.62, 0.42, 0.028, 0, 0.21, 0.015, palette.thinkpadBody, { shininess: 65 });
+  // Crisp 3x HiDPI transparent "E430" lid-back badge facing Overview camera (+Z)
+  const lidTex = kit.createCanvasTexture(160, 48, 3);
+  lidTex.ctx.clearRect(0, 0, 160, 48);
+  lidTex.ctx.fillStyle = '#E6E2D6';
+  lidTex.ctx.font = 'bold 30px monospace';
+  lidTex.ctx.textBaseline = 'middle';
+  lidTex.ctx.fillText('E430', 10, 26);
+  lidTex.ctx.fillStyle = '#DD2C2C';
+  lidTex.ctx.fillRect(102, 14, 7, 7);
+  lidTex.texture.needsUpdate = true;
+  const lidBadge = new THREE.Mesh(
+    kit.trackGeometry(new THREE.PlaneGeometry(0.18, 0.054)),
+    kit.trackMaterial(new THREE.MeshBasicMaterial({ map: lidTex.texture, transparent: true }))
+  );
+  lidBadge.position.set(-0.18, 0.34, 0.0305);
+  lidBadge.castShadow = false;
+  lidBadge.receiveShadow = false;
+  lid.add(lidBadge);
+
   // Glowing red ThinkPad LED dot on the back of the lid (visible in Overview!)
   kit.addBox(lid, 0.028, 0.028, 0.008, 0.22, 0.34, 0.032, 0xee3333, {
     emissive: 0xee3333,

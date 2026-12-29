@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { ATELIER_PARAMS } from './params';
+import { ATELIER_PARAMS, deskLocalToWorld } from './params';
 import { VoxelKit } from './primitives';
 import { createVoxelRoom } from './entities/VoxelRoom';
 import { createWorkbench } from './entities/Workbench';
@@ -19,10 +19,16 @@ export interface HoverTelemetry {
   screenY: number;
 }
 
+export interface StationScreenPoint {
+  x: number;
+  y: number;
+  visible: boolean;
+}
+
 export interface VoxelEngineCallbacks {
-  onHoverChange?: (hover: HoverTelemetry | null) => void;
   onSelectZone?: (zone: StudioZoneId) => void;
   onSelectBook?: (book: BookRecord) => void;
+  onAnchorsFrame?: (pts: Record<StudioZoneId, StationScreenPoint>) => void;
   onReady?: () => void;
   onError?: (message: string) => void;
 }
@@ -85,7 +91,8 @@ export class VoxelAtelierEngine {
   private lastY = 0;
   private parallaxX = 0;
   private parallaxY = 0;
-  private lastHoverKey = '';
+  private readonly calloutWorld: Record<StudioZoneId, THREE.Vector3>;
+  private readonly tmpProj = new THREE.Vector3();
 
   constructor(container: HTMLElement, manifest: AtelierManifest, initial: Partial<VoxelEngineState>, callbacks: VoxelEngineCallbacks = {}) {
     this.container = container;
@@ -161,6 +168,17 @@ export class VoxelAtelierEngine {
     this.camera.position.copy(init.pos);
     this.camera.fov = init.fov;
     this.camera.lookAt(init.look);
+
+    const { stations } = ATELIER_PARAMS;
+    const [lx, ly, lz] = deskLocalToWorld(stations.logbookDeskLocal[0] - 0.04, stations.logbookDeskLocal[1] + 0.34, stations.logbookDeskLocal[2] - 0.02);
+    const [tx, ty, tz] = deskLocalToWorld(stations.thinkpadDeskLocal[0] - 0.02, stations.thinkpadDeskLocal[1] + 0.04, stations.thinkpadDeskLocal[2] + 0.50);
+    const [hx, hy, hz] = deskLocalToWorld(stations.robotArmDeskLocal[0] + 0.08, stations.robotArmDeskLocal[1] + 0.90, stations.robotArmDeskLocal[2] + 0.08);
+    this.calloutWorld = {
+      archive: new THREE.Vector3(-1.72, 2.02, -0.20),
+      papers: new THREE.Vector3(lx, ly, lz),
+      thinkpad: new THREE.Vector3(tx, ty, tz),
+      harness: new THREE.Vector3(hx, hy, hz),
+    };
 
     this.applyResolution();
     this.bindEvents();
@@ -285,11 +303,6 @@ export class VoxelAtelierEngine {
     }
     const hit = this.raycast(e.clientX, e.clientY);
     this.renderer.domElement.style.cursor = this.state.freeOrbit ? 'grab' : hit ? 'pointer' : 'default';
-    const key = hit ? `${hit.type}:${hit.zoneId}:${hit.book?.id ?? ''}` : '';
-    if (key !== this.lastHoverKey || hit) {
-      this.lastHoverKey = key;
-      this.callbacks.onHoverChange?.(hit);
-    }
   };
   private readonly onDown = (e: PointerEvent) => {
     if (e.button !== 0 || e.target !== this.renderer.domElement) return;
@@ -314,8 +327,6 @@ export class VoxelAtelierEngine {
   };
   private readonly onLeave = () => {
     this.dragging = false;
-    this.lastHoverKey = '';
-    this.callbacks.onHoverChange?.(null);
   };
   private readonly onWheel = (e: WheelEvent) => {
     if (!this.state.freeOrbit) return;
@@ -374,6 +385,21 @@ export class VoxelAtelierEngine {
     const ctx = { ...this.state, textureTick };
     for (const ent of this.entities) ent.update?.(dt, this.elapsed, ctx);
     this.renderer.render(this.scene, this.camera);
+
+    if (this.callbacks.onAnchorsFrame) {
+      const cw = this.container.clientWidth;
+      const ch = this.container.clientHeight;
+      const pts = {} as Record<StudioZoneId, StationScreenPoint>;
+      (['archive', 'papers', 'thinkpad', 'harness'] as StudioZoneId[]).forEach((z) => {
+        this.tmpProj.copy(this.calloutWorld[z]).project(this.camera);
+        pts[z] = {
+          x: (this.tmpProj.x * 0.5 + 0.5) * cw,
+          y: (-this.tmpProj.y * 0.5 + 0.5) * ch,
+          visible: this.tmpProj.z < 1 && this.tmpProj.z > -1,
+        };
+      });
+      this.callbacks.onAnchorsFrame(pts);
+    }
   }
 
   private startLoop(): void {

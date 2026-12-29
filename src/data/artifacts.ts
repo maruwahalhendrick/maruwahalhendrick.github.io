@@ -27,7 +27,11 @@ export const ARTIFACTS: ArtifactItem[] = [
       en: 'Plain-language visual guide explaining how pi-tek-edge-agent runs offline AI agents with 0 MB idle model RAM on a 14-year-old laptop. Three-Layer Architecture explained without jargon.',
       id: 'Panduan visual bahasa sederhana yang menjelaskan bagaimana pi-tek-edge-agent menjalankan agen AI offline dengan 0 MB model RAM idle pada laptop berusia 14 tahun. Arsitektur Tiga Lapisan dijelaskan tanpa jargon.'
     },
-    filePath: './artifacts/lfm3_pi_tek_eli5_storybook.html',
+    filePath: './artifacts/lfm3_pi_tek_eli5_storybook_en.html',
+    filePathByLang: {
+      en: './artifacts/lfm3_pi_tek_eli5_storybook_en.html',
+      id: './artifacts/lfm3_pi_tek_eli5_storybook.html',
+    },
     fileSizeLabel: '74 KB',
     relatedWorkSlug: 'pi-tek-edge-agent',
     date: '2026-11-24',
@@ -43,7 +47,11 @@ export const ARTIFACTS: ArtifactItem[] = [
       en: 'Published December 20, 2026 comparison of NVIDIA Nemotron 3 Ultra / 3.5 Super VL vs Google Gemini 3.8 Flash / 3.1 Pro across specs, coding, reasoning, multimodal, pricing, and throughput.',
       id: 'Laporan perbandingan 20 Desember 2026 antara NVIDIA Nemotron 3 Ultra / 3.5 Super VL dan Google Gemini 3.8 Flash / 3.1 Pro mencakup spesifikasi, coding, reasoning, multimodal, harga, dan kecepatan.'
     },
-    filePath: './artifacts/nemotron_gemini_compare.html',
+    filePath: './artifacts/nemotron_gemini_compare_en.html',
+    filePathByLang: {
+      en: './artifacts/nemotron_gemini_compare_en.html',
+      id: './artifacts/nemotron_gemini_compare.html',
+    },
     fileSizeLabel: '14 KB',
     relatedWorkSlug: 'nemotron-gemini-compare',
     date: '2026-12-20',

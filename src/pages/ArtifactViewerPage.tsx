@@ -37,6 +37,8 @@ export default function ArtifactViewerPage({ lang, artifacts }: Props) {
     );
   }
 
+  const resolvedPath = artifact.filePathByLang?.[lang] ?? artifact.filePath;
+
   return (
     <div className="mh-page-shell mh-artifact-shell">
       <header className="mh-artifact-bar">
@@ -54,7 +56,7 @@ export default function ArtifactViewerPage({ lang, artifacts }: Props) {
           {t(lang, 'relatedWork')} {icons.external}
         </Link>
         <a
-          href={artifact.filePath}
+          href={resolvedPath}
           target="_blank"
           rel="noopener noreferrer"
           className="mh-artifact-standalone"
@@ -65,8 +67,9 @@ export default function ArtifactViewerPage({ lang, artifacts }: Props) {
 
       <div className="mh-artifact-frame-wrap">
         <iframe
+          key={resolvedPath}
           className="mh-artifact-iframe"
-          src={artifact.filePath}
+          src={resolvedPath}
           title={artifact.title[lang]}
           allowFullScreen
         />

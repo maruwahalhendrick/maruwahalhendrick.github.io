@@ -12,11 +12,9 @@
 .mh-voxel-ribbon span { display: inline-block; transform: skewX(10deg); }
 @keyframes mh-ribbon-pop { 0% { opacity: 0; transform: translateX(-50%) translateY(-8px) skewX(-10deg); } 15%, 80% { opacity: 1; transform: translateX(-50%) translateY(0) skewX(-10deg); } 100% { opacity: 0; transform: translateX(-50%) translateY(-6px) skewX(-10deg); } }
 
-/* Top HUD Pills & Controls */
+/* Top HUD Controls */
 .mh-voxel-hud-top { position: absolute; top: calc(var(--mh-nav-height) + 12px); left: 16px; right: 16px; z-index: 25; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; pointer-events: none; }
 .mh-voxel-pill-group { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; pointer-events: auto; }
-.mh-voxel-status-pill { display: inline-flex; align-items: center; gap: 8px; background: rgba(14, 43, 26, 0.9); border: 1px solid rgba(183, 137, 70, 0.55); padding: 6px 12px; border-radius: 2px; font-size: 10.5px; font-weight: 600; letter-spacing: 0.1em; text-transform: uppercase; color: #EBE4D2; backdrop-filter: blur(8px); }
-.mh-status-dot { width: 7px; height: 7px; border-radius: 50%; background: #27E084; box-shadow: 0 0 8px rgba(39, 224, 132, 0.8); }
 .mh-voxel-ctrl-btn { display: inline-flex; align-items: center; gap: 6px; background: rgba(14, 43, 26, 0.86); border: 1px solid rgba(235, 228, 210, 0.28); color: #EBE4D2; padding: 6px 10px; border-radius: 2px; font-size: 10px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; cursor: pointer; backdrop-filter: blur(8px); }
 .mh-voxel-ctrl-btn:hover { border-color: #DFBA78; background: rgba(14, 43, 26, 0.96); }
 .mh-voxel-ctrl-btn.is-active { background: #086B3E; border-color: #9EE8BE; color: #FFFFFF; }
@@ -24,17 +22,27 @@
 .mh-voxel-kbd { font-size: 9px; padding: 1px 4px; border: 1px solid currentColor; border-radius: 2px; opacity: 0.8; }
 .mh-voxel-orbit-banner { position: absolute; top: calc(var(--mh-nav-height) + 56px); left: 50%; transform: translateX(-50%); z-index: 25; background: rgba(14, 43, 26, 0.92); border: 1px solid #DFBA78; color: #EBE4D2; padding: 6px 14px; border-radius: 2px; font-size: 10.5px; font-weight: 600; letter-spacing: 0.08em; pointer-events: none; white-space: nowrap; }
 
-/* Hover Tooltip */
-.mh-voxel-tooltip { position: fixed; z-index: 45; width: 248px; padding: 11px 13px; background: #F4EFE3; color: #0A180F; border: 1.5px solid #0E2B1A; border-left: 4px solid #086B3E; box-shadow: 5px 5px 0 rgba(14, 43, 26, 0.45); pointer-events: none; display: flex; flex-direction: column; gap: 4px; }
-.mh-tooltip-head { display: flex; justify-content: space-between; font-size: 9.5px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; }
-.mh-tooltip-code, .mh-tooltip-cta { color: #086B3E; font-weight: 700; }
-.mh-tooltip-meta { color: #6B4815; }
-.mh-tooltip-title { font-size: 16px; line-height: 1.18; }
-.mh-tooltip-stat { font-size: 11px; line-height: 1.38; color: #334155; }
-.mh-tooltip-cta { font-size: 9.5px; letter-spacing: 0.08em; margin-top: 2px; }
+/* Diegetic Comic-Style Speech Callouts anchored in 3D space */
+.mh-comic-layer { position: absolute; inset: var(--mh-nav-height) 0 0 0; z-index: 20; pointer-events: none; opacity: 0; transition: opacity 180ms var(--mh-ease-out); }
+.mh-comic-layer.is-visible { opacity: 1; }
+.mh-comic-callout { position: absolute; top: 0; left: 0; margin: -24px 0 0 -64px; padding: 0; border: none; background: transparent; pointer-events: none; cursor: pointer; will-change: transform; }
+.mh-comic-layer.is-visible .mh-comic-callout { pointer-events: auto; }
+.mh-comic-box { display: flex; flex-direction: column; gap: 1px; padding: 6px 10px 7px; background: #F7F2E4; color: #0E2B1A; border: 2px solid #0E2B1A; border-radius: 4px; box-shadow: 3px 3px 0 #0E2B1A; text-align: left; transition: transform 120ms ease, background 120ms ease, box-shadow 120ms ease; }
+.mh-comic-callout:hover .mh-comic-box, .mh-comic-callout:focus-visible .mh-comic-box { transform: translate(-1px, -2px); background: #FFFFFF; box-shadow: 4px 5px 0 #086B3E; border-color: #086B3E; }
+.mh-comic-top { display: flex; align-items: center; gap: 6px; white-space: nowrap; }
+.mh-comic-num { font-size: 9px; font-weight: 800; padding: 1px 4px; background: #0E2B1A; color: #DFBA78; border-radius: 2px; letter-spacing: 0.06em; }
+.mh-comic-callout:hover .mh-comic-num { background: #086B3E; color: #FFFFFF; }
+.mh-comic-title { font-size: 11px; font-weight: 800; letter-spacing: 0.06em; text-transform: uppercase; color: #0E2B1A; }
+.mh-comic-cue { font-size: 9.5px; font-weight: 600; color: #54645A; white-space: nowrap; }
+.mh-comic-tail { position: absolute; width: 10px; height: 10px; background: #F7F2E4; border-right: 2px solid #0E2B1A; border-bottom: 2px solid #0E2B1A; pointer-events: none; }
+.mh-comic-callout:hover .mh-comic-tail { background: #FFFFFF; border-color: #086B3E; }
+.mh-comic-callout.is-tail-down .mh-comic-tail { left: 50%; bottom: -6px; transform: translateX(-50%) rotate(45deg); }
+.mh-comic-callout.is-tail-down-left .mh-comic-tail { left: 18px; bottom: -6px; transform: rotate(45deg); }
+.mh-comic-callout.is-tail-left .mh-comic-tail { left: -6px; top: 50%; transform: translateY(-50%) rotate(135deg); }
+.mh-comic-callout.is-tail-up .mh-comic-tail { left: 50%; top: -6px; transform: translateX(-50%) rotate(-135deg); }
 
 /* Station Card (Bottom-Left) */
-.mh-voxel-station-card { position: absolute; left: 16px; bottom: 66px; z-index: 26; width: min(370px, calc(100vw - 32px)); max-height: calc(100dvh - var(--mh-nav-height) - 150px); overflow-y: auto; background: rgba(244, 239, 227, 0.96); color: #0A180F; border: 1.5px solid #0E2B1A; border-top: 3px solid #086B3E; border-radius: 3px; padding: 14px 16px; box-shadow: 0 14px 36px rgba(10, 24, 15, 0.28); backdrop-filter: blur(10px); display: flex; flex-direction: column; gap: 9px; }
+.mh-voxel-station-card { position: absolute; left: 16px; bottom: 18px; z-index: 26; width: min(370px, calc(100vw - 32px)); max-height: calc(100dvh - var(--mh-nav-height) - 104px); overflow-y: auto; background: rgba(244, 239, 227, 0.96); color: #0A180F; border: 1.5px solid #0E2B1A; border-top: 3px solid #086B3E; border-radius: 3px; padding: 14px 16px; box-shadow: 0 14px 36px rgba(10, 24, 15, 0.28); backdrop-filter: blur(10px); display: flex; flex-direction: column; gap: 9px; }
 .mh-station-card-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
 .mh-station-kicker { display: inline-flex; align-items: center; gap: 6px; font-size: 10px; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; color: #086B3E; }
 .mh-station-badge { font-size: 9.5px; font-weight: 700; padding: 2px 7px; background: #0E2B1A; color: #DFBA78; border-radius: 2px; }
@@ -63,7 +71,7 @@
 .mh-voxel-sm-btn.is-primary:hover { background: #0E2B1A; border-color: #0E2B1A; }
 
 /* Right-Side 3D Book Reader Drawer */
-.mh-book-drawer { position: absolute; top: calc(var(--mh-nav-height) + 54px); right: 16px; bottom: 66px; z-index: 28; width: min(390px, calc(100vw - 32px)); background: #F4EFE3; color: #0A180F; border: 1.5px solid #0E2B1A; border-radius: 3px; box-shadow: -8px 14px 36px rgba(10, 24, 15, 0.32); display: flex; flex-direction: column; overflow: hidden; user-select: text; }
+.mh-book-drawer { position: absolute; top: calc(var(--mh-nav-height) + 54px); right: 16px; bottom: 18px; z-index: 28; width: min(390px, calc(100vw - 32px)); background: #F4EFE3; color: #0A180F; border: 1.5px solid #0E2B1A; border-radius: 3px; box-shadow: -8px 14px 36px rgba(10, 24, 15, 0.32); display: flex; flex-direction: column; overflow: hidden; user-select: text; }
 .mh-book-drawer-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; padding: 14px 16px; background: #0E2B1A; color: #EBE4D2; border-bottom: 2px solid #B78946; }
 .mh-book-drawer-code { display: block; font-size: 9.5px; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; color: #DFBA78; margin-bottom: 4px; }
 .mh-book-drawer-title { font-size: 20px; line-height: 1.18; color: #EBE4D2 !important; }
@@ -80,18 +88,6 @@
 .mh-book-tags { display: flex; flex-wrap: wrap; gap: 5px; }
 .mh-book-tag { font-size: 9.5px; font-weight: 700; padding: 2px 7px; border: 1px solid rgba(14, 43, 26, 0.22); background: #FFFFFF; color: #0E2B1A; border-radius: 2px; }
 .mh-book-drawer-footer { padding: 12px 16px; background: #EBE4D2; border-top: 1px solid rgba(14, 43, 26, 0.2); display: flex; flex-wrap: wrap; gap: 7px; }
-
-/* Bottom Station Dock */
-.mh-voxel-dock { position: absolute; left: 0; right: 0; bottom: 0; z-index: 25; display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 9px 18px 10px; background: rgba(14, 43, 26, 0.92); border-top: 1.5px solid rgba(183, 137, 70, 0.5); backdrop-filter: blur(10px); }
-.mh-dock-stations { display: flex; flex-wrap: wrap; gap: 7px; }
-.mh-dock-btn { display: inline-flex; align-items: center; gap: 7px; padding: 6px 11px; background: rgba(235, 228, 210, 0.08); border: 1px solid rgba(235, 228, 210, 0.22); border-radius: 2px; color: #EBE4D2; font-size: 11px; font-weight: 600; cursor: pointer; }
-.mh-dock-btn:hover, .mh-dock-btn.is-hovered { background: rgba(8, 107, 62, 0.45); border-color: #DFBA78; }
-.mh-dock-btn.is-focused { background: #086B3E; border-color: #9EE8BE; color: #FFFFFF; }
-.mh-dock-key { display: inline-flex; align-items: center; justify-content: center; width: 18px; height: 18px; background: #B78946; color: #07190E; font-size: 10px; font-weight: 700; border-radius: 2px; }
-.mh-dock-count { font-size: 9.5px; padding: 1px 5px; background: rgba(235, 228, 210, 0.16); border-radius: 2px; color: #DFBA78; }
-.mh-dock-meta { display: flex; align-items: center; gap: 10px; }
-.mh-dock-stat { font-size: 10.5px; color: rgba(235, 228, 210, 0.78); letter-spacing: 0.07em; text-transform: uppercase; }
-.mh-dock-expand-btn { display: inline-flex; align-items: center; gap: 6px; padding: 6px 11px; background: #EBE4D2; border: 1px solid #EBE4D2; color: #0A180F; font-size: 10.5px; font-weight: 700; text-transform: uppercase; border-radius: 2px; cursor: pointer; }
 
 /* Full-Screen Editorial Modal */
 .mh-studio-modal { position: fixed; inset: var(--mh-nav-height) 0 0 0; z-index: 420; background: var(--mh-paper); color: var(--mh-ink); display: flex; flex-direction: column; user-select: text; animation: mh-fade 160ms var(--mh-ease-out); }
@@ -144,11 +140,11 @@
 .mh-archive-repo-sub { font-size: 12px; color: #475569; }
 
 @media (max-width: 900px) {
-  .mh-voxel-station-card, .mh-book-drawer { left: 10px; right: 10px; width: auto; bottom: 92px; }
-  .mh-voxel-station-card { max-height: 36vh; }
+  .mh-voxel-station-card, .mh-book-drawer { left: 10px; right: 10px; width: auto; bottom: 12px; }
+  .mh-voxel-station-card { max-height: 38vh; }
   .mh-book-drawer { top: calc(var(--mh-nav-height) + 8px); }
-  .mh-voxel-dock { padding: 8px 10px; flex-direction: column; align-items: stretch; }
-  .mh-dock-stations { display: grid; grid-template-columns: repeat(3, 1fr); gap: 5px; }
+  .mh-comic-box { padding: 4px 7px; }
+  .mh-comic-cue { display: none; }
   .mh-harness-layers { grid-template-columns: 1fr; }
   .mh-layer-arrow { transform: rotate(90deg); }
   .mh-editorial-metrics { grid-template-columns: 1fr; }

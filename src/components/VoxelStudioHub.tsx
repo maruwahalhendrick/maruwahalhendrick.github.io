@@ -1,7 +1,7 @@
 import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { ATELIER_PARAMS } from '../voxel/params';
 import { buildAtelierManifest } from '../voxel/manifest';
-import { VoxelAtelierEngine, type HoverTelemetry } from '../voxel/VoxelAtelierEngine';
+import { VoxelAtelierEngine } from '../voxel/VoxelAtelierEngine';
 import type { ArchiveTierId, BookRecord, CameraFocusId, FpsCap, StudioZoneId } from '../voxel/types';
 import type { ArtifactItem, BenchmarkModelRow, LabNote, Lang, SyncedRepo, WorkItem } from '../types/content';
 import type { SyncedProtocolEntry } from '../protocol/types';
@@ -26,11 +26,44 @@ interface Props {
   onOpenArtifact: (slug: string) => void;
 }
 
-const STATIONS: Record<StudioZoneId, { keyNum: string; label: { en: string; id: string }; short: { en: string; id: string }; hint: { en: string; id: string } }> = {
-  archive: { keyNum: '1', label: { en: 'Archive Bookshelf', id: 'Rak Arsip Repo' }, short: { en: 'Archive', id: 'Arsip' }, hint: { en: 'Click any 3D volume to pull & inspect real repos', id: 'Klik buku 3D mana saja untuk membaca repo asli' } },
-  papers: { keyNum: '2', label: { en: 'Field Notes & Papers', id: 'Logbook & Paper' }, short: { en: 'Papers', id: 'Paper' }, hint: { en: 'Flip 3D ledger pages or open full studies', id: 'Balik halaman logbook 3D atau buka studi lengkap' } },
-  thinkpad: { keyNum: '3', label: { en: 'ThinkPad E430 Lab', id: 'ThinkPad E430 Lab' }, short: { en: 'Benchmarks', id: 'Benchmark' }, hint: { en: 'Cycle telemetry or open ThinkPad & Nemotron benchmarks', id: 'Ganti layar telemetri atau buka eksplorer benchmark' } },
-  harness: { keyNum: '4', label: { en: 'Harness Arm & CRT', id: 'Harness & CRT' }, short: { en: 'Harness', id: 'Harness' }, hint: { en: 'Switch CRT traces or inspect 3-layer pi-tek architecture', id: 'Ganti sinyal CRT atau inspeksi arsitektur 3-lapisan' } },
+const STATIONS: Record<
+  StudioZoneId,
+  {
+    keyNum: string;
+    tail: 'left' | 'down' | 'up' | 'down-left';
+    label: { en: string; id: string };
+    short: { en: string; id: string };
+    cue: { en: string; id: string };
+  }
+> = {
+  archive: {
+    keyNum: '01',
+    tail: 'left',
+    label: { en: 'Archive Bookshelf', id: 'Rak Arsip Repo' },
+    short: { en: 'Archive', id: 'Arsip' },
+    cue: { en: 'Open 3D volumes', id: 'Buka buku 3D' },
+  },
+  papers: {
+    keyNum: '02',
+    tail: 'down',
+    label: { en: 'Field Notes & Papers', id: 'Logbook & Paper' },
+    short: { en: 'Papers', id: 'Paper' },
+    cue: { en: 'Read field logs', id: 'Baca logbook' },
+  },
+  thinkpad: {
+    keyNum: '03',
+    tail: 'up',
+    label: { en: 'ThinkPad E430 Lab', id: 'ThinkPad E430 Lab' },
+    short: { en: 'Benchmarks', id: 'Benchmark' },
+    cue: { en: 'Inspect E430', id: 'Cek E430' },
+  },
+  harness: {
+    keyNum: '04',
+    tail: 'down-left',
+    label: { en: 'Harness Arm & CRT', id: 'Harness & CRT' },
+    short: { en: 'Harness', id: 'Harness' },
+    cue: { en: 'Arm & CRT trace', id: 'Lengan & CRT' },
+  },
 };
 const STATION_ORDER: StudioZoneId[] = ['archive', 'papers', 'thinkpad', 'harness'];
 const FPS_CYCLE: FpsCap[] = [24, 30, 60];
@@ -52,6 +85,7 @@ export default function VoxelStudioHub(props: Props) {
   const { lang, works, artifacts, benchmarks, notes, repos, protocolEntries = [], syncedAt, repoSource, activeZone, onChangeZone, onQuickInspect, onOpenWork, onOpenArtifact } = props;
   const mountRef = useRef<HTMLDivElement>(null);
   const engineRef = useRef<VoxelAtelierEngine | null>(null);
+  const calloutRefs = useRef<Partial<Record<StudioZoneId, HTMLButtonElement | null>>>({});
   const ribbonTimer = useRef<number | null>(null);
 
   const manifest = useMemo(() => buildAtelierManifest({ works, artifacts, benchmarks, notes, repos, protocolEntries }), [works, artifacts, benchmarks, notes, repos, protocolEntries]);
@@ -66,7 +100,6 @@ export default function VoxelStudioHub(props: Props) {
   const [motionOn, setMotionOn] = useState(ATELIER_PARAMS.defaults.motionEnabled);
   const [freeOrbit, setFreeOrbit] = useState(false);
   const [fpsCap, setFpsCap] = useState<FpsCap>(ATELIER_PARAMS.defaults.fpsCap);
-  const [hoverInfo, setHoverInfo] = useState<HoverTelemetry | null>(null);
   const [ready, setReady] = useState(false);
   const [webglError, setWebglError] = useState<string | null>(null);
   const [ribbon, setRibbon] = useState<string | null>(null);
@@ -79,7 +112,7 @@ export default function VoxelStudioHub(props: Props) {
     if (focus !== 'archive') setSelectedBookId(null);
     setRibbon(focus === 'overview' ? 'ATELIER OVERVIEW' : `${STATIONS[focus].keyNum} // ${STATIONS[focus].label[lang].toUpperCase()}`);
     if (ribbonTimer.current) window.clearTimeout(ribbonTimer.current);
-    ribbonTimer.current = window.setTimeout(() => setRibbon(null), 1050);
+    ribbonTimer.current = window.setTimeout(() => setRibbon(null), 950);
   }, [lang]);
 
   useEffect(() => {
@@ -95,9 +128,17 @@ export default function VoxelStudioHub(props: Props) {
     let engine: VoxelAtelierEngine | null = null;
     try {
       engine = new VoxelAtelierEngine(el, manifest, { lang }, {
-        onHoverChange: setHoverInfo,
         onSelectZone: (z) => { setFreeOrbit(false); setCameraFocus(z); if (z !== 'archive') setSelectedBookId(null); },
         onSelectBook: (b) => { setFreeOrbit(false); setCameraFocus('archive'); setTierFilter(b.tier); setSelectedBookId(b.id); },
+        onAnchorsFrame: (pts) => {
+          for (const z of STATION_ORDER) {
+            const btn = calloutRefs.current[z];
+            const pt = pts[z];
+            if (!btn || !pt) continue;
+            btn.style.transform = `translate3d(${Math.round(pt.x)}px, ${Math.round(pt.y)}px, 0)`;
+            btn.style.opacity = pt.visible ? '1' : '0';
+          }
+        },
         onReady: () => setReady(true),
         onError: setWebglError,
       });
@@ -166,6 +207,7 @@ export default function VoxelStudioHub(props: Props) {
   const curLog = manifest.fieldLogs[logIndex % Math.max(1, manifest.fieldLogs.length)];
   const curTp = manifest.thinkpadPages[tpPage % Math.max(1, manifest.thinkpadPages.length)];
   const curTier = manifest.tiers.find((t) => t.id === tierFilter) ?? manifest.tiers[0];
+  const showCallouts = ready && cameraFocus === 'overview' && !freeOrbit && !activeZone && !webglError;
 
   const handleBookChip = (b: BookRecord) => {
     setFreeOrbit(false);
@@ -195,36 +237,39 @@ export default function VoxelStudioHub(props: Props) {
         </div>
       )}
 
-      {ribbon && !activeZone && <div className="mh-voxel-ribbon" aria-hidden="true"><span>{ribbon}</span></div>}
+      {/* Diegetic Comic-Style Speech Callouts anchored live beside each 3D clickable station */}
+      <div className={`mh-comic-layer ${showCallouts ? 'is-visible' : ''}`} aria-label={lang === 'id' ? 'Stasiun 3D Interaktif' : 'Interactive 3D Stations'}>
+        {STATION_ORDER.map((z) => {
+          const st = STATIONS[z];
+          return (
+            <button
+              key={z}
+              ref={(el) => { calloutRefs.current[z] = el; }}
+              type="button"
+              className={`mh-comic-callout is-tail-${st.tail}`}
+              onClick={() => focusStation(z)}
+              tabIndex={showCallouts ? 0 : -1}
+            >
+              <span className="mh-comic-box">
+                <span className="mh-comic-top">
+                  <span className="mh-comic-num">{st.keyNum}</span>
+                  <span className="mh-comic-title">{st.short[lang]}</span>
+                </span>
+                <span className="mh-comic-cue">{st.cue[lang]}</span>
+              </span>
+              <span className="mh-comic-tail" aria-hidden="true" />
+            </button>
+          );
+        })}
+      </div>
 
-      {hoverInfo && !activeZone && !freeOrbit && (
-        <div className="mh-voxel-tooltip" style={{ left: `${Math.min(Math.max(16, hoverInfo.screenX + 16), window.innerWidth - 270)}px`, top: `${Math.max(16, hoverInfo.screenY - 12)}px` }}>
-          {hoverInfo.type === 'book' && hoverInfo.book ? (
-            <>
-              <div className="mh-tooltip-head"><span className="mh-tooltip-code">{hoverInfo.book.code}</span><span className="mh-tooltip-meta">{hoverInfo.book.language}</span></div>
-              <strong className="mh-tooltip-title mh-serif">{hoverInfo.book.title[lang]}</strong>
-              <span className="mh-tooltip-stat">{hoverInfo.book.headlineStat}</span>
-              <span className="mh-tooltip-cta">{lang === 'id' ? 'KLIK UNTUK MEMBUKA BUKU 3D' : 'CLICK TO PULL & OPEN 3D BOOK'}</span>
-            </>
-          ) : (
-            <>
-              <div className="mh-tooltip-head"><span className="mh-tooltip-code">STATION 0{STATIONS[hoverInfo.zoneId].keyNum}</span><span className="mh-tooltip-meta">3D INTERACTIVE</span></div>
-              <strong className="mh-tooltip-title mh-serif">{STATIONS[hoverInfo.zoneId].label[lang]}</strong>
-              <span className="mh-tooltip-stat">{STATIONS[hoverInfo.zoneId].hint[lang]}</span>
-            </>
-          )}
-        </div>
-      )}
+      {ribbon && !activeZone && <div className="mh-voxel-ribbon" aria-hidden="true"><span>{ribbon}</span></div>}
 
       <div className="mh-voxel-hud-top">
         <div className="mh-voxel-pill-group">
-          <div className="mh-voxel-status-pill">
-            <span className="mh-status-dot" aria-hidden="true" />
-            <span>{cameraFocus === 'overview' ? `ATELIER 3D // ${manifest.repoCount} REPOS · ${manifest.allBooks.length} VOLUMES` : `STATION 0${STATIONS[cameraFocus].keyNum} // ${STATIONS[cameraFocus].label[lang]}`}</span>
-          </div>
           {(cameraFocus !== 'overview' || freeOrbit) && (
             <button type="button" className="mh-voxel-ctrl-btn is-accent" onClick={() => focusStation('overview')}>
-              {icons.back} <span>Overview</span> <kbd className="mh-voxel-kbd">ESC</kbd>
+              {icons.back} <span>{lang === 'id' ? 'Ringkasan' : 'Overview'}</span> <kbd className="mh-voxel-kbd">ESC</kbd>
             </button>
           )}
         </div>
@@ -332,28 +377,6 @@ export default function VoxelStudioHub(props: Props) {
           </div>
         </aside>
       )}
-
-      <nav className="mh-voxel-dock" aria-label="Atelier 3D Stations">
-        <div className="mh-dock-stations">
-          <button type="button" className={`mh-dock-btn ${cameraFocus === 'overview' && !freeOrbit ? 'is-focused' : ''}`} onClick={() => focusStation('overview')}><span className="mh-dock-key">0</span><span>Overview</span></button>
-          {STATION_ORDER.map((z) => {
-            const focused = cameraFocus === z && !freeOrbit;
-            return (
-              <button key={z} type="button" className={`mh-dock-btn ${focused ? 'is-focused' : ''} ${hoverInfo?.zoneId === z ? 'is-hovered' : ''}`} onClick={() => (focused ? onChangeZone(z) : focusStation(z))}>
-                <span className="mh-dock-key">{STATIONS[z].keyNum}</span>
-                <span>{STATIONS[z].short[lang]}</span>
-                {z === 'archive' && <span className="mh-dock-count mh-tabular">{manifest.allBooks.length}</span>}
-              </button>
-            );
-          })}
-        </div>
-        <div className="mh-dock-meta">
-          <span className="mh-dock-stat mh-tabular">{manifest.workCount} WORKS · {manifest.repoCount} REPOS · {manifest.artifactCount} HTML</span>
-          {cameraFocus !== 'overview' && (
-            <button type="button" className="mh-dock-expand-btn" onClick={() => onChangeZone(cameraFocus)}>{icons.layers} <span>{lang === 'id' ? 'Buka Panel Penuh' : 'Open Full Dossier'}</span></button>
-          )}
-        </div>
-      </nav>
 
       {activeZone && (
         <Suspense fallback={null}>

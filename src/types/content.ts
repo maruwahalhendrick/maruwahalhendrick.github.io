@@ -73,6 +73,7 @@ export interface ArtifactItem {
   title: LocalizedText;
   description: LocalizedText;
   filePath: string;
+  filePathByLang?: LocalizedText;
   fileSizeLabel: string;
   relatedWorkSlug: string;
   date: string;

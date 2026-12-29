@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AI Model Comparison: Nemotron vs Gemini</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  :root {
+    --obsidian: #0A0A0A;
+    --linen: #EBE4D2;
+    --green: #086B3E;
+    --border: #ddd;
+  }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+    background: var(--linen);
+    color: var(--obsidian);
+    line-height: 1.6;
+    -webkit-font-smoothing: antialiased;
+  }
+  .container { max-width: 1200px; margin: 0 auto; padding: 16px; }
+  header {
+    background: var(--green);
+    color: var(--linen);
+    padding: 32px 24px;
+    text-align: center;
+    border-radius: 0 0 16px 16px;
+    margin-bottom: 24px;
+  }
+  header h1 { font-size: clamp(20px, 5vw, 28px); font-weight: 700; margin-bottom: 8px; }
+  header p { font-size: clamp(13px, 3vw, 15px); opacity: 0.9; }
+  .meta { text-align: center; font-size: 13px; color: #333; margin-bottom: 20px; }
+  h2 {
+    font-size: clamp(16px, 4vw, 19px);
+    color: var(--green);
+    margin: 24px 0 12px 0;
+    padding-bottom: 8px;
+    border-bottom: 2px solid var(--green);
+  }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    background: #fff;
+    margin-bottom: 24px;
+    border-radius: 10px;
+    overflow: hidden;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+    font-size: clamp(11px, 2.5vw, 13px);
+  }
+  th, td { padding: 10px 12px; text-align: left; border-bottom: 1px solid var(--border); }
+  th {
+    background: var(--green);
+    color: var(--linen);
+    font-weight: 700;
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.4px;
+    white-space: nowrap;
+  }
+  tr:nth-child(even) { background: #f7f5f0; }
+  tr:hover { background: #f0ede4; }
+  td:first-child, th:first-child { font-weight: 600; color: var(--green); }
+  .winner { color: var(--green); font-weight: 700; }
+  .dash { color: #999; font-style: italic; }
+  .model-col { font-weight: 700; }
+  .notes {
+    background: #fff;
+    border-left: 4px solid var(--green);
+    padding: 16px 20px;
+    margin-bottom: 24px;
+    border-radius: 0 10px 10px 0;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+  }
+  .notes h3 { color: var(--green); font-size: 15px; margin-bottom: 10px; }
+  .notes ul { margin-left: 20px; color: #333; }
+  .notes li { margin-bottom: 6px; font-size: 13px; }
+  .sources { font-size: 12px; color: #666; border-top: 1px solid #ccc; padding-top: 16px; margin-top: 32px; }
+  .sources h3 { font-size: 13px; color: var(--green); margin-bottom: 8px; }
+  .sources ul { margin-left: 18px; list-style-type: none; }
+  .sources li { margin-bottom: 4px; }
+  .summary-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+    gap: 14px;
+    margin-bottom: 24px;
+  }
+  .summary-card {
+    background: #fff;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 16px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+  }
+  .summary-card h4 { font-size: 14px; color: var(--green); margin-bottom: 8px; }
+  .summary-card p { font-size: 13px; margin-bottom: 4px; }
+  .summary-card .winner { font-size: 15px; }
+  @media (max-width: 768px) {
+    .container { padding: 12px; }
+    header { padding: 24px 16px; }
+    table { font-size: 10px; }
+    th, td { padding: 8px 6px; }
+    .summary-grid { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+<div class="container">
+  <header>
+    <h1>AI Model Comparison</h1>
+    <p>Nemotron 3 Ultra vs Nemotron 3.5 Super VL vs Gemini 3.8 Flash vs Gemini 3.1 Pro</p>
+  </header>
+
+  <div class="meta">
+    Compiled from published technical reports &amp; public leaderboards &bull; Hermes Agent &bull; Published December 20, 2026
+  </div>
+
+  <h2>1. Core Specifications</h2>
+  <table>
+    <thead>
+      <tr><th>Specification</th><th>Nemotron 3 Ultra</th><th>Nemotron 3.5 Super VL</th><th>Gemini 3.8 Flash</th><th>Gemini 3.1 Pro</th></tr>
+    </thead>
+    <tbody>
+      <tr><td class="model-col">Vendor</td><td>NVIDIA</td><td>NVIDIA</td><td>Google</td><td>Google</td></tr>
+      <tr><td class="model-col">Release Date</td><td>June 9, 2026</td><td>October 15, 2026</td><td>September 2, 2026</td><td>February 19, 2026</td></tr>
+      <tr><td class="model-col">Total Parameters</td><td>550B</td><td>120B</td><td>~1.2T (est.)</td><td>~1.2T (est.)</td></tr>
+      <tr><td class="model-col">Active Parameters</td><td>55B (MoE)</td><td>12B (MoE)</td><td>~20B (est.)</td><td>~20B (est.)</td></tr>
+      <tr><td class="model-col">Architecture</td><td>MoE Hybrid Mamba-Attention</td><td>MoE + Mamba-Transformer Hybrid</td><td>MoE / Dense hybrid</td><td>MoE / Dense hybrid</td></tr>
+      <tr><td class="model-col">Weights License</td><td>Open (OpenMDW 1.1)</td><td>Open (OpenMDW 1.1)</td><td>Closed (Proprietary)</td><td>Closed (Proprietary)</td></tr>
+      <tr><td class="model-col">Context Window</td><td>1M tokens</td><td>1M tokens (NVIDIA docs) / 262K (some providers)</td><td>1M tokens</td><td>1M tokens</td></tr>
+      <tr><td class="model-col">Multimodal</td><td>Text only</td><td>Text, Image, Video, Document</td><td>Text, Image, Video, Audio, PDF</td><td>Text, Image, Audio, Video, PDF</td></tr>
+      <tr><td class="model-col">Input Price / 1M tokens</td><td>$0.55 (AA est.)</td><td>$0.15</td><td>$0.75</td><td>$2.00</td></tr>
+      <tr><td class="model-col">Output Price / 1M tokens</td><td>$2.30 (AA est.)</td><td>$0.50</td><td>$3.75</td><td>$12.00</td></tr>
+      <tr><td class="model-col">Inference Throughput</td><td>164 tok/s (AA)</td><td>375.5 tok/s</td><td>84 tok/s</td><td>~90 tok/s</td></tr>
+    </tbody>
+  </table>
+
+  <h2>2. Coding &amp; Agentic Benchmarks</h2>
+  <table>
+    <thead>
+      <tr><th>Benchmark</th><th>Nemotron 3 Ultra</th><th>Nemotron 3.5 Super VL</th><th>Gemini 3.8 Flash</th><th>Gemini 3.1 Pro</th><th>Leader</th></tr>
+    </thead>
+    <tbody>
+      <tr><td class="model-col">SWE-bench Verified</td><td>70.7%</td><td>71.10%</td><td>80.0% (Vals AI)</td><td>80.6%</td><td class="winner">Gemini 3.1 Pro</td></tr>
+      <tr><td class="model-col">SWE-bench Pro</td><td><span class="dash">—</span></td><td>51.78%</td><td><span class="dash">—</span></td><td>54.2%</td><td class="winner">Gemini 3.1 Pro</td></tr>
+      <tr><td class="model-col">Terminal-Bench 2.1</td><td>56.4% (tech report) / 50.94% (Vals)</td><td>60.67%</td><td>89.4%</td><td>68.5% (TB 2.0)</td><td class="winner">Gemini 3.8 Flash</td></tr>
+      <tr><td class="model-col">DeepSWE v1.1</td><td><span class="dash">—</span></td><td><span class="dash">—</span></td><td>73.7%</td><td><span class="dash">—</span></td><td class="winner">Gemini 3.8 Flash</td></tr>
+      <tr><td class="model-col">LiveCodeBench</td><td>89.0% (v6)</td><td>88.22% (v6)</td><td>89.5%</td><td>2887 Elo</td><td class="winner">Gemini 3.8 Flash (score)</td></tr>
+      <tr><td class="model-col">Agents / 100 (LiveBench)</td><td><span class="dash">—</span></td><td>12.0</td><td>16.5</td><td><span class="dash">—</span></td><td class="winner">Gemini 3.8 Flash</td></tr>
+      <tr><td class="model-col">Coding / 100 (LiveBench)</td><td><span class="dash">—</span></td><td>33.7</td><td>73.3</td><td><span class="dash">—</span></td><td class="winner">Gemini 3.8 Flash</td></tr>
+    </tbody>
+  </table>
+
+  <h2>3. Reasoning &amp; Knowledge Benchmarks</h2>
+  <table>
+    <thead>
+      <tr><th>Benchmark</th><th>Nemotron 3 Ultra</th><th>Nemotron 3.5 Super VL</th><th>Gemini 3.8 Flash</th><th>Gemini 3.1 Pro</th><th>Leader</th></tr>
+    </thead>
+    <tbody>
+      <tr><td class="model-col">GPQA Diamond</td><td>86.11% (Vals AI)</td><td>89.52%</td><td>95.3%</td><td>94.3%</td><td class="winner">Gemini 3.8 Flash</td></tr>
+      <tr><td class="model-col">HLE (Humanity's Last Exam)</td><td><span class="dash">—</span></td><td>31.79%</td><td>54.9%</td><td>44.4%</td><td class="winner">Gemini 3.8 Flash</td></tr>
+      <tr><td class="model-col">ARC-AGI-2</td><td><span class="dash">—</span></td><td><span class="dash">—</span></td><td><span class="dash">—</span></td><td>77.1%</td><td class="winner">Gemini 3.1 Pro</td></tr>
+      <tr><td class="model-col">MMLU-ProX</td><td>83.0%</td><td>76.91%</td><td><span class="dash">—</span></td><td><span class="dash">—</span></td><td class="winner">Nemotron 3 Ultra</td></tr>
+      <tr><td class="model-col">Reasoning / 100 (LiveBench)</td><td><span class="dash">—</span></td><td>74.6</td><td>89.3</td><td><span class="dash">—</span></td><td class="winner">Gemini 3.8 Flash</td></tr>
+      <tr><td class="model-col">Intelligence Index (AA)</td><td>12 / 23</td><td>14–26.5</td><td>31</td><td>29.7–30</td><td class="winner">Gemini 3.8 Flash</td></tr>
+    </tbody>
+  </table>
+
+  <h2>4. Multimodal &amp; Visual Benchmarks</h2>
+  <table>
+    <thead>
+      <tr><th>Benchmark</th><th>Nemotron 3 Ultra</th><th>Nemotron 3.5 Super VL</th><th>Gemini 3.8 Flash</th><th>Gemini 3.1 Pro</th><th>Leader</th></tr>
+    </thead>
+    <tbody>
+      <tr><td class="model-col">CharXiv Reasoning</td><td><span class="dash">—</span></td><td>80.8%</td><td>86.2%</td><td><span class="dash">—</span></td><td class="winner">Gemini 3.8 Flash</td></tr>
+      <tr><td class="model-col">Video-MME v2</td><td><span class="dash">—</span></td><td>32.85%</td><td><span class="dash">—</span></td><td><span class="dash">—</span></td><td class="winner">Nemotron 3.5 Super VL (reported)</td></tr>
+      <tr><td class="model-col">OSWorld-Verified</td><td><span class="dash">—</span></td><td>51.14%</td><td>59.0%</td><td><span class="dash">—</span></td><td class="winner">Gemini 3.8 Flash</td></tr>
+      <tr><td class="model-col">V* (Visual)</td><td><span class="dash">—</span></td><td>85.60%</td><td><span class="dash">—</span></td><td><span class="dash">—</span></td><td class="winner">Nemotron 3.5 Super VL (reported)</td></tr>
+      <tr><td class="model-col">LMArena Vision</td><td><span class="dash">—</span></td><td>1209</td><td><span class="dash">—</span></td><td>1280</td><td class="winner">Gemini 3.1 Pro</td></tr>
+    </tbody>
+  </table>
+
+  <h2>5. Comparison Summary</h2>
+  <div class="summary-grid">
+    <div class="summary-card">
+      <h4>Coding &amp; Agentic Performance</h4>
+      <p class="winner">Leader: Gemini 3.8 Flash</p>
+      <p>Higher across SWE-bench, Terminal-Bench, and DeepSWE.</p>
+    </div>
+    <div class="summary-card">
+      <h4>Reasoning Performance</h4>
+      <p class="winner">Leader: Gemini 3.8 Flash</p>
+      <p>GPQA 95.3% and HLE 54.9% vs Nemotron Ultra 86.11% and 3.5 Super 31.79%.</p>
+    </div>
+    <div class="summary-card">
+      <h4>Pricing &amp; Cost Efficiency</h4>
+      <p class="winner">Leader: Nemotron 3.5 Super VL</p>
+      <p>5× cheaper input pricing than Gemini 3.8 Flash ($0.15 vs $0.75/1M).</p>
+    </div>
+    <div class="summary-card">
+      <h4>Inference Throughput</h4>
+      <p class="winner">Leader: Nemotron 3.5 Super VL</p>
+      <p>375.5 tok/s vs 84 tok/s (4.5× faster than Gemini 3.8 Flash).</p>
+    </div>
+    <div class="summary-card">
+      <h4>Weights Availability</h4>
+      <p class="winner">Leader: Nemotron 3 Ultra / 3.5 Super</p>
+      <p>Open weights (OpenMDW 1.1) vs Closed proprietary APIs (Google).</p>
+    </div>
+    <div class="summary-card">
+      <h4>Multimodal Coverage</h4>
+      <p class="winner">Leader: Gemini 3.8 Flash / 3.1 Pro</p>
+      <p>Native audio &amp; PDF support; Nemotron 3 Ultra is text-only.</p>
+    </div>
+  </div>
+
+  <div class="notes">
+    <h3>Methodology &amp; Key Notes</h3>
+    <ul>
+      <li><strong>Nemotron 3 Ultra</strong> is text-only (non-multimodal), released June 9, 2026 with 550B total / 55B active parameters (MoE).</li>
+      <li><strong>Nemotron 3.5 Super VL</strong> is distilled from Nemotron 3 Ultra with ~4.6× fewer active parameters (12B vs 55B), yet outperforms Ultra on SWE-bench Pro (51.78% vs 49.66%).</li>
+      <li>Several published scores come from different evaluation harnesses (e.g., Terminal-Bench 2.1 vs 2.0, Vals AI vs NVIDIA internal harness), so 1:1 comparisons are not strictly apples-to-apples.</li>
+      <li>Nemotron 3.5 Super VL wins clearly on cost efficiency and throughput — ideal for high-volume routine workflows and self-hosted pipelines.</li>
+      <li>Gemini 3.8 Flash and 3.1 Pro lead on raw capability — particularly coding, deep reasoning, and agentic tasks — at higher API pricing and closed weights.</li>
+      <li>Claims that Nemotron 4 Super will match at least Gemini 3.8 or 3.1 Pro remain unverified: based on current evidence, Nemotron 3.5 Super still trails Gemini 3.8 Flash and 3.1 Pro on most raw performance benchmarks pending Nemotron 4 Super's early-2027 release.</li>
+    </ul>
+  </div>
+
+  <div class="sources">
+    <h3>Data Sources</h3>
+    <ul>
+      <li>NVIDIA Nemotron 3 Ultra Technical Report (research.nvidia.com / arXiv:2606.15007)</li>
+      <li>NVIDIA Nemotron 3.5 Super Technical Report (research.nvidia.com)</li>
+      <li>NVIDIA Developer Blog — Nemotron 3.5 Super VL</li>
+      <li>Google DeepMind Model Card — Gemini 3.8 Flash &amp; Gemini 3.1 Pro</li>
+      <li>Artificial Analysis Intelligence Index</li>
+      <li>Vals AI — Nemotron 3 Ultra &amp; Gemini Benchmarks</li>
+    </ul>
+  </div>
+</div>
+</body>
+</html>
