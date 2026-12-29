@@ -58,6 +58,18 @@ export interface ThinkPadScreenPage {
   title: string;
   lines: string[];
   accentHex: string;
+  workSlug?: string;
+}
+
+export interface OscWaveformMode {
+  id: string;
+  label: string;
+  stat: string;
+  shape: 'sine' | 'spike' | 'square' | 'burst';
+  color: string;
+  workSlug?: string;
+  title?: BilingualText;
+  summary?: BilingualText;
 }
 
 export interface AtelierManifest {
@@ -69,6 +81,7 @@ export interface AtelierManifest {
   allBooks: BookRecord[];
   fieldLogs: FieldLogRecord[];
   thinkpadPages: ThinkPadScreenPage[];
+  oscModes: OscWaveformMode[];
   repoCount: number;
   workCount: number;
   artifactCount: number;

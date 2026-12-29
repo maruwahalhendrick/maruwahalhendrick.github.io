@@ -1,5 +1,5 @@
 import { ATELIER_PARAMS, fnv1a32 } from './params';
-import type { ArchiveTierId, AtelierManifest, BilingualText, BookRecord, ThinkPadScreenPage } from './types';
+import type { ArchiveTierId, AtelierManifest, BilingualText, BookRecord, OscWaveformMode, ThinkPadScreenPage } from './types';
 import type { ArtifactItem, BenchmarkModelRow, LabNote, SyncedRepo, WorkItem } from '../types/content';
 import type { SyncedProtocolEntry } from '../protocol/types';
 
@@ -124,18 +124,57 @@ export function buildAtelierManifest(input: {
     },
   ];
 
+  const oscModes: OscWaveformMode[] = [];
   for (const entry of protocolEntries) {
-    const lines = entry.manifest?.telemetry?.thinkpadLines;
-    if (entry.manifest && entry.manifest.publish && lines?.length) {
-      thinkpadPages.push({ id: `proto-${entry.manifest.slug}`, kicker: `ATELIER/V1 // ${entry.repo.name.toUpperCase()}`, title: entry.manifest.title.en.toUpperCase().slice(0, 32), lines: lines.slice(0, 5), accentHex: '#27E084' });
+    const m = entry.manifest;
+    if (!m || !m.publish) continue;
+    if (m.telemetry?.thinkpadLines?.length) {
+      thinkpadPages.push({
+        id: `proto-${m.slug}`,
+        kicker: `ATELIER/V1 // ${entry.repo.name.toUpperCase()}`,
+        title: m.title.en.toUpperCase().slice(0, 32),
+        lines: m.telemetry.thinkpadLines.slice(0, 5),
+        accentHex: '#27E084',
+        workSlug: m.slug,
+      });
+    }
+    if (m.telemetry?.crtWaveform) {
+      const cw = m.telemetry.crtWaveform;
+      oscModes.push({
+        id: `crt-${m.slug}`,
+        label: cw.label,
+        stat: cw.stat,
+        shape: cw.shape,
+        color: cw.shape === 'spike' || cw.shape === 'burst' ? '#F4BE6C' : '#6EFFA8',
+        workSlug: m.slug,
+        title: m.title,
+        summary: m.summary,
+      });
     }
   }
+  if (!oscModes.length) {
+    oscModes.push(
+      { id: 'avx1', label: 'AVX1 2-CORE', stat: '6.78 t/s | 0% SMT', shape: 'sine', color: '#6EFFA8', workSlug: 'lfm3-pi-tek-study' },
+      { id: 'idle', label: '0 MB IDLE', stat: 'PROXY 13 MiB', shape: 'spike', color: '#F4BE6C', workSlug: 'pi-tek-edge-agent' }
+    );
+  }
+  oscModes.push({
+    id: 'nemotron-moe',
+    label: 'NEMOTRON MoE',
+    stat: '375.5 tok/s | 5x COST',
+    shape: 'sine',
+    color: '#F4BE6C',
+    workSlug: 'nemotron-gemini-compare',
+    title: { en: 'Nemotron 3.5 Super VL vs Gemini 3.8 / 3.1', id: 'Nemotron 3.5 Super VL vs Gemini 3.8 / 3.1' },
+    summary: { en: 'Open-weights 120B/12B MoE throughput (375.5 tok/s) compared against Gemini 3.8 Flash and 3.1 Pro.', id: 'Perbandingan throughput open-weights 120B/12B MoE (375,5 tok/s) terhadap Gemini 3.8 Flash dan 3.1 Pro.' },
+  });
 
   return {
     tiers,
     allBooks,
     fieldLogs: notes.map((n, i) => ({ id: n.id, code: `LOG-0${i + 1}`, date: n.date, tag: n.tag.toUpperCase(), title: n.title, body: n.body, relatedWorkSlug: n.relatedSlug })),
     thinkpadPages,
+    oscModes,
     repoCount: repos.length,
     workCount: works.length,
     artifactCount: artifacts.length,

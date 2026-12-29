@@ -67,7 +67,6 @@ const STATIONS: Record<
 };
 const STATION_ORDER: StudioZoneId[] = ['archive', 'papers', 'thinkpad', 'harness'];
 const FPS_CYCLE: FpsCap[] = [24, 30, 60];
-const OSC_LABELS = ['AVX1 2-Core', '0 MB Idle Proxy', 'L1 Safety Guard', 'Nemotron 3.5 MoE'];
 
 declare global {
   interface Window {
@@ -206,6 +205,7 @@ export default function VoxelStudioHub(props: Props) {
 
   const curLog = manifest.fieldLogs[logIndex % Math.max(1, manifest.fieldLogs.length)];
   const curTp = manifest.thinkpadPages[tpPage % Math.max(1, manifest.thinkpadPages.length)];
+  const curOsc = manifest.oscModes[oscMode % Math.max(1, manifest.oscModes.length)];
   const curTier = manifest.tiers.find((t) => t.id === tierFilter) ?? manifest.tiers[0];
   const showCallouts = ready && cameraFocus === 'overview' && !freeOrbit && !activeZone && !webglError;
 
@@ -338,13 +338,27 @@ export default function VoxelStudioHub(props: Props) {
               </div>
             </>
           )}
-          {cameraFocus === 'harness' && (
+          {cameraFocus === 'harness' && curOsc && (
             <>
-              <div className="mh-station-card-head"><span className="mh-station-kicker">{icons.cpu} PI-TEK-EDGE-AGENT // CRT TRACE</span><span className="mh-station-badge">{OSC_LABELS[oscMode % OSC_LABELS.length]}</span></div>
-              <h3 className="mh-station-title mh-serif">{lang === 'id' ? 'Harness Agen 3-Lapisan (0 MB Idle RAM)' : 'Three-Layer Offline Harness (0 MB Idle RAM)'}</h3>
-              <p className="mh-station-body">{lang === 'id' ? 'Layer 1 Guard deterministik, Layer 2 CLI OS nol-RAM, dan Layer 3 Proxy on-demand (~1,5s wake, auto-sleep 5 menit).' : 'Layer 1 deterministic safety guard, Layer 2 zero-RAM OS CLI helpers, and Layer 3 on-demand proxy (~1.5s wake, 5 min sleep).'}</p>
+              <div className="mh-station-card-head">
+                <span className="mh-station-kicker">{icons.cpu} {curOsc.label}</span>
+                <span className="mh-station-badge">{curOsc.stat}</span>
+              </div>
+              <h3 className="mh-station-title mh-serif">
+                {curOsc.title?.[lang] ?? (lang === 'id' ? 'Harness Agen 3-Lapisan (0 MB Idle RAM)' : 'Three-Layer Offline Harness (0 MB Idle RAM)')}
+              </h3>
+              <p className="mh-station-body">
+                {curOsc.summary?.[lang] ?? (lang === 'id' ? 'Layer 1 Guard deterministik, Layer 2 CLI OS nol-RAM, dan Layer 3 Proxy on-demand (~1,5s wake, auto-sleep 5 menit).' : 'Layer 1 deterministic safety guard, Layer 2 zero-RAM OS CLI helpers, and Layer 3 on-demand proxy (~1.5s wake, 5 min sleep).')}
+              </p>
               <div className="mh-station-actions">
-                <button type="button" className="mh-voxel-sm-btn" onClick={() => setOscMode((i) => (i + 1) % OSC_LABELS.length)}>{lang === 'id' ? 'Ganti Gelombang CRT' : 'Switch CRT Signal'}</button>
+                <button type="button" className="mh-voxel-sm-btn" onClick={() => setOscMode((i) => (i + 1) % manifest.oscModes.length)}>
+                  {lang === 'id' ? 'Ganti Gelombang CRT' : 'Switch CRT Signal'} ({(oscMode % manifest.oscModes.length) + 1}/{manifest.oscModes.length})
+                </button>
+                {curOsc.workSlug && (
+                  <button type="button" className="mh-voxel-sm-btn" onClick={() => onOpenWork(curOsc.workSlug!)}>
+                    {lang === 'id' ? 'Buka Studi' : 'Open Study'} {icons.external}
+                  </button>
+                )}
                 <button type="button" className="mh-voxel-sm-btn is-primary" onClick={() => onChangeZone('harness')}>{lang === 'id' ? 'Buka Skema & CLI' : 'Open Harness & CLI'}</button>
               </div>
             </>

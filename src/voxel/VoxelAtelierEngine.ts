@@ -149,7 +149,7 @@ export class VoxelAtelierEngine {
       this.archiveShelf,
       this.fieldLogbook,
       createThinkPadMug(this.kit, manifest),
-      createRoboticHarnessOsc(this.kit),
+      createRoboticHarnessOsc(this.kit, manifest),
     ];
     for (const ent of ordered) {
       this.entities.push(ent);

@@ -1,23 +1,18 @@
 import * as THREE from 'three';
 import { ATELIER_PARAMS, deskLocalToWorld } from '../params';
 import type { VoxelKit } from '../primitives';
-import type { CameraAnchor, EntityUpdateContext, VoxelEntity } from '../types';
-
-const OSC_MODES = [
-  { id: 'avx1', label: 'AVX1 2-CORE', stat: '6.78 t/s | 0% SMT', color: '#6EFFA8' },
-  { id: 'idle', label: '0 MB IDLE', stat: 'PROXY 13 MiB', color: '#F4BE6C' },
-  { id: 'guard', label: 'L1 GUARD', stat: '4/4 OOD PASS', color: '#6EFFA8' },
-  { id: 'moe', label: 'NEMOTRON MoE', stat: '375.5 tok/s', color: '#F4BE6C' },
-];
+import type { AtelierManifest, CameraAnchor, EntityUpdateContext, OscWaveformMode, VoxelEntity } from '../types';
 
 function drawOscilloscopeScreen(
   ctx: CanvasRenderingContext2D,
   w: number,
   h: number,
+  modes: OscWaveformMode[],
   modeIdx: number,
   elapsed: number
 ): void {
-  const mode = OSC_MODES[modeIdx % OSC_MODES.length];
+  const mode = modes[modeIdx % Math.max(1, modes.length)];
+  if (!mode) return;
 
   ctx.fillStyle = '#0F3B24';
   ctx.fillRect(0, 0, w, h);
@@ -39,10 +34,10 @@ function drawOscilloscopeScreen(
 
   ctx.fillStyle = '#92FFC0';
   ctx.font = 'bold 11px monospace';
-  ctx.fillText(mode.label, 8, 16);
+  ctx.fillText(mode.label.slice(0, 22), 8, 16);
   ctx.fillStyle = '#EBE4D2';
-  ctx.font = '10px monospace';
-  ctx.fillText(mode.stat, 8, h - 8);
+  ctx.font = '9.5px monospace';
+  ctx.fillText(mode.stat.slice(0, 28), 8, h - 8);
 
   ctx.strokeStyle = mode.color;
   ctx.lineWidth = 2.4;
@@ -50,12 +45,12 @@ function drawOscilloscopeScreen(
   for (let x = 4; x < w - 4; x += 2) {
     const u = x * 0.11 + elapsed * 4.6;
     let val = 0;
-    if (mode.id === 'avx1') {
+    if (mode.shape === 'sine') {
       val = Math.sin(u) * 26 + Math.sin(u * 2.2 - elapsed * 2.4) * 8;
-    } else if (mode.id === 'idle') {
+    } else if (mode.shape === 'spike') {
       const cyc = ((u * 0.35) % (Math.PI * 2) + Math.PI * 2) % (Math.PI * 2);
       val = cyc < 0.7 ? -Math.sin((cyc / 0.7) * Math.PI) * 34 + 14 : 14;
-    } else if (mode.id === 'guard') {
+    } else if (mode.shape === 'square') {
       val = Math.sin(u) >= 0 ? -22 : 22;
     } else {
       val = Math.sin(u * 1.9) * 24 * Math.sin((x / w) * Math.PI);
@@ -67,15 +62,9 @@ function drawOscilloscopeScreen(
   ctx.stroke();
 }
 
-/**
- * Independent Reference-Grade Station 04 ('harness'):
- * - Steel & Gold-Geared Kinematic Robotic Arm (8-tooth spinning golden gear, hydraulic piston,
- *   emerald calibration LED, 2-jaw pincer claw!)
- * - Vintage Cream-Grey CRT Oscilloscope (wire stand, handle, rotary knobs, twin LEDs,
- *   2 voxel probe cables, live 12 Hz phosphor CRT trace & emerald PointLight!)
- */
-export function createRoboticHarnessOsc(kit: VoxelKit): VoxelEntity {
+export function createRoboticHarnessOsc(kit: VoxelKit, manifest: AtelierManifest): VoxelEntity {
   const { desk, stations, palette } = ATELIER_PARAMS;
+  const modes = manifest.oscModes;
 
   const group = new THREE.Group();
   group.name = 'RoboticHarnessAndOsc';
@@ -201,7 +190,7 @@ export function createRoboticHarnessOsc(kit: VoxelKit): VoxelEntity {
 
   const hitMesh = kit.createAutoHitbox(group, 'harness', [0.07, 0.07, 0.07]);
 
-  drawOscilloscopeScreen(oscTex.ctx, 192, 160, 0, 0);
+  drawOscilloscopeScreen(oscTex.ctx, 192, 160, modes, 0, 0);
   oscTex.texture.needsUpdate = true;
 
   let lastOscMode = 0;
@@ -239,7 +228,7 @@ export function createRoboticHarnessOsc(kit: VoxelKit): VoxelEntity {
 
       if (ctx.textureTick || ctx.oscModeIndex !== lastOscMode) {
         lastOscMode = ctx.oscModeIndex;
-        drawOscilloscopeScreen(oscTex.ctx, 192, 160, ctx.oscModeIndex, elapsed);
+        drawOscilloscopeScreen(oscTex.ctx, 192, 160, modes, ctx.oscModeIndex, elapsed);
         oscTex.texture.needsUpdate = true;
       }
     },
