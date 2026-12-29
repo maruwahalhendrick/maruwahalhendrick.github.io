@@ -196,8 +196,8 @@ export default function WorkDetailPage({
                     </div>
                   )}
                   <div className="mh-editorial-actions" style={{ marginTop: 10 }}>
-                    {nb.colabUrl && <a href={nb.colabUrl} target="_blank" rel="noopener noreferrer" className="mh-btn-primary">Open in Colab {icons.external}</a>}
-                    {nb.kaggleUrl && <a href={nb.kaggleUrl} target="_blank" rel="noopener noreferrer" className="mh-btn-secondary">Open in Kaggle {icons.external}</a>}
+                    {nb.colabUrl && <a href={nb.colabUrl} target="_blank" rel="noopener noreferrer" className="mh-btn-primary">{lang === 'id' ? 'Buka di Colab' : 'Open in Colab'} {icons.external}</a>}
+                    {nb.kaggleUrl && <a href={nb.kaggleUrl} target="_blank" rel="noopener noreferrer" className="mh-btn-secondary">{lang === 'id' ? 'Buka di Kaggle' : 'Open in Kaggle'} {icons.external}</a>}
                     {nb.rawUrl && <a href={nb.rawUrl} target="_blank" rel="noopener noreferrer" className="mh-btn-secondary">.ipynb {icons.external}</a>}
                   </div>
                 </div>
@@ -218,7 +218,13 @@ export default function WorkDetailPage({
                       <span className="mh-folio-num">{String(idx + 1).padStart(2, '0')}</span> {fw.title[lang]}
                     </h3>
                     <span className="mh-nb-meta">
-                      {(fw.scope || 'exploratory').toUpperCase()}
+                      {({
+                        exploratory: lang === 'id' ? 'EKSPLORATIF' : 'EXPLORATORY',
+                        optimization: lang === 'id' ? 'OPTIMASI' : 'OPTIMIZATION',
+                        'open-problem': lang === 'id' ? 'MASALAH TERBUKA' : 'OPEN PROBLEM',
+                        replication: lang === 'id' ? 'REPLIKASI' : 'REPLICATION',
+                        extension: lang === 'id' ? 'EKSTENSI' : 'EXTENSION',
+                      } as Record<string, string>)[fw.scope || 'exploratory'] || (fw.scope || 'exploratory').toUpperCase()}
                       {fw.openForContributors ? (lang === 'id' ? ' · TERBUKA UNTUK KONTRIBUTOR' : ' · OPEN FOR CONTRIBUTORS') : ''}
                     </span>
                   </div>

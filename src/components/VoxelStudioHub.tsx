@@ -21,6 +21,8 @@ interface Props {
   repoSource: string;
   activeZone: StudioZoneId | null;
   onChangeZone: (zone: StudioZoneId | null) => void;
+  cleanMode?: boolean;
+  onSetCleanMode?: (clean: boolean) => void;
   onQuickInspect: (work: WorkItem) => void;
   onOpenWork: (slug: string) => void;
   onOpenArtifact: (slug: string) => void;
@@ -88,7 +90,7 @@ declare global {
 }
 
 export default function VoxelStudioHub(props: Props) {
-  const { lang, works, artifacts, benchmarks, notes, repos, protocolEntries = [], syncedAt, repoSource, activeZone, onChangeZone, onQuickInspect, onOpenWork, onOpenArtifact } = props;
+  const { lang, works, artifacts, benchmarks, notes, repos, protocolEntries = [], syncedAt, repoSource, activeZone, onChangeZone, cleanMode = false, onSetCleanMode, onQuickInspect, onOpenWork, onOpenArtifact } = props;
   const mountRef = useRef<HTMLDivElement>(null);
   const engineRef = useRef<VoxelAtelierEngine | null>(null);
   const calloutRefs = useRef<Partial<Record<StudioZoneId, HTMLButtonElement | null>>>({});
@@ -116,10 +118,32 @@ export default function VoxelStudioHub(props: Props) {
     setFreeOrbit(false);
     setCameraFocus(focus);
     if (focus !== 'archive') setSelectedBookId(null);
-    setRibbon(focus === 'overview' ? 'ATELIER OVERVIEW' : `${STATIONS[focus].keyNum} // ${STATIONS[focus].label[lang].toUpperCase()}`);
+    setRibbon(focus === 'overview' ? (lang === 'id' ? 'RINGKASAN ATELIER' : 'ATELIER OVERVIEW') : `${STATIONS[focus].keyNum} // ${STATIONS[focus].label[lang].toUpperCase()}`);
     if (ribbonTimer.current) window.clearTimeout(ribbonTimer.current);
     ribbonTimer.current = window.setTimeout(() => setRibbon(null), 950);
   }, [lang]);
+
+  const toggleCleanMode = useCallback(() => {
+    const next = !cleanMode;
+    if (next) {
+      onChangeZone(null);
+      setSelectedBookId(null);
+      setFreeOrbit(false);
+      setCameraFocus('overview');
+      setRibbon(null);
+    }
+    onSetCleanMode?.(next);
+  }, [cleanMode, onChangeZone, onSetCleanMode]);
+
+  // Reflow WebGL canvas smoothly when TopNav hides/shows in Clean Mode
+  useEffect(() => {
+    const id = requestAnimationFrame(() => window.dispatchEvent(new Event('resize')));
+    const t = window.setTimeout(() => window.dispatchEvent(new Event('resize')), 260);
+    return () => {
+      cancelAnimationFrame(id);
+      window.clearTimeout(t);
+    };
+  }, [cleanMode]);
 
   useEffect(() => {
     if (activeZone) {
@@ -215,7 +239,8 @@ export default function VoxelStudioHub(props: Props) {
       const t = e.target as HTMLElement | null;
       if (e.metaKey || e.ctrlKey || e.altKey || (t && ['INPUT', 'TEXTAREA'].includes(t.tagName))) return;
       if (e.key === 'Escape') {
-        if (activeZone) onChangeZone(null);
+        if (cleanMode) onSetCleanMode?.(false);
+        else if (activeZone) onChangeZone(null);
         else if (selectedBookId) setSelectedBookId(null);
         else if (freeOrbit) setFreeOrbit(false);
         else if (cameraFocus !== 'overview') focusStation('overview');
@@ -223,6 +248,8 @@ export default function VoxelStudioHub(props: Props) {
       }
       if (activeZone) return;
       const k = e.key.toLowerCase();
+      if (k === 'c') { toggleCleanMode(); return; }
+      if (cleanMode) return;
       if (k === '0') focusStation('overview');
       else if (k === '1') focusStation('archive');
       else if (k === '2') focusStation('papers');
@@ -234,13 +261,13 @@ export default function VoxelStudioHub(props: Props) {
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
-  }, [activeZone, cameraFocus, focusStation, freeOrbit, onChangeZone, selectedBookId]);
+  }, [activeZone, cameraFocus, cleanMode, focusStation, freeOrbit, onChangeZone, onSetCleanMode, selectedBookId, toggleCleanMode]);
 
   const curLog = manifest.fieldLogs[logIndex % Math.max(1, manifest.fieldLogs.length)];
   const curTp = manifest.thinkpadPages[tpPage % Math.max(1, manifest.thinkpadPages.length)];
   const curOsc = manifest.oscModes[oscMode % Math.max(1, manifest.oscModes.length)];
   const curTier = manifest.tiers.find((t) => t.id === tierFilter) ?? manifest.tiers[0];
-  const showCallouts = ready && cameraFocus === 'overview' && !freeOrbit && !activeZone && !webglError;
+  const showCallouts = ready && !cleanMode && cameraFocus === 'overview' && !freeOrbit && !activeZone && !webglError;
 
   const handleBookChip = (b: BookRecord) => {
     setFreeOrbit(false);
@@ -250,7 +277,7 @@ export default function VoxelStudioHub(props: Props) {
   };
 
   return (
-    <section className="mh-voxel-viewport" aria-label="Maruwahal Hendrick 3D Voxel Open R&D Atelier">
+    <section className={`mh-voxel-viewport ${cleanMode ? 'is-clean-mode' : ''}`} aria-label="Maruwahal Hendrick 3D Voxel Open R&D Atelier">
       <div ref={mountRef} className={`mh-voxel-canvas-host ${ready ? 'is-ready' : ''}`} />
 
       {webglError && (
@@ -296,8 +323,9 @@ export default function VoxelStudioHub(props: Props) {
         })}
       </div>
 
-      {ribbon && !activeZone && <div className="mh-voxel-ribbon" aria-hidden="true"><span>{ribbon}</span></div>}
+      {ribbon && !activeZone && !cleanMode && <div className="mh-voxel-ribbon" aria-hidden="true"><span>{ribbon}</span></div>}
 
+      {!cleanMode && (
       <div className="mh-voxel-hud-top">
         <div className="mh-voxel-pill-group">
           {cameraFocus === 'overview' && !freeOrbit && !activeZone && (
@@ -327,16 +355,33 @@ export default function VoxelStudioHub(props: Props) {
           <button type="button" className={`mh-voxel-ctrl-btn ${lampOn ? 'is-active' : ''}`} onClick={() => setLampOn((v) => !v)} aria-pressed={lampOn}>{icons.lamp} <span>{lampOn ? (lang === 'id' ? 'LAMPU' : 'LAMP') : (lang === 'id' ? 'LAMPU MATI' : 'LAMP OFF')}</span></button>
           <button type="button" className="mh-voxel-ctrl-btn" onClick={() => setFpsCap(FPS_CYCLE[(FPS_CYCLE.indexOf(fpsCap) + 1) % FPS_CYCLE.length])}><span className="mh-tabular">{fpsCap} FPS</span></button>
           <button type="button" className={`mh-voxel-ctrl-btn ${motionOn ? 'is-active' : ''}`} onClick={() => setMotionOn((v) => !v)} aria-pressed={motionOn}><span>{motionOn ? (lang === 'id' ? 'GERAK' : 'MOTION ON') : (lang === 'id' ? 'DIAM' : 'STILL')}</span></button>
+          <button type="button" className="mh-voxel-ctrl-btn" onClick={toggleCleanMode} aria-pressed={cleanMode} title={lang === 'id' ? 'Mode bersih tanpa overlay (C)' : 'Clean idle view without overlays (C)'}>
+            {icons.clean} <span>{lang === 'id' ? 'BERSIH' : 'CLEAN'}</span>
+          </button>
         </div>
       </div>
+      )}
 
-      {freeOrbit && !activeZone && (
+      {cleanMode && (
+        <button
+          type="button"
+          className="mh-clean-exit-btn"
+          onClick={() => onSetCleanMode?.(false)}
+          aria-label={lang === 'id' ? 'Keluar dari mode bersih' : 'Exit clean view'}
+        >
+          {icons.clean}
+          <span>{lang === 'id' ? 'Keluar Bersih' : 'Exit Clean'}</span>
+          <kbd className="mh-voxel-kbd">ESC</kbd>
+        </button>
+      )}
+
+      {freeOrbit && !activeZone && !cleanMode && (
         <div className="mh-voxel-orbit-banner">
           {lang === 'id' ? 'MODE ORBIT BEBAS — Seret 360° · Scroll untuk zoom · ESC kembali' : 'FREE ORBIT CAMERA — Drag to orbit 360° · Scroll to zoom · Press ESC to exit'}
         </div>
       )}
 
-      {cameraFocus !== 'overview' && !activeZone && (
+      {cameraFocus !== 'overview' && !activeZone && !cleanMode && (
         <aside className="mh-voxel-station-card" aria-label={STATIONS[cameraFocus].label[lang]}>
           {cameraFocus === 'archive' && (
             <>
@@ -469,7 +514,7 @@ export default function VoxelStudioHub(props: Props) {
         </aside>
       )}
 
-      {selectedBook && !activeZone && (
+      {selectedBook && !activeZone && !cleanMode && (
         <aside className="mh-book-drawer" role="dialog" aria-label={selectedBook.title[lang]}>
           <div className="mh-book-drawer-head">
             <div><span className="mh-book-drawer-code">{selectedBook.code} // {selectedBook.tierLabel[lang]}</span><h3 className="mh-book-drawer-title mh-serif">{selectedBook.title[lang]}</h3></div>

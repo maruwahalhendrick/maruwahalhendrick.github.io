@@ -203,7 +203,13 @@ export default function CommandPalette({
                 <div className="mh-palette-item-row">
                   <span className="mh-palette-title" title={entry.title}>{entry.title}</span>
                   <span className="mh-palette-item-meta">
-                    {entry.type.toUpperCase()}
+                    {({
+                      work: lang === 'id' ? 'KARYA' : 'WORK',
+                      artifact: lang === 'id' ? 'ARTEFAK' : 'ARTIFACT',
+                      station: lang === 'id' ? 'STASIUN' : 'STATION',
+                      about: lang === 'id' ? 'TENTANG' : 'ABOUT',
+                      rss: 'RSS',
+                    })[entry.type]}
                     {entry.external ? ' ↗' : ''}
                   </span>
                 </div>

@@ -72,7 +72,9 @@ export default function SpecimenDrawer({
           </header>
 
           <div className="mh-drawer-meta">
-            <span className="mh-drawer-category">{work.category}</span>
+            <span className="mh-drawer-category">
+              {({ paper: lang === 'id' ? 'Paper' : 'Paper', project: lang === 'id' ? 'Proyek' : 'Project', interactive: lang === 'id' ? 'Interaktif' : 'Interactive' })[work.category]}
+            </span>
             <span className="mh-drawer-date">{work.date}</span>
             <span className="mh-drawer-hardware">{work.hardwareTarget}</span>
           </div>

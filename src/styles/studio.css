@@ -2,8 +2,20 @@
    3D VOXEL ATELIER HUD, BOOK READER DRAWER & STUDIO SECTION MODAL
    ========================================================================== */
 .mh-voxel-viewport { position: relative; width: 100vw; height: 100dvh; overflow: hidden; background: #98c6e6; padding-top: var(--mh-nav-height); user-select: none; }
-.mh-voxel-canvas-host { position: absolute; inset: var(--mh-nav-height) 0 0 0; z-index: 1; opacity: 0; transition: opacity 240ms var(--mh-ease-out); }
+.mh-voxel-viewport.is-clean-mode { padding-top: 0; }
+.mh-voxel-canvas-host { position: absolute; inset: var(--mh-nav-height) 0 0 0; z-index: 1; opacity: 0; transition: opacity 240ms var(--mh-ease-out), inset 240ms var(--mh-ease-out); }
+.mh-voxel-viewport.is-clean-mode .mh-voxel-canvas-host { inset: 0; }
 .mh-voxel-canvas-host.is-ready { opacity: 1; }
+.mh-clean-exit-btn {
+  position: fixed; right: 16px; bottom: 16px; z-index: 520;
+  display: inline-flex; align-items: center; gap: 7px;
+  padding: 6px 11px; background: rgba(14, 43, 26, 0.72); color: #EBE4D2;
+  border: 1px solid rgba(235, 228, 210, 0.34); font-size: 10px; font-weight: 700;
+  letter-spacing: 0.08em; text-transform: uppercase; cursor: pointer;
+  opacity: 0.32; backdrop-filter: blur(6px);
+  transition: opacity 180ms var(--mh-ease-out), background-color 140ms;
+}
+.mh-clean-exit-btn:hover, .mh-clean-exit-btn:focus-visible { opacity: 1; background: #0E2B1A; border-color: #DFBA78; }
 .mh-voxel-canvas { display: block; width: 100%; height: 100%; touch-action: none; }
 .mh-voxel-fallback { position: absolute; inset: var(--mh-nav-height) 0 0 0; z-index: 50; display: flex; align-items: center; justify-content: center; padding: 24px; background: var(--mh-paper); }
 .mh-voxel-fallback-card { max-width: 560px; background: var(--mh-paper-plate); border: 1.5px solid var(--mh-forest); box-shadow: 6px 6px 0 rgba(11, 25, 16, 0.14); padding: 24px; display: flex; flex-direction: column; gap: 12px; }
@@ -162,17 +174,23 @@
 .mh-archive-repo-sub { font-family: var(--mh-font-body); font-size: 14.5px; color: var(--mh-ink-muted); }
 
 @media (max-width: 900px) {
+  .mh-voxel-hud-top { left: 10px; right: 10px; top: calc(var(--mh-nav-height) + 8px); gap: 6px; }
+  .mh-voxel-ctrl-btn { padding: 5px 8px; font-size: 9.5px; gap: 4px; }
   .mh-voxel-station-card, .mh-book-drawer { left: 10px; right: 10px; width: auto; bottom: 12px; }
-  .mh-voxel-station-card { max-height: 40vh; }
+  .mh-voxel-station-card { max-height: 44vh; }
   .mh-book-drawer { top: calc(var(--mh-nav-height) + 52px); }
-  .mh-atelier-plaque { max-width: calc(100vw - 24px); padding: 7px 10px; }
+  .mh-atelier-plaque { max-width: calc(100vw - 20px); padding: 7px 10px; }
   .mh-atelier-plaque-title { font-size: 16px; }
   .mh-atelier-plaque-sub { display: none; }
   .mh-comic-box { padding: 4px 7px; }
   .mh-comic-cue { display: none; }
+  .mh-modal-bar { padding: 10px 12px; gap: 8px; }
+  .mh-modal-scroll { padding: 20px 14px 56px; }
+  .mh-modal-tab { padding: 5px 8px; font-size: 10px; }
   .mh-card-grid-2 { grid-template-columns: 1fr; }
   .mh-harness-layers { grid-template-columns: 1fr; }
   .mh-layer-arrow { transform: rotate(90deg); }
   .mh-editorial-metrics { grid-template-columns: 1fr; }
   .mh-editorial-metric { border-right: none; border-bottom: 1px solid var(--mh-ink-hairline); }
+  .mh-clean-exit-btn { opacity: 0.55; right: 12px; bottom: 12px; }
 }

@@ -48,11 +48,12 @@ function BarPlate({ title, bars, maxH = 102 }: { title: string; bars: { label: s
   );
 }
 
-export function WorkDiagram({ kind, slug }: { kind: DiagramKind | string; slug?: string; lang?: Lang }) {
+export function WorkDiagram({ kind, slug, lang = 'en' }: { kind: DiagramKind | string; slug?: string; lang?: Lang }) {
+  const id = lang === 'id';
   if (slug === 'katsya') {
     return (
       <BarPlate
-        title="katsya v4.2 Pure-C11 vs llama.cpp b12606 · Q4_0 Prefill (Sandy Bridge)"
+        title={id ? 'katsya v4.2 C11 Murni vs llama.cpp b12606 · Prefill Q4_0 (Sandy Bridge)' : 'katsya v4.2 Pure-C11 vs llama.cpp b12606 · Q4_0 Prefill (Sandy Bridge)'}
         bars={[
           { label: 'katsya 4T', val: '10.11 t/s (+49%)', pct: 1.0, color: '#086B3E' },
           { label: 'katsya 2T', val: '8.84 t/s (+35%)', pct: 0.87, color: '#143B25' },
@@ -65,11 +66,11 @@ export function WorkDiagram({ kind, slug }: { kind: DiagramKind | string; slug?:
   if (slug === 'voice-dictation') {
     return (
       <BarPlate
-        title="voice-dictation · 333-Session Fail-Fast Latency Telemetry (Seconds)"
+        title={id ? 'voice-dictation · Telemetri Latensi Fail-Fast 333 Sesi (Detik)' : 'voice-dictation · 333-Session Fail-Fast Latency Telemetry (Seconds)'}
         bars={[
-          { label: 'P50 Median', val: '2.53 s', pct: 0.25, color: '#086B3E' },
-          { label: 'P95 After Fix', val: '7.86 s (-46%)', pct: 0.54, color: '#143B25' },
-          { label: 'P95 Before', val: '14.57 s', pct: 0.86, color: '#8A6229' },
+          { label: id ? 'Median P50' : 'P50 Median', val: '2.53 s', pct: 0.25, color: '#086B3E' },
+          { label: id ? 'P95 Sesudah' : 'P95 After Fix', val: '7.86 s (-46%)', pct: 0.54, color: '#143B25' },
+          { label: id ? 'P95 Sebelum' : 'P95 Before', val: '14.57 s', pct: 0.86, color: '#8A6229' },
           { label: 'Android APK', val: '45 KB IME', pct: 0.36, color: '#0E2B1A' },
         ]}
       />
@@ -77,7 +78,7 @@ export function WorkDiagram({ kind, slug }: { kind: DiagramKind | string; slug?:
   }
   if (kind === 'ram-curve') {
     return (
-      <svg width="100%" viewBox="0 0 560 190" role="img" aria-label="RAM curve diagram">
+      <svg width="100%" viewBox="0 0 560 190" role="img" aria-label={id ? 'Diagram kurva RAM' : 'RAM curve diagram'}>
         <rect width="560" height="190" fill="#FCF9F2" />
         {[36, 86, 136].map((y) => <line key={y} x1="60" y1={y} x2="530" y2={y} stroke="#DFD7C3" />)}
         <line x1="60" y1="28" x2="60" y2="148" stroke="#0B1910" strokeWidth="1.3" />
@@ -91,15 +92,15 @@ export function WorkDiagram({ kind, slug }: { kind: DiagramKind | string; slug?:
         <circle cx="410" cy="108" r="4.5" fill="#086B3E" />
         <text x="315" y="44" fontFamily={M} fontSize="10" fontWeight="600" fill="#6B4815">Default -c 4096: 3.23 GB</text>
         <text x="295" y="128" fontFamily={M} fontSize="10" fontWeight="700" fill="#086B3E">Optimal --cache-ram 0: 1.95 GB</text>
-        <text x="80" y="170" fontFamily={M} fontSize="9.5" fill="#4A5A4E">Idle</text>
-        <text x="510" y="170" fontFamily={M} fontSize="9.5" fill="#4A5A4E" textAnchor="end">20-Prompt Session Peak</text>
+        <text x="80" y="170" fontFamily={M} fontSize="9.5" fill="#4A5A4E">{id ? 'Diam (Idle)' : 'Idle'}</text>
+        <text x="510" y="170" fontFamily={M} fontSize="9.5" fill="#4A5A4E" textAnchor="end">{id ? 'Puncak Sesi 20 Prompt' : '20-Prompt Session Peak'}</text>
       </svg>
     );
   }
   if (kind === 'latency-bars') {
     return (
       <BarPlate
-        title="ThinkPad E430 CPU-Only Generation Speed (Optimal Flags)"
+        title={id ? 'Kecepatan Generasi CPU-Only ThinkPad E430 (Flag Optimal)' : 'ThinkPad E430 CPU-Only Generation Speed (Optimal Flags)'}
         bars={[
           { label: 'Qwen3-1.7B', val: '7.61 t/s', pct: 1.0, color: '#086B3E' },
           { label: 'LFM3-1.7B', val: '7.02 t/s', pct: 0.92, color: '#086B3E' },
@@ -112,11 +113,11 @@ export function WorkDiagram({ kind, slug }: { kind: DiagramKind | string; slug?:
   if (kind === 'avx-penalty') {
     return (
       <BarPlate
-        title="Latency Impact on Sandy Bridge AVX1 (Lower is Faster)"
+        title={id ? 'Dampak Latensi di Sandy Bridge AVX1 (Lebih Rendah = Lebih Cepat)' : 'Latency Impact on Sandy Bridge AVX1 (Lower is Faster)'}
         bars={[
-          { label: 'Physical Cores (2t)', val: 'Baseline', pct: 0.45, color: '#086B3E' },
-          { label: 'HT Prefill (-tb 4)', val: '+13% slower', pct: 0.65, color: '#8A6229' },
-          { label: 'Speculative Decode', val: '+67% slower', pct: 0.88, color: '#9E472A' },
+          { label: id ? 'Core Fisik (2t)' : 'Physical Cores (2t)', val: 'Baseline', pct: 0.45, color: '#086B3E' },
+          { label: 'HT Prefill (-tb 4)', val: id ? '+13% lambat' : '+13% slower', pct: 0.65, color: '#8A6229' },
+          { label: 'Speculative Decode', val: id ? '+67% lambat' : '+67% slower', pct: 0.88, color: '#9E472A' },
         ]}
       />
     );
@@ -125,17 +126,17 @@ export function WorkDiagram({ kind, slug }: { kind: DiagramKind | string; slug?:
     const cards =
       kind === 'eli5-cards'
         ? [
-            { x: 24, tag: 'STEP 1', title: 'Safety Check', sub: 'Blocks risky cmds', fill: '#EAF2EC', stroke: '#086B3E', tc: '#086B3E' },
-            { x: 210, tag: 'STEP 2', title: 'Instant Tools', sub: '0 MB RAM helpers', fill: '#F5EFE0', stroke: '#8A6229', tc: '#6B4815' },
-            { x: 386, tag: 'STEP 3', title: 'Wake & Sleep', sub: '1.5s on, 0 MB off', fill: '#EAF2EC', stroke: '#086B3E', tc: '#086B3E' },
+            { x: 24, tag: id ? 'TAHAP 1' : 'STEP 1', title: id ? 'Cek Keamanan' : 'Safety Check', sub: id ? 'Blokir perintah bahaya' : 'Blocks risky cmds', fill: '#EAF2EC', stroke: '#086B3E', tc: '#086B3E' },
+            { x: 210, tag: id ? 'TAHAP 2' : 'STEP 2', title: id ? 'Alat Instan' : 'Instant Tools', sub: id ? 'Helper 0 MB RAM' : '0 MB RAM helpers', fill: '#F5EFE0', stroke: '#8A6229', tc: '#6B4815' },
+            { x: 386, tag: id ? 'TAHAP 3' : 'STEP 3', title: id ? 'Bangun & Tidur' : 'Wake & Sleep', sub: id ? '1,5d aktif, 0 MB tidur' : '1.5s on, 0 MB off', fill: '#EAF2EC', stroke: '#086B3E', tc: '#086B3E' },
           ]
         : [
-            { x: 24, tag: 'LAYER 1', title: 'Safety Guard', sub: 'Pre-exec blocker', fill: '#EAF2EC', stroke: '#086B3E', tc: '#086B3E' },
-            { x: 210, tag: 'LAYER 2', title: 'Zero-RAM CLI', sub: 'OS-native tools', fill: '#F5EFE0', stroke: '#8A6229', tc: '#6B4815' },
-            { x: 386, tag: 'LAYER 3', title: 'On-Demand Proxy', sub: '0 MB idle RAM', fill: '#EAF2EC', stroke: '#086B3E', tc: '#086B3E' },
+            { x: 24, tag: id ? 'LAPISAN 1' : 'LAYER 1', title: id ? 'Guard Keamanan' : 'Safety Guard', sub: id ? 'Blokir pra-eksekusi' : 'Pre-exec blocker', fill: '#EAF2EC', stroke: '#086B3E', tc: '#086B3E' },
+            { x: 210, tag: id ? 'LAPISAN 2' : 'LAYER 2', title: 'Zero-RAM CLI', sub: id ? 'Helper OS native' : 'OS-native tools', fill: '#F5EFE0', stroke: '#8A6229', tc: '#6B4815' },
+            { x: 386, tag: id ? 'LAPISAN 3' : 'LAYER 3', title: 'On-Demand Proxy', sub: id ? '0 MB RAM saat idle' : '0 MB idle RAM', fill: '#EAF2EC', stroke: '#086B3E', tc: '#086B3E' },
           ];
     return (
-      <svg width="100%" viewBox="0 0 560 190" role="img" aria-label="Three-layer architecture">
+      <svg width="100%" viewBox="0 0 560 190" role="img" aria-label={id ? 'Arsitektur tiga lapisan' : 'Three-layer architecture'}>
         <rect width="560" height="190" fill="#FCF9F2" />
         {cards.map((c, i) => (
           <g key={c.tag}>
@@ -155,7 +156,7 @@ export function WorkDiagram({ kind, slug }: { kind: DiagramKind | string; slug?:
   if (kind === 'nemotron-gemini-accuracy' || kind === 'nemotron-gemini') {
     return (
       <BarPlate
-        title="Coding & Science Reasoning: Gemini 3.1/3.8 vs Nemotron 3.5"
+        title={id ? 'Akurasi Coding & Sains: Gemini 3.1/3.8 vs Nemotron 3.5' : 'Coding & Science Reasoning: Gemini 3.1/3.8 vs Nemotron 3.5'}
         bars={[
           { label: 'Gemini 3.8 GPQA', val: '95.3%', pct: 0.95, color: '#086B3E' },
           { label: 'Nemotron GPQA', val: '89.5%', pct: 0.90, color: '#8A6229' },
@@ -167,7 +168,7 @@ export function WorkDiagram({ kind, slug }: { kind: DiagramKind | string; slug?:
   }
   return (
     <BarPlate
-      title="Throughput & Input Cost Efficiency (Nemotron 3.5 vs Gemini)"
+      title={id ? 'Kecepatan & Efisiensi Biaya Input (Nemotron 3.5 vs Gemini)' : 'Throughput & Input Cost Efficiency (Nemotron 3.5 vs Gemini)'}
       bars={[
         { label: 'Nemotron 3.5', val: '375.5 t/s · $0.15', pct: 1.0, color: '#086B3E' },
         { label: 'Gemini 3.8 Flash', val: '84.0 t/s · $0.75', pct: 0.34, color: '#8A6229' },

@@ -77,6 +77,12 @@ button:not(:disabled):active { transform: translateY(1px); }
 .mh-top-nav {
   position: fixed; top: 0; left: 0; right: 0; height: var(--mh-nav-height); z-index: 500;
   background: var(--mh-paper); border-bottom: 1px solid var(--mh-ink-border);
+  transition: transform 240ms var(--mh-ease-out), opacity 200ms var(--mh-ease-out);
+}
+.mh-top-nav.is-clean-hidden {
+  transform: translateY(-108%);
+  opacity: 0;
+  pointer-events: none;
 }
 .mh-top-nav.mh-nav-scrolled { background: var(--mh-paper) !important; color: var(--mh-ink) !important; }
 .mh-top-nav.mh-nav-on-studio { background: rgba(14, 43, 26, 0.92) !important; border-bottom: 1px solid rgba(183, 137, 70, 0.45); color: #EBE4D2 !important; backdrop-filter: blur(8px); }

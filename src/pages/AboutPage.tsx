@@ -87,7 +87,7 @@ export default function AboutPage({ lang, repos, syncedAt }: { lang: Lang; repos
             <h2 className="mh-about-section-title">03 · {t(lang, 'reposTitle')}</h2>
             <p className="mh-about-note">{t(lang, 'protocolNote')}</p>
           </div>
-          <span className="mh-about-count mh-tabular">{String(repos.length).padStart(2, '0')} REPOS</span>
+          <span className="mh-about-count mh-tabular">{String(repos.length).padStart(2, '0')} {lang === 'id' ? 'REPO' : 'REPOS'}</span>
         </div>
 
         <ol className="mh-repo-ledger">

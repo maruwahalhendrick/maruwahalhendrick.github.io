@@ -124,4 +124,12 @@ export const icons = {
       <line x1="3" y1="18" x2="21" y2="18" />
     </svg>
   ),
+  clean: (
+    <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <path d="M4 8V4h4" />
+      <path d="M20 8V4h-4" />
+      <path d="M4 16v4h4" />
+      <path d="M20 16v4h-4" />
+    </svg>
+  ),
 };

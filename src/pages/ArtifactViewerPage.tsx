@@ -91,7 +91,9 @@ export default function ArtifactViewerPage({ lang, artifacts }: Props) {
       <div className="mh-artifact-frame-wrap">
         {nonFrameable ? (
           <div className="mh-artifact-external-card">
-            <span className="mh-proto-kicker">EXTERNAL REPOSITORY ARTIFACT · {artifact.formatLabel}</span>
+            <span className="mh-proto-kicker">
+              {lang === 'id' ? 'ARTEFAK REPOSITORI EKSTERNAL' : 'EXTERNAL REPOSITORY ARTIFACT'} · {artifact.formatLabel}
+            </span>
             <h2 className="mh-serif">{artifact.title[lang]}</h2>
             <p>{artifact.description[lang]}</p>
             <p className="mh-artifact-external-note">{t(lang, 'externalNote')}</p>

@@ -10,6 +10,7 @@ type Props = {
   onTogglePalette: () => void;
   activeStudioZone: StudioZoneId | null;
   onOpenStudioZone: (zone: StudioZoneId | null) => void;
+  hidden?: boolean;
 };
 
 export default function TopNav({
@@ -17,6 +18,7 @@ export default function TopNav({
   onTogglePalette,
   activeStudioZone,
   onOpenStudioZone,
+  hidden = false,
 }: Props) {
   const { lang, toggleLang } = useLang();
   const location = useLocation();
@@ -75,8 +77,9 @@ export default function TopNav({
   return (
     <header
       ref={navRef}
-      className={`mh-top-nav ${showLightBar ? 'mh-nav-scrolled' : ''} ${onStudioHome ? 'mh-nav-on-studio' : ''}`}
+      className={`mh-top-nav ${showLightBar ? 'mh-nav-scrolled' : ''} ${onStudioHome ? 'mh-nav-on-studio' : ''} ${hidden ? 'is-clean-hidden' : ''}`}
       aria-label="Main navigation"
+      aria-hidden={hidden || undefined}
     >
       <div className="mh-nav-inner">
         <Link

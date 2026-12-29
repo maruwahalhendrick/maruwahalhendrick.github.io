@@ -35,13 +35,19 @@ function AppShell() {
   const [drawerWork, setDrawerWork] = useState<WorkItem | null>(null);
   const [paletteOpen, setPaletteOpen] = useState(false);
   const [activeStudioZone, setActiveStudioZone] = useState<StudioZoneId | null>(null);
+  const [cleanMode, setCleanMode] = useState(false);
   const location = useLocation();
   const navigate = useNavigate();
 
-  // Scroll to top on route change
+  // Scroll to top & exit Clean Mode on route change
   useEffect(() => {
     window.scrollTo(0, 0);
+    if (location.pathname !== '/') setCleanMode(false);
   }, [location.pathname]);
+
+  useEffect(() => {
+    if (paletteOpen || activeStudioZone !== null) setCleanMode(false);
+  }, [paletteOpen, activeStudioZone]);
 
   // Global keyboard shortcuts: '/' or Cmd/Ctrl + K opens CommandPalette
   useEffect(() => {
@@ -146,6 +152,7 @@ function AppShell() {
         onTogglePalette={handleTogglePalette}
         activeStudioZone={activeStudioZone}
         onOpenStudioZone={setActiveStudioZone}
+        hidden={cleanMode && location.pathname === '/'}
       />
       <CommandPalette
         isOpen={paletteOpen}
@@ -179,6 +186,8 @@ function AppShell() {
                 repoSource={hydrated.source}
                 activeZone={activeStudioZone}
                 onChangeZone={setActiveStudioZone}
+                cleanMode={cleanMode}
+                onSetCleanMode={setCleanMode}
                 onQuickInspect={handleOpenDrawer}
                 onOpenWork={handleOpenWork}
                 onOpenArtifact={handleOpenArtifact}

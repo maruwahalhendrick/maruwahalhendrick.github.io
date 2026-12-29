@@ -25,7 +25,7 @@ export default function SpatialVisualStage({
         <div className="mh-stage-topbar">
           <div className="mh-stage-live-header">
             <span className="mh-stage-kicker mh-tabular">
-              {work.number} · {work.category.toUpperCase()} · {work.date}
+              {work.number} · {({ paper: lang === 'id' ? 'PAPER' : 'PAPER', project: lang === 'id' ? 'PROYEK' : 'PROJECT', interactive: lang === 'id' ? 'INTERAKTIF' : 'INTERACTIVE' })[work.category]} · {work.date}
             </span>
             <h3 className="mh-stage-title mh-serif">{work.title[lang]}</h3>
             <p className="mh-stage-summary">{work.summary[lang]}</p>
@@ -58,7 +58,7 @@ export default function SpatialVisualStage({
               <span className="mh-repo-label">{syncedRepo.fullName}</span>
               <span className="mh-repo-value mh-tabular">
                 {syncedRepo.language || 'Open Source'}
-                {syncedRepo.stars > 0 ? ` · ${syncedRepo.stars} stars` : ''}
+                {syncedRepo.stars > 0 ? ` · ${syncedRepo.stars} ${lang === 'id' ? 'bintang' : 'stars'}` : ''}
               </span>
             </div>
           )}

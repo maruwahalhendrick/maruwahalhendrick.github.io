@@ -123,7 +123,7 @@ export default function ProtocolVisualizer({ visualizations, lang }: { visualiza
                   <div key={it.label} className="mh-proto-bar-row">
                     <div className="mh-proto-bar-meta">
                       <strong>{it.label}</strong>{it.note && <span className="mh-proto-bar-note">{it.note}</span>}
-                      <span className="mh-proto-bar-val mh-tabular">{it.value.toLocaleString('en-US')} {viz.unit}{viz.ceiling && it.value > viz.ceiling.value ? ' (OVER CEILING)' : ''}</span>
+                      <span className="mh-proto-bar-val mh-tabular">{it.value.toLocaleString('en-US')} {viz.unit}{viz.ceiling && it.value > viz.ceiling.value ? (lang === 'id' ? ' (MELEBIHI BATAS)' : ' (OVER CEILING)') : ''}</span>
                     </div>
                     <div className="mh-proto-bar-track">
                       <div className="mh-proto-bar-fill" style={{ width: `${Math.max(3, Math.min(100, (it.value / maxV) * 100))}%`, backgroundColor: TONE_HEX[it.tone ?? 'emerald'] }} />
@@ -132,7 +132,7 @@ export default function ProtocolVisualizer({ visualizations, lang }: { visualiza
                   </div>
                 ))}
               </div>
-              {viz.ceiling && <div className="mh-proto-footnote">Ceiling: <strong>{viz.ceiling.label}</strong> ({viz.ceiling.value.toLocaleString('en-US')} {viz.unit})</div>}
+              {viz.ceiling && <div className="mh-proto-footnote">{lang === 'id' ? 'Batas:' : 'Ceiling:'} <strong>{viz.ceiling.label}</strong> ({viz.ceiling.value.toLocaleString('en-US')} {viz.unit})</div>}
             </div>
           );
         }

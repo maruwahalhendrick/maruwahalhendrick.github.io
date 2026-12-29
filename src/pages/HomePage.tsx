@@ -17,6 +17,8 @@ export default function HomePage({
   repoSource,
   activeZone,
   onChangeZone,
+  cleanMode = false,
+  onSetCleanMode,
   onQuickInspect,
   onOpenWork,
   onOpenArtifact,
@@ -30,6 +32,8 @@ export default function HomePage({
   repoSource: string;
   activeZone: StudioZoneId | null;
   onChangeZone: (zone: StudioZoneId | null) => void;
+  cleanMode?: boolean;
+  onSetCleanMode?: (clean: boolean) => void;
   onQuickInspect?: (work: WorkItem) => void;
   onOpenWork?: (slug: string) => void;
   onOpenArtifact?: (artifactSlug: string) => void;
@@ -65,6 +69,8 @@ export default function HomePage({
         repoSource={repoSource}
         activeZone={activeZone}
         onChangeZone={onChangeZone}
+        cleanMode={cleanMode}
+        onSetCleanMode={onSetCleanMode}
         onQuickInspect={onQuickInspect ?? (() => {})}
         onOpenWork={onOpenWork || handleOpenWork}
         onOpenArtifact={onOpenArtifact || handleOpenArtifact}

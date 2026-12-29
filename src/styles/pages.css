@@ -283,15 +283,25 @@ a.mh-contrib-chip:hover { border-color: var(--mh-emerald); background: var(--mh-
 .mh-nb-meta { font-size: 10px; font-weight: 700; letter-spacing: 0.08em; color: var(--mh-brass-text); text-transform: uppercase; }
 
 @media (max-width: 860px) {
+  .mh-work-shell, .mh-about-shell { padding: calc(var(--mh-nav-height) + 24px) 16px 64px; }
   .mh-spatial-grid { grid-template-columns: 1fr; }
+  .mh-stage-card { position: static; padding: 14px; }
+  .mh-index-shell, .mh-bench-shell, .mh-compare-explorer, .mh-proto-plate, .mh-lab-notes { padding: 16px; }
   .mh-about-columns { grid-template-columns: 1fr; gap: 22px; }
   .mh-key-metrics, .mh-metrics-strip { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .mh-work-shell .mh-proto-layers.is-even-4 { grid-template-columns: 1fr; }
-  .mh-bench-row { grid-template-columns: 1fr 1fr; }
+  .mh-bench-row { grid-template-columns: minmax(0, 1fr) auto; gap: 8px 12px; }
+  .mh-bench-bar-wrap { grid-column: 1 / -1; order: 3; }
+  .mh-bench-badge { order: 4; justify-self: start; }
+  .mh-work-row { flex-direction: column; align-items: stretch; gap: 10px; padding: 12px 8px 12px 12px; }
+  .mh-work-actions { justify-content: flex-start; }
   .mh-lab-ledger-row { grid-template-columns: 1fr; gap: 4px; }
   .mh-repo-ledger-link { grid-template-columns: 28px minmax(0, 1fr); gap: 6px 10px; }
   .mh-repo-meta, .mh-repo-ext { grid-column: 2; }
 }
 @media (max-width: 520px) {
   .mh-key-metrics, .mh-metrics-strip { grid-template-columns: 1fr; }
+  .mh-search-wrap { width: 100%; }
+  .mh-search-input { width: 100%; }
+  .mh-artifact-bar { padding: 10px 12px; gap: 8px; }
 }

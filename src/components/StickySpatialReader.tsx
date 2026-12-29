@@ -6,6 +6,12 @@ import type { WorkItem, SyncedRepo, Lang, WorkCategory } from '../types/content'
 
 type FilterKey = 'all' | WorkCategory;
 
+const CAT_LABEL: Record<WorkCategory, { en: string; id: string }> = {
+  paper: { en: 'Paper', id: 'Paper' },
+  project: { en: 'Project', id: 'Proyek' },
+  interactive: { en: 'Interactive', id: 'Interaktif' },
+};
+
 const FILTER_OPTIONS: Array<{ key: FilterKey; label: { en: string; id: string } }> = [
   { key: 'all', label: { en: 'All', id: 'Semua' } },
   { key: 'paper', label: { en: 'Papers', id: 'Paper' } },
@@ -239,7 +245,7 @@ export default function StickySpatialReader({
                         <span className="mh-work-title mh-serif">{work.title[lang]}</span>
                         <span className="mh-work-sub">{work.headlineStat} · {work.subtitle[lang]}</span>
                       </span>
-                      <span className="mh-work-cat">{work.category}</span>
+                      <span className="mh-work-cat">{CAT_LABEL[work.category]?.[lang] ?? work.category}</span>
                     </button>
 
                     <div className="mh-work-actions">

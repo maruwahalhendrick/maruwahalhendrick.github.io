@@ -231,7 +231,9 @@ export default function StudioSectionModal({
                         rel="noopener noreferrer"
                         className="mh-artifact-mini-card"
                       >
-                        <span className="mh-artifact-mini-meta">{a.fileSizeLabel} · {a.date} · EXTERNAL ↗</span>
+                        <span className="mh-artifact-mini-meta">
+                          {a.fileSizeLabel} · {a.date} · {lang === 'id' ? 'EKSTERNAL ↗' : 'EXTERNAL ↗'}
+                        </span>
                         <strong className="mh-artifact-mini-title">{a.title[lang]}</strong>
                         <span className="mh-artifact-mini-desc">{a.description[lang]}</span>
                       </a>
@@ -305,7 +307,7 @@ export default function StudioSectionModal({
                     </button>
                     {activeBenchWork.repoUrl && (
                       <a href={activeBenchWork.repoUrl} target="_blank" rel="noopener noreferrer" className="mh-btn-secondary">
-                        GitHub Repo {icons.external}
+                        {lang === 'id' ? 'Repo GitHub' : 'GitHub Repo'} {icons.external}
                       </a>
                     )}
                   </div>
@@ -368,7 +370,7 @@ export default function StudioSectionModal({
                     <code>{activeHarness.installCmd}</code>
                     <button type="button" className="mh-copy-btn" onClick={() => copyText(activeHarness.installCmd, activeHarness.slug)}>
                       {copiedKey === activeHarness.slug ? icons.check : icons.copy}
-                      <span>{copiedKey === activeHarness.slug ? (lang === 'id' ? 'Tersalin' : 'Copied') : 'Copy CLI'}</span>
+                      <span>{copiedKey === activeHarness.slug ? (lang === 'id' ? 'Tersalin' : 'Copied') : (lang === 'id' ? 'Salin CLI' : 'Copy CLI')}</span>
                     </button>
                   </div>
                 )}
@@ -383,7 +385,7 @@ export default function StudioSectionModal({
                   )}
                   {activeHarness.repoUrl && (
                     <a href={activeHarness.repoUrl} target="_blank" rel="noopener noreferrer" className="mh-btn-secondary">
-                      GitHub Repo {icons.external}
+                      {lang === 'id' ? 'Repo GitHub' : 'GitHub Repo'} {icons.external}
                     </a>
                   )}
                 </div>
@@ -440,13 +442,13 @@ export default function StudioSectionModal({
                             <code>{nb.connectCmd}</code>
                             <button type="button" className="mh-copy-btn" onClick={() => copyText(nb.connectCmd, nbKey)}>
                               {copiedKey === nbKey ? icons.check : icons.copy}
-                              <span>{copiedKey === nbKey ? (lang === 'id' ? 'Tersalin' : 'Copied') : 'Copy'}</span>
+                              <span>{copiedKey === nbKey ? (lang === 'id' ? 'Tersalin' : 'Copied') : (lang === 'id' ? 'Salin' : 'Copy')}</span>
                             </button>
                           </div>
                         )}
                         <div className="mh-editorial-actions">
-                          {nb.colabUrl && <a href={nb.colabUrl} target="_blank" rel="noopener noreferrer" className="mh-btn-primary">Open in Colab {icons.external}</a>}
-                          {nb.kaggleUrl && <a href={nb.kaggleUrl} target="_blank" rel="noopener noreferrer" className="mh-btn-secondary">Open in Kaggle {icons.external}</a>}
+                          {nb.colabUrl && <a href={nb.colabUrl} target="_blank" rel="noopener noreferrer" className="mh-btn-primary">{lang === 'id' ? 'Buka di Colab' : 'Open in Colab'} {icons.external}</a>}
+                          {nb.kaggleUrl && <a href={nb.kaggleUrl} target="_blank" rel="noopener noreferrer" className="mh-btn-secondary">{lang === 'id' ? 'Buka di Kaggle' : 'Open in Kaggle'} {icons.external}</a>}
                           {nb.rawUrl && <a href={nb.rawUrl} target="_blank" rel="noopener noreferrer" className="mh-btn-secondary">.ipynb {icons.external}</a>}
                           <button type="button" className="mh-btn-secondary" onClick={() => onOpenWork(nb.workSlug)}>
                             {lang === 'id' ? 'Repo Terkait' : 'Related Study'}
