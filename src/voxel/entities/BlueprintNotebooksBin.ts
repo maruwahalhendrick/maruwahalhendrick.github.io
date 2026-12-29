@@ -58,6 +58,7 @@ export function createBlueprintNotebooksBin(
   }
 
   const hitMesh = kit.createAutoHitbox(group, 'notebooks', [0.08, 0.08, 0.08]);
+  kit.addBakedShadow(group, 0.64, 0.64, 0.02, 0.012, 0.04, 'contact');
 
   return {
     id: 'blueprint-notebooks-bin',

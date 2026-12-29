@@ -40,7 +40,14 @@ export function createWorkbench(kit: VoxelKit): VoxelEntity {
     [0.06, chair.seatY, 0.06, -0.22, chair.seatY / 2, 0.2, 0x58301e],
     [0.06, chair.seatY, 0.06, 0.22, chair.seatY / 2, 0.2, 0x58301e],
   ]);
+  kit.addBakedShadow(chairGroup, 0.88, 0.86, 0, 0.012, 0.08, 'contact');
   group.add(chairGroup);
+
+  // Baked floor occlusion pool under the Walnut Workbench + drawer pedestal + right legs
+  kit.addBakedShadow(group, desk.width + 0.38, desk.depth + 0.34, -0.06, 0.011, 0.06, 'soft');
+  kit.addBakedShadow(group, 0.66, 1.38, -1.25, 0.013, 0.02, 'contact');
+  kit.addBakedShadow(group, 0.32, 0.32, 1.32, 0.013, -0.52, 'contact');
+  kit.addBakedShadow(group, 0.32, 0.32, 1.32, 0.013, 0.52, 'contact');
 
   return {
     id: 'workbench',

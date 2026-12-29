@@ -89,6 +89,8 @@ export function createFieldLogbookLamp(kit: VoxelKit, manifest: AtelierManifest)
     [0.25, 0.024, 0.34, -0.135, 0.026, 0, 0xece4d0],
     [0.25, 0.024, 0.34, 0.135, 0.026, 0, 0xf2ecda],
   ]);
+  kit.addBakedShadow(logbook, 0.66, 0.48, -0.01, 0.005, 0.02, 'contact');
+  kit.addBakedShadow(stack, 0.46, 0.36, 0, 0.015, 0.02, 'soft');
   const leftTex = kit.createCanvasTexture(160, 192);
   const rightTex = kit.createCanvasTexture(160, 192);
   const pageGeo = kit.trackGeometry(new THREE.PlaneGeometry(0.24, 0.33));
@@ -126,6 +128,7 @@ export function createFieldLogbookLamp(kit: VoxelKit, manifest: AtelierManifest)
     [0.18, 0.04, 0.18, 0, 0.06, 0, palette.lampYellow, metal],
     [0.075, 0.075, 0.075, -0.14, 0.56, 0, 0x484c50, metal],
   ]);
+  kit.addBakedShadow(lamp, 0.38, 0.38, -0.01, 0.005, 0.02, 'contact');
   const arm1 = new THREE.Group(); arm1.position.set(0, 0.08, 0); arm1.rotation.z = 0.28;
   kit.addBox(arm1, 0.045, 0.52, 0.045, 0, 0.26, 0, palette.lampYellow, metal);
   lamp.add(arm1);

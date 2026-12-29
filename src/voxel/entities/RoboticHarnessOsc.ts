@@ -80,6 +80,7 @@ export function createRoboticHarnessOsc(kit: VoxelKit, manifest: AtelierManifest
   kit.addBox(base, 0.34, 0.06, 0.34, 0, 0.03, 0, 0x485056, { metal: true });
   kit.addBox(base, 0.26, 0.08, 0.26, 0, 0.09, 0, 0x687278, { metal: true });
   kit.addBox(base, 0.18, 0.12, 0.18, 0, 0.18, 0, 0x687278, { metal: true });
+  kit.addBakedShadow(base, 0.50, 0.50, -0.02, 0.005, 0.03, 'contact');
 
   const j0 = new THREE.Group();
   j0.userData.dynamic = true;
@@ -159,6 +160,7 @@ export function createRoboticHarnessOsc(kit: VoxelKit, manifest: AtelierManifest
 
   kit.addBox(osc, 0.56, 0.03, 0.03, 0, 0.02, 0.16, 0x60666a, { metal: true });
   kit.addBox(osc, 0.62, 0.38, 0.42, 0, 0.22, 0, palette.crtBody, { shininess: 48 });
+  kit.addBakedShadow(osc, 0.80, 0.58, -0.04, 0.005, 0.04, 'contact');
   kit.addBox(osc, 0.60, 0.02, 0.40, 0, 0.41, 0, palette.crtTop);
   kit.addBox(osc, 0.03, 0.18, 0.04, -0.32, 0.22, 0.02, 0x4c5256, { metal: true });
   kit.addBox(osc, 0.22, 0.32, 0.015, 0.18, 0.22, 0.212, palette.crtPanel);

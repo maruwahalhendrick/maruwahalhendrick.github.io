@@ -75,6 +75,7 @@ export function createThinkPadMug(
   group.add(tp);
 
   kit.addBox(tp, 0.62, 0.04, 0.44, 0, 0.02, 0, palette.thinkpadBody, { shininess: 48 });
+  kit.addBakedShadow(tp, 0.78, 0.58, -0.02, 0.015, 0.03, 'contact');
 
   // 36 physical voxel keys batched into 1 InstancedMesh draw call (36x fewer draw calls!)
   const keyInst = kit.trackInstanced(
@@ -165,6 +166,7 @@ export function createThinkPadMug(
   group.add(mug);
 
   kit.addBox(mug, 0.15, 0.18, 0.15, 0, 0.09, 0, palette.ceramicMug, { shininess: 80 });
+  kit.addBakedShadow(mug, 0.26, 0.26, -0.01, 0.015, 0.02, 'contact');
   kit.addBox(mug, 0.11, 0.01, 0.11, 0, 0.182, 0, palette.coffee, { shininess: 100 });
   kit.addBox(mug, 0.05, 0.028, 0.032, 0.095, 0.13, 0, 0xe0dace);
   kit.addBox(mug, 0.028, 0.08, 0.032, 0.11, 0.09, 0, 0xe0dace);

@@ -42,6 +42,8 @@ export class VoxelKit {
   private readonly extraMaterials: THREE.Material[] = [];
   private readonly textures: THREE.Texture[] = [];
   private readonly instancedMeshes: THREE.InstancedMesh[] = [];
+  private shadowPlaneGeo: THREE.PlaneGeometry | null = null;
+  private shadowTex: THREE.CanvasTexture | null = null;
 
   public getMaterial(color: number, opts: BoxOptions = {}): THREE.Material {
     const metal = Boolean(opts.metal);
@@ -105,11 +107,78 @@ export class VoxelKit {
     if (opts.rx) mesh.rotation.x = opts.rx;
     if (opts.ry) mesh.rotation.y = opts.ry;
     if (opts.rz) mesh.rotation.z = opts.rz;
-    mesh.castShadow = opts.castShadow ?? true;
-    mesh.receiveShadow = opts.receiveShadow ?? true;
+    mesh.castShadow = false;
+    mesh.receiveShadow = false;
     if (opts.name) mesh.name = opts.name;
     parent.add(mesh);
     return mesh;
+  }
+
+  /**
+   * Places a lightweight baked soft-shadow / contact-AO decal under any static object.
+   * All decals across the entire scene are automatically merged into 1-2 InstancedMeshes
+   * during `bakeStatic(scene)` — zero dynamic shadow-map pass, zero shadow acne!
+   */
+  public addBakedShadow(
+    parent: THREE.Object3D,
+    w: number,
+    d: number,
+    x: number,
+    y: number,
+    z: number,
+    strength: 'soft' | 'contact' = 'contact',
+    ry = 0
+  ): void {
+    const marker = new THREE.Object3D();
+    marker.position.set(x, y, z);
+    marker.rotation.set(-Math.PI * 0.5, 0, 0);
+    if (ry) {
+      marker.rotation.set(0, ry, 0);
+      marker.rotateX(-Math.PI * 0.5);
+    }
+    marker.scale.set(w, d, 1);
+    marker.userData.bakedShadow = strength;
+    parent.add(marker);
+  }
+
+  private getBakedShadowResources(): { geo: THREE.PlaneGeometry; tex: THREE.CanvasTexture } {
+    if (!this.shadowPlaneGeo) {
+      this.shadowPlaneGeo = this.trackGeometry(new THREE.PlaneGeometry(1, 1));
+    }
+    if (!this.shadowTex) {
+      const size = 128;
+      const canvas = document.createElement('canvas');
+      canvas.width = size;
+      canvas.height = size;
+      const ctx = canvas.getContext('2d')!;
+      ctx.clearRect(0, 0, size, size);
+      // Warm umber soft rounded-rectangle contact AO gradient (no harsh square edges!)
+      const img = ctx.createImageData(size, size);
+      const data = img.data;
+      for (let py = 0; py < size; py++) {
+        const ny = (py / (size - 1)) * 2 - 1;
+        for (let px = 0; px < size; px++) {
+          const nx = (px / (size - 1)) * 2 - 1;
+          // Superellipse (p = 3.2) distance gives natural soft rectangular furniture shadow
+          const dist = Math.pow(Math.pow(Math.abs(nx), 3.2) + Math.pow(Math.abs(ny), 3.2), 1 / 3.2);
+          const falloff = Math.max(0, 1 - dist);
+          const alpha = falloff * falloff * (3 - 2 * falloff);
+          const idx = (py * size + px) * 4;
+          data[idx] = 24;      // warm deep umber R
+          data[idx + 1] = 16;  // G
+          data[idx + 2] = 10;  // B
+          data[idx + 3] = Math.round(alpha * 255);
+        }
+      }
+      ctx.putImageData(img, 0, 0);
+      const tex = new THREE.CanvasTexture(canvas);
+      tex.generateMipmaps = false;
+      tex.minFilter = THREE.LinearFilter;
+      tex.magFilter = THREE.LinearFilter;
+      this.textures.push(tex);
+      this.shadowTex = tex;
+    }
+    return { geo: this.shadowPlaneGeo, tex: this.shadowTex };
   }
 
   public addBoxes(parent: THREE.Object3D, specs: BoxSpec[]): void {
@@ -176,16 +245,28 @@ export class VoxelKit {
       return null;
     };
 
+    const shadowBuckets: Record<'soft' | 'contact', { matrices: THREE.Matrix4[]; nodes: THREE.Object3D[] }> = {
+      soft: { matrices: [], nodes: [] },
+      contact: { matrices: [], nodes: [] },
+    };
+
     const collect = (obj: THREE.Object3D) => {
       if (obj.userData?.dynamic || !obj.visible) return;
+      const sh = obj.userData?.bakedShadow as 'soft' | 'contact' | undefined;
+      if (sh && shadowBuckets[sh]) {
+        shadowBuckets[sh].matrices.push(new THREE.Matrix4().multiplyMatrices(invRoot, obj.matrixWorld));
+        shadowBuckets[sh].nodes.push(obj);
+        return;
+      }
       if (obj instanceof THREE.Mesh && obj.geometry === this.unitBox && !Array.isArray(obj.material)) {
         if (obj.userData?.hitType) return;
         const info = getInstBaseMat(obj.material);
         if (!info) return;
-        const key = `${info.key}_${obj.castShadow ? 1 : 0}_${obj.receiveShadow ? 1 : 0}`;
+        // Live shadow maps disabled -> merge ALL same-material static voxels into 1 InstancedMesh!
+        const key = info.key;
         let bucket = buckets.get(key);
         if (!bucket) {
-          bucket = { baseMat: info.mat, cast: obj.castShadow, recv: obj.receiveShadow, matrices: [], colors: [], meshes: [] };
+          bucket = { baseMat: info.mat, cast: false, recv: false, matrices: [], colors: [], meshes: [] };
           buckets.set(key, bucket);
         }
         bucket.matrices.push(new THREE.Matrix4().multiplyMatrices(invRoot, obj.matrixWorld));
@@ -201,8 +282,8 @@ export class VoxelKit {
     for (const b of buckets.values()) {
       if (b.meshes.length < 2) continue;
       const inst = new THREE.InstancedMesh(this.unitBox, b.baseMat, b.meshes.length);
-      inst.castShadow = b.cast;
-      inst.receiveShadow = b.recv;
+      inst.castShadow = false;
+      inst.receiveShadow = false;
       for (let i = 0; i < b.matrices.length; i++) {
         inst.setMatrixAt(i, b.matrices[i]);
         inst.setColorAt(i, b.colors[i]);
@@ -213,6 +294,32 @@ export class VoxelKit {
       this.instancedMeshes.push(inst);
       root.add(inst);
       for (const m of b.meshes) m.parent?.remove(m);
+    }
+
+    // Merge all baked contact AO / soft shadow decals into 1-2 ultra-light InstancedMeshes!
+    for (const [tier, opacity] of [['soft', 0.24], ['contact', 0.42]] as const) {
+      const sb = shadowBuckets[tier];
+      if (!sb.matrices.length) continue;
+      const { geo, tex } = this.getBakedShadowResources();
+      const mat = this.trackMaterial(
+        new THREE.MeshBasicMaterial({
+          map: tex,
+          transparent: true,
+          opacity,
+          depthWrite: false,
+          polygonOffset: true,
+          polygonOffsetFactor: -2,
+          polygonOffsetUnits: -2,
+        })
+      );
+      const inst = new THREE.InstancedMesh(geo, mat, sb.matrices.length);
+      inst.renderOrder = 2;
+      for (let i = 0; i < sb.matrices.length; i++) inst.setMatrixAt(i, sb.matrices[i]);
+      inst.instanceMatrix.needsUpdate = true;
+      inst.computeBoundingSphere();
+      this.instancedMeshes.push(inst);
+      root.add(inst);
+      for (const n of sb.nodes) n.parent?.remove(n);
     }
   }
 

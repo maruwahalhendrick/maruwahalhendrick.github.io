@@ -164,6 +164,8 @@ export function createArchiveShelf(kit: VoxelKit, manifest: AtelierManifest): Ar
     frame.push([0.026, 0.09, 0.026, tx, 1.77, 0.03, i === 2 ? 0xb2564e : 0x84a8a2]);
   }
   kit.addBoxes(group, frame);
+  // Baked floor contact shadow under Archive Bookshelf
+  kit.addBakedShadow(group, shelf.width + 0.26, shelf.depth + 0.34, 0.02, 0.012, 0.12, 'contact');
 
   // 2. Procedurally populate ALL 4 tiers: 1 single InstancedMesh for ALL 23 closed books (92 boxes -> 1 draw call!)
   //    plus lazy-shown articulated pivots ONLY when a book is actively pulled out!

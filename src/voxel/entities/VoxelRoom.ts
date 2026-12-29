@@ -165,7 +165,18 @@ export function createVoxelRoom(kit: VoxelKit): VoxelEntity {
     [0.07, 0.06, 0.07, 0.18, 1.26, 0.1, 0x628a5e],
     [0.18, 0.24, 0.18, 0.38, 1.13, 0.02, 0x94a2a8, { shininess: 100 }],
   ]);
+  // Baked floor & cabinet-top contact shadows (zero dynamic shadow map cost!)
+  kit.addBakedShadow(cab, 1.32, 0.90, -0.04, 0.011, 0.06, 'contact');
+  kit.addBakedShadow(cab, 0.24, 0.24, -0.34, 1.014, 0.05, 'contact');
+  kit.addBakedShadow(cab, 0.30, 0.28, -0.08, 1.014, -0.02, 'contact');
+  kit.addBakedShadow(cab, 0.22, 0.22, 0.18, 1.014, 0.10, 'contact');
+  kit.addBakedShadow(cab, 0.26, 0.26, 0.38, 1.014, 0.02, 'contact');
   group.add(cab);
+
+  // Baked wall-edge ambient occlusion strips on wood floor
+  kit.addBakedShadow(group, room.width + 0.1, 0.55, 0.12, 0.010, room.backWallZ + 0.22, 'soft');
+  kit.addBakedShadow(group, 0.55, room.depth, room.leftWallX + 0.26, 0.010, cz, 'soft');
+  kit.addBakedShadow(group, 0.55, room.depth, room.rightWallX - 0.26, 0.010, cz, 'soft');
 
   // 4. Dynamic Subtrees (Excluded from InstancedMesh bake!)
   const lantern = new THREE.Group();
