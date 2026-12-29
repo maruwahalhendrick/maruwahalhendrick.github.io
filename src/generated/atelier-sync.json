@@ -1,6 +1,6 @@
 {
   "protocol": "maruwahal-atelier/v1",
-  "syncedAt": "2026-12-29T04:06:17.497Z",
+  "syncedAt": "2026-12-29T04:31:08.101Z",
   "username": "maruwahalhendrick",
   "source": "github-api",
   "entries": [
@@ -17,8 +17,527 @@
         "updatedAt": "2026-12-29T03:34:24Z",
         "topics": []
       },
-      "manifest": null,
-      "manifestSource": "github-fallback",
+      "manifest": {
+        "protocol": "maruwahal-atelier/v1",
+        "portal": "maruwahal-open-rd",
+        "publish": true,
+        "slug": "voice-dictation",
+        "kind": "project",
+        "shelfTier": 1,
+        "station": "harness",
+        "date": "2026-12-28",
+        "title": {
+          "en": "voice-dictation: Hybrid Multi-Provider ID-EN Voice Dictation Suite",
+          "id": "voice-dictation: Sistem Dikte Suara Hibrida Multi-Provider ID-EN"
+        },
+        "subtitle": {
+          "en": "Zero-idle-RAM Linux CLI and 45 KB zero-Gradle Android Voice IME with bounded context injection and deterministic post-ASR cleaning",
+          "id": "CLI Linux nol-RAM-idle dan Android Voice IME 45 KB tanpa Gradle dengan injeksi konteks terbatas dan pembersihan pasca-ASR deterministik"
+        },
+        "summary": {
+          "en": "Low-latency Indonesian-English code-switching voice dictation system built for legacy hardware (ThinkPad E430, i5-2520M, 5.6 GiB RAM) and Android devices. Combines fail-fast multi-provider ASR routing (Gemini, NVIDIA NIM Whisper, local faster-whisper), privacy-safe active context harvesting capped at 28 prompt terms, and a Z3-verified single-pass O(N) cleaner running in 0.604 ms.",
+          "id": "Sistem dikte suara alih kode Indonesia-Inggris berlatensi rendah untuk perangkat keras lama (ThinkPad E430, i5-2520M, RAM 5,6 GiB) dan Android. Menggabungkan routing ASR multi-provider fail-fast (Gemini, NVIDIA NIM Whisper, faster-whisper lokal), pemanenan konteks aktif aman-privasi berbatas 28 istilah, serta pembersih deterministik O(N) satu lintasan terverifikasi Z3 dalam 0,604 ms."
+        },
+        "headlineStat": "P50 2.53s | -93.3% max hang",
+        "hardwareTarget": "Linux Mint X11 (ThinkPad E430, i5-2520M, 5.6 GiB RAM) + Android API 24-35 (45 KB APK)",
+        "installCmd": "pip install -e . && voice-dictate sync-defaults && voice-dictate doctor",
+        "tags": [
+          "voice-dictation",
+          "asr",
+          "code-switching",
+          "indonesia-english",
+          "android-ime",
+          "circuit-breaker",
+          "z3-verified"
+        ],
+        "metrics": [
+          {
+            "label": {
+              "en": "Post-fix median latency (P50)",
+              "id": "Latensi median pasca-fix (P50)"
+            },
+            "value": "2.53s",
+            "note": {
+              "en": "RTF 0.131 across 85 post-fix sessions (41.33 min)",
+              "id": "RTF 0,131 pada 85 sesi pasca-fix (41,33 menit)"
+            }
+          },
+          {
+            "label": {
+              "en": "Tail latency reduction (P95 / Max)",
+              "id": "Penurunan tail-latency (P95 / Maks)"
+            },
+            "value": "-46.1% / -93.3%",
+            "note": {
+              "en": "P95 12.62s -> 6.80s; Max 172.16s -> 11.54s",
+              "id": "P95 12,62s -> 6,80s; Maks 172,16s -> 11,54s"
+            }
+          },
+          {
+            "label": {
+              "en": "Field corpus logged",
+              "id": "Korpus lapangan tercatat"
+            },
+            "value": "333 sessions",
+            "note": {
+              "en": "170.46 minutes of real ID-EN audio",
+              "id": "170,46 menit audio riil ID-EN"
+            }
+          },
+          {
+            "label": {
+              "en": "O(N) correction hot path",
+              "id": "Jalur cepat koreksi O(N)"
+            },
+            "value": "0.604 ms",
+            "note": {
+              "en": "200 rules over 5.5 KB text on i5-2520M",
+              "id": "200 aturan pada teks 5,5 KB di i5-2520M"
+            }
+          },
+          {
+            "label": {
+              "en": "Android Voice IME APK",
+              "id": "APK Android Voice IME"
+            },
+            "value": "45 KB",
+            "note": {
+              "en": "Zero-Gradle pure Java build, v2+v3 signed",
+              "id": "Build Java murni tanpa Gradle, tanda tangan v2+v3"
+            }
+          },
+          {
+            "label": {
+              "en": "Automated verification suite",
+              "id": "Rangkaian verifikasi otomatis"
+            },
+            "value": "105 Py + 25 JVM",
+            "note": {
+              "en": "Includes Hypothesis property tests and Z3 SMT proofs",
+              "id": "Mencakup uji properti Hypothesis dan bukti SMT Z3"
+            }
+          }
+        ],
+        "visualizations": [
+          {
+            "id": "vd-longitudinal-matrix",
+            "type": "metric-matrix",
+            "title": {
+              "en": "Longitudinal Field Telemetry: Pre vs Post Fail-Fast Circuit Breaker",
+              "id": "Telemetri Lapangan Longitudinal: Sebelum vs Sesudah Fail-Fast Circuit Breaker"
+            },
+            "subtitle": {
+              "en": "Verified from 333 real-world dictations via scripts/analyze_telemetry.py (cutoff #249 after commit 1bf1ca4)",
+              "id": "Terverifikasi dari 333 dikte nyata melalui scripts/analyze_telemetry.py (batas #249 pasca commit 1bf1ca4)"
+            },
+            "columns": [
+              {
+                "key": "n",
+                "label": {
+                  "en": "Sessions",
+                  "id": "Sesi"
+                }
+              },
+              {
+                "key": "audioMin",
+                "label": {
+                  "en": "Audio",
+                  "id": "Audio"
+                },
+                "unit": "min"
+              },
+              {
+                "key": "p50",
+                "label": {
+                  "en": "P50 Lat",
+                  "id": "Lat P50"
+                },
+                "unit": "s",
+                "higherIsBetter": false
+              },
+              {
+                "key": "p95",
+                "label": {
+                  "en": "P95 Lat",
+                  "id": "Lat P95"
+                },
+                "unit": "s",
+                "higherIsBetter": false
+              },
+              {
+                "key": "p99",
+                "label": {
+                  "en": "P99 Lat",
+                  "id": "Lat P99"
+                },
+                "unit": "s",
+                "higherIsBetter": false
+              },
+              {
+                "key": "maxLat",
+                "label": {
+                  "en": "Max Lat",
+                  "id": "Lat Maks"
+                },
+                "unit": "s",
+                "higherIsBetter": false
+              },
+              {
+                "key": "rtf",
+                "label": {
+                  "en": "Median RTF",
+                  "id": "RTF Median"
+                },
+                "higherIsBetter": false
+              }
+            ],
+            "rows": [
+              {
+                "label": "Pre fail-fast (#1-#248)",
+                "tag": "baseline",
+                "values": {
+                  "n": 248,
+                  "audioMin": 129.12,
+                  "p50": 2.94,
+                  "p95": 12.62,
+                  "p99": 30.07,
+                  "maxLat": 172.16,
+                  "rtf": 0.141
+                }
+              },
+              {
+                "label": "Post fail-fast (#249-#333)",
+                "tag": "optimized",
+                "values": {
+                  "n": 85,
+                  "audioMin": 41.33,
+                  "p50": 2.53,
+                  "p95": 6.8,
+                  "p99": 11.09,
+                  "maxLat": 11.54,
+                  "rtf": 0.131
+                }
+              },
+              {
+                "label": "All sessions (#1-#333)",
+                "tag": "aggregate",
+                "values": {
+                  "n": 333,
+                  "audioMin": 170.46,
+                  "p50": 2.85,
+                  "p95": 12.07,
+                  "p99": 27.67,
+                  "maxLat": 172.16,
+                  "rtf": 0.139
+                }
+              }
+            ]
+          },
+          {
+            "id": "vd-hotpath-bench",
+            "type": "bar-comparison",
+            "title": {
+              "en": "Local Hot-Path Micro-Benchmarks (ThinkPad E430, i5-2520M)",
+              "id": "Mikro-Benchmark Jalur Cepat Lokal (ThinkPad E430, i5-2520M)"
+            },
+            "subtitle": {
+              "en": "Median execution time from scripts/bench.py (lower is better)",
+              "id": "Waktu eksekusi median dari scripts/bench.py (lebih rendah lebih baik)"
+            },
+            "unit": "ms",
+            "higherIsBetter": false,
+            "items": [
+              {
+                "label": "read_history (tail 20 / 40k rows)",
+                "value": 0.162,
+                "tone": "emerald",
+                "note": "8 KB reverse chunked seek"
+              },
+              {
+                "label": "riva_protobuf (163 KB PCM roundtrip)",
+                "value": 0.328,
+                "tone": "emerald",
+                "note": "Zero-dependency wire codec"
+              },
+              {
+                "label": "apply_corrections (200 rules, 5.5 KB)",
+                "value": 0.604,
+                "tone": "forest",
+                "note": "Single-pass O(N) compiled regex"
+              },
+              {
+                "label": "context_harvest (250 dirs + redaction)",
+                "value": 11.982,
+                "tone": "brass",
+                "note": "Cached with 120s TTL"
+              },
+              {
+                "label": "cli_cold_start (voice-dictate import)",
+                "value": 106.472,
+                "tone": "slate",
+                "note": "System Python 3, 0 MB idle RAM"
+              }
+            ]
+          },
+          {
+            "id": "vd-provider-share",
+            "type": "bar-comparison",
+            "title": {
+              "en": "Multi-Provider ASR Routing Distribution (N = 333)",
+              "id": "Distribusi Routing ASR Multi-Provider (N = 333)"
+            },
+            "subtitle": {
+              "en": "Actual session counts handled by each tier across 170.46 minutes of dictation",
+              "id": "Jumlah sesi aktual yang ditangani tiap tier sepanjang 170,46 menit dikte"
+            },
+            "unit": "sessions",
+            "higherIsBetter": true,
+            "items": [
+              {
+                "label": "gemini-3.5-transcribe (Primary)",
+                "value": 241,
+                "tone": "emerald",
+                "note": "72.4% share"
+              },
+              {
+                "label": "gemini-3.5-flash-lite (Circuit Fallback)",
+                "value": 82,
+                "tone": "forest",
+                "note": "24.6% share (429/timeout bypass)"
+              },
+              {
+                "label": "nvidia-whisper (gRPC Vendor Fallback)",
+                "value": 9,
+                "tone": "brass",
+                "note": "2.7% share (20s cap)"
+              },
+              {
+                "label": "local-whisper (faster-whisper-base int8)",
+                "value": 1,
+                "tone": "terracotta",
+                "note": "0.3% offline emergency tier"
+              }
+            ]
+          },
+          {
+            "id": "vd-architecture",
+            "type": "architecture-layers",
+            "title": {
+              "en": "Five-Stage Hybrid Dictation Pipeline",
+              "id": "Pipeline Dikte Hibrida Lima Tahap"
+            },
+            "subtitle": {
+              "en": "Separates sub-3s deterministic real-time dictation from asynchronous periodic vocabulary learning",
+              "id": "Memisahkan dikte real-time deterministik di bawah 3 detik dari pembelajaran kosakata berkala secara asinkron"
+            },
+            "layers": [
+              {
+                "tag": "STAGE 1",
+                "title": {
+                  "en": "Zero-Idle Audio Capture (Linux CLI & 45 KB Android IME)",
+                  "id": "Rekam Audio Nol-Idle (CLI Linux & Android IME 45 KB)"
+                },
+                "desc": {
+                  "en": "Captures 16 kHz mono PCM WAV with 0.4s minimum guard via pw-record/arecord on Linux X11 or AudioRecord inside the standalone Java Android keyboard.",
+                  "id": "Merekam WAV PCM mono 16 kHz dengan batas minimum 0,4 detik lewat pw-record/arecord di Linux X11 atau AudioRecord di keyboard Java Android mandiri."
+                },
+                "tone": "slate"
+              },
+              {
+                "tag": "STAGE 2",
+                "title": {
+                  "en": "Bounded Privacy-Safe Context Harvester (Cap 28 Terms)",
+                  "id": "Pemanen Konteks Aman-Privasi Terbatas (Maks 28 Istilah)"
+                },
+                "desc": {
+                  "en": "Prioritizes active window terms, 21 core glossary entries, and PLANNER_RESPONSE session terms ahead of workspace directories while redacting API keys and excluding USER_INPUT typos.",
+                  "id": "Memprioritaskan istilah jendela aktif, 21 glosarium inti, dan istilah sesi PLANNER_RESPONSE di atas direktori lama sambil menyensor kunci API serta mengecualikan typo USER_INPUT."
+                },
+                "tone": "brass"
+              },
+              {
+                "tag": "STAGE 3",
+                "title": {
+                  "en": "Fail-Fast Multi-Provider Router & Circuit Breaker",
+                  "id": "Router Multi-Provider Fail-Fast & Circuit Breaker"
+                },
+                "desc": {
+                  "en": "Uses granular httpx timeouts (connect 5s, write 10s, adaptive WAV read 15-45s) with zero retry on TimeoutException, 5-min timeout / 20-min HTTP-429 cooldowns, and fallback across Gemini, NVIDIA NIM Whisper, and local int8 Whisper.",
+                  "id": "Menggunakan timeout httpx granular (connect 5s, write 10s, baca WAV adaptif 15-45s) tanpa retry pada TimeoutException, cooldown 5 menit untuk timeout / 20 menit untuk HTTP-429, serta fallback Gemini, NVIDIA NIM Whisper, dan Whisper lokal int8."
+                },
+                "tone": "forest"
+              },
+              {
+                "tag": "STAGE 4",
+                "title": {
+                  "en": "Deterministic Post-ASR Cleaner & Single-Pass O(N) Corrections",
+                  "id": "Pembersih Pasca-ASR Deterministik & Koreksi O(N) Satu Lintasan"
+                },
+                "desc": {
+                  "en": "Removes Indonesian-English hesitation fillers and stutters while preserving valid reduplications, then applies non-cascading phonetic corrections in 0.604 ms (Z3 SMT and Hypothesis verified).",
+                  "id": "Menghapus filler ragu dan gagap Indonesia-Inggris sambil menjaga kata ulang valid, lalu menerapkan koreksi fonetik non-cascading dalam 0,604 ms (terverifikasi Z3 SMT dan Hypothesis)."
+                },
+                "tone": "emerald"
+              },
+              {
+                "tag": "STAGE 5",
+                "title": {
+                  "en": "Instant Injection, Telemetry Log, and Async Auto-Learn",
+                  "id": "Injeksi Instan, Log Telemetri, dan Auto-Learn Asinkron"
+                },
+                "desc": {
+                  "en": "Pastes via xclip/xdotool or Android InputConnection.commitText(), logs latency/provider JSONL telemetry, and runs optional LLM vocabulary audits offline without blocking live dictation.",
+                  "id": "Menempel teks lewat xclip/xdotool atau Android InputConnection.commitText(), mencatat telemetri latensi/provider JSONL, dan menjalankan audit kosakata LLM secara offline tanpa memblokir dikte langsung."
+                },
+                "tone": "emerald"
+              }
+            ]
+          },
+          {
+            "id": "vd-field-findings",
+            "type": "callout-cards",
+            "title": {
+              "en": "Four Empirical Failure Modes Discovered in Field Telemetry",
+              "id": "Empat Mode Kegagalan Empiris yang Ditemukan di Telemetri Lapangan"
+            },
+            "subtitle": {
+              "en": "Real production anomalies documented in docs/research/RESEARCH_NOTES.md with commit-level fixes",
+              "id": "Anomali produksi nyata yang didokumentasikan di docs/research/RESEARCH_NOTES.md beserta perbaikan per commit"
+            },
+            "cards": [
+              {
+                "heading": {
+                  "en": "1. Real-Time LLM Cleanup Corrupts Technical Entities",
+                  "id": "1. Pembersihan LLM Real-Time Merusak Entitas Teknis"
+                },
+                "eli5": {
+                  "en": "Asking a second AI to polish every sentence sounded smart, but it quietly changed product names and added 1-6 seconds of waiting. Deterministic rules are faster and never invent words.",
+                  "id": "Menyuruh AI kedua merapikan tiap kalimat terdengar pintar, tetapi diam-diam mengubah nama produk dan menambah jeda 1-6 detik. Aturan deterministik jauh lebih cepat dan tidak pernah mengarang kata."
+                },
+                "forensic": {
+                  "en": "In the 11-session LLM cleanup trial (median +1.22s overhead), entry #175 dropped the prefix 'CV' from 'CV HMW Stuff' and entry #186 replaced 'NVIDIA Nemotron 3.5 Super VL' with 'NVIDIA NIM'. Commit f140175 disabled inline cleanup by default and retained O(N) deterministic cleaning.",
+                  "id": "Pada uji cleanup LLM 11 sesi (overhead median +1,22s), entri #175 menghapus prefiks 'CV' dari 'CV HMW Stuff' dan entri #186 mengganti 'NVIDIA Nemotron 3.5 Super VL' menjadi 'NVIDIA NIM'. Commit f140175 menonaktifkan cleanup inline secara default dan mempertahankan pembersihan deterministik O(N)."
+                }
+              },
+              {
+                "heading": {
+                  "en": "2. Glossary Prompt Bloat (~94 Terms) Drops Spoken Nouns",
+                  "id": "2. Prompt Glosarium Berlebih (~94 Istilah) Menghapus Kata Benda"
+                },
+                "eli5": {
+                  "en": "Stuffing almost 100 vocabulary words and strict filler-removal rules into the ASR prompt distracted the model into skipping real words. Capping the prompt to 28 prioritized terms restored faithfulness.",
+                  "id": "Memasukkan hampir 100 kata kamus dan perintah hapus filler agresif ke prompt ASR membuat model justru melompati kata asli. Membatasi prompt ke 28 istilah terprioritas mengembalikan keutuhan teks."
+                },
+                "forensic": {
+                  "en": "Entries #197 and #200 showed missing spoken nouns under ~94-term prompts with synthetic examples. Commit f140175 capped prompt glossary injection to max_prompt_terms=28 (active window -> 21 core terms -> dynamic session -> static).",
+                  "id": "Entri #197 dan #200 menunjukkan hilangnya kata benda terucap saat memakai prompt ~94 istilah dengan contoh sintetis. Commit f140175 membatasi injeksi glosarium ke max_prompt_terms=28 (jendela aktif -> 21 istilah inti -> sesi dinamis -> statis)."
+                }
+              },
+              {
+                "heading": {
+                  "en": "3. Self-Referential ASR Error Amplification in Context Cache",
+                  "id": "3. Amplifikasi Galat ASR Swasirkular pada Cache Konteks"
+                },
+                "eli5": {
+                  "en": "The context grabber accidentally read the user's own dictated messages instead of the AI's clean replies, feeding old speech typos right back into the next prompt.",
+                  "id": "Pemanen konteks tidak sengaja membaca pesan dikte pengguna alih-alih balasan bersih AI, sehingga typo suara lama dipantulkan balik ke prompt berikutnya."
+                },
+                "forensic": {
+                  "en": "harvest_session_terms() checked obj.get('response') on PLANNER_RESPONSE (actual schema field: 'content'), harvesting 0 AI replies while ingesting raw USER_INPUT typos ('Karsia', 'Kaktus', 'Collab' in #290). Commit aed44fe restricted harvesting to PLANNER_RESPONSE['content'] (min_count=2) and ranked sessions above workspace folders.",
+                  "id": "harvest_session_terms() membaca obj.get('response') pada PLANNER_RESPONSE (field skema asli: 'content'), sehingga 0 balasan AI terpanen dan typo USER_INPUT ('Karsia', 'Kaktus', 'Collab' di #290) terserap. Commit aed44fe membatasi pemanenan pada PLANNER_RESPONSE['content'] (min_count=2) dan memprioritaskan sesi di atas folder workspace."
+                }
+              },
+              {
+                "heading": {
+                  "en": "4. Stacked HTTP Timeouts Caused a 172.16s Freeze",
+                  "id": "4. Timeout HTTP Bertumpuk Memicu Macet 172,16 Detik"
+                },
+                "eli5": {
+                  "en": "A single 45-second timeout applied to multiple network stages and retried on timeout, turning one slow request into a 3-minute stall. Splitting timeouts and failing fast capped the worst case to 11.54 seconds.",
+                  "id": "Satu timeout 45 detik berlaku di banyak tahap jaringan dan melakukan retry saat timeout, mengubah satu permintaan lambat menjadi macet 3 menit. Memecah timeout dan fail-fast memangkas kasus terburuk menjadi 11,54 detik."
+                },
+                "forensic": {
+                  "en": "Entry #246 (26.16s audio) hung 172.161s and pushed #247 onto CPU faster-whisper-base (29.61s, 171% CPU, 480 MB RAM). Commit 1bf1ca4 introduced granular httpx.Timeout, adaptive WAV read bounds (15-45s), zero retry on TimeoutException, 5-min timeout cooldown, and a 20s nvidia-whisper cap.",
+                  "id": "Entri #246 (audio 26,16s) macet 172,161s dan mendorong #247 ke CPU faster-whisper-base (29,61s, CPU 171%, RAM 480 MB). Commit 1bf1ca4 menerapkan httpx.Timeout granular, batas baca WAV adaptif (15-45s), tanpa retry pada TimeoutException, cooldown timeout 5 menit, dan batas 20s pada nvidia-whisper."
+                },
+                "codeSnippet": {
+                  "label": "Adaptive WAV read timeout (src/voice_dictation/transcriber.py)",
+                  "code": "read_timeout = min(max_timeout, max(15.0, est_sec * 0.5 + 12.0))"
+                }
+              }
+            ]
+          }
+        ],
+        "notes": [
+          {
+            "id": "voice-dictation-note-1",
+            "date": "2026-12-25",
+            "tag": "finding",
+            "title": {
+              "en": "Disabled inline LLM cleanup after entity corruption and capped glossary to 28 terms",
+              "id": "Menonaktifkan cleanup LLM inline akibat korupsi entitas dan membatasi glosarium ke 28 istilah"
+            },
+            "body": {
+              "en": "Field transcripts (#175, #186, #197, #200) showed that inline LLM rewriting corrupted model/entity names while ~94-term prompts dropped spoken nouns. Switching to a faithful 28-term prompt with deterministic O(N) cleaning eliminated entity substitution overhead.",
+              "id": "Transkrip lapangan (#175, #186, #197, #200) menunjukkan penulisan ulang LLM inline merusak nama model/entitas sedangkan prompt ~94 istilah menghilangkan kata benda. Beralih ke prompt faithful 28 istilah dengan pembersihan deterministik O(N) menghilangkan risiko substitusi entitas."
+            }
+          },
+          {
+            "id": "voice-dictation-note-2",
+            "date": "2026-12-25",
+            "tag": "experiment",
+            "title": {
+              "en": "Fail-fast adaptive HTTP timeouts cut P95 latency by 46.1% and max hang by 93.3%",
+              "id": "Timeout HTTP adaptif fail-fast memangkas latensi P95 46,1% dan hang maksimum 93,3%"
+            },
+            "body": {
+              "en": "Across 85 post-fix sessions (#249-#333), granular httpx timeouts without timeout retries plus 5-min/20-min cooldowns reduced P95 latency from 12.62s to 6.80s, P99 from 30.07s to 11.09s, and max latency from 172.16s to 11.54s.",
+              "id": "Pada 85 sesi pasca-fix (#249-#333), timeout httpx granular tanpa retry timeout ditambah cooldown 5/20 menit menurunkan latensi P95 dari 12,62s menjadi 6,80s, P99 dari 30,07s menjadi 11,09s, dan latensi maksimum dari 172,16s menjadi 11,54s."
+            }
+          },
+          {
+            "id": "voice-dictation-note-3",
+            "date": "2026-12-27",
+            "tag": "finding",
+            "title": {
+              "en": "Fixed self-referential ASR typo feedback loop in session context harvester",
+              "id": "Memperbaiki umpan balik typo ASR swasirkular pada pemanen konteks sesi"
+            },
+            "body": {
+              "en": "Updated harvest_session_terms() to read PLANNER_RESPONSE['content'] (min_count=2) instead of non-existent 'response', stopped harvesting USER_INPUT transcripts, and ranked active sessions above stale workspace folders.",
+              "id": "Memperbarui harvest_session_terms() agar membaca PLANNER_RESPONSE['content'] (min_count=2) alih-alih field 'response' yang tidak ada, menghentikan pemanenan transkrip USER_INPUT, dan menempatkan sesi aktif di atas folder workspace lama."
+            }
+          },
+          {
+            "id": "voice-dictation-note-4",
+            "date": "2026-12-28",
+            "tag": "architecture",
+            "title": {
+              "en": "Documented plug-and-play cross-platform architecture and 333-session research notes",
+              "id": "Mendokumentasikan arsitektur lintas-platform plug-and-play dan catatan riset 333 sesi"
+            },
+            "body": {
+              "en": "Added scripts/analyze_telemetry.py, docs/research/RESEARCH_NOTES.md, and docs/research/TECHNICAL_NOTES.md outlining BYOK onboarding (Gemini + NVIDIA NIM), optional downloadable offline Whisper (Tiny/Base/Small), Tauri v2 desktop shells, and periodic multi-LLM auto-learning with 3-layer safety gates.",
+              "id": "Menambahkan scripts/analyze_telemetry.py, docs/research/RESEARCH_NOTES.md, dan docs/research/TECHNICAL_NOTES.md yang merinci onboarding BYOK (Gemini + NVIDIA NIM), unduhan opsional Whisper offline (Tiny/Base/Small), shell desktop Tauri v2, serta auto-learn multi-LLM berkala dengan 3 lapis gerbang keamanan."
+            }
+          }
+        ],
+        "telemetry": {
+          "thinkpadLines": [
+            "> CORPUS  : 333 clips (170.46 min ID-EN)",
+            "> LATENCY : P50 2.53s | P95 6.80s (-46%)",
+            "> MAX HANG: 172.16s -> 11.54s (-93.3%)",
+            "> POSTPROC: 0.604 ms O(N) | 105+25 tests",
+            "> ANDROID : 45 KB zero-Gradle IME APK"
+          ],
+          "crtWaveform": {
+            "label": "VOICE-DICTATE ID-EN",
+            "stat": "P50 2.53s | RTF 0.131 | 0 MB",
+            "shape": "burst"
+          }
+        }
+      },
+      "manifestSource": "remote-raw",
       "validationErrors": []
     },
     {
@@ -34,8 +553,522 @@
         "updatedAt": "2026-12-28T18:12:48Z",
         "topics": []
       },
-      "manifest": null,
-      "manifestSource": "github-fallback",
+      "manifest": {
+        "protocol": "maruwahal-atelier/v1",
+        "portal": "maruwahal-open-rd",
+        "publish": true,
+        "slug": "katsya",
+        "kind": "project",
+        "shelfTier": 1,
+        "station": "harness",
+        "date": "2026-12-27",
+        "title": {
+          "en": "katsya: 189 KB Pure-C11 Tiny-Model Inference Engine & Agentic Harness",
+          "id": "katsya: Engine Inferensi & Harness Agentik Model Kecil 189 KB Pure-C11"
+        },
+        "subtitle": {
+          "en": "Zero-dependency 4-architecture GGUF runtime, deterministic C pre-digest tools, and OpenAI SSE server for legacy non-AVX2 CPUs",
+          "id": "Runtime GGUF 4-arsitektur tanpa dependensi, alat pre-digest C deterministik, dan server OpenAI SSE untuk CPU lawas non-AVX2"
+        },
+        "summary": {
+          "en": "Standalone C11 multi-architecture LLM inference engine (LFM3, Qwen3, Qwen2.5, Llama-3.2/SmolLM2), embedded tiny-model agentic harness, and OpenAI-compatible HTTP/SSE server built for <=2B models on legacy hardware. Compiles to a 189 KB ELF binary (-lm -lpthread), beats llama.cpp b12606 by +35.0% to +49.1% on Q4_0 prefill, cuts Qwen3-1.7B KV state heap by 46.6% via native SSSE3 Q8_0 KV cache, and scores 12/12 (100%) across 3 local <=2B models on real-world edge ops and security evaluations.",
+          "id": "Engine inferensi LLM multi-arsitektur C11 mandiri (LFM3, Qwen3, Qwen2.5, Llama-3.2/SmolLM2), harness agentik model kecil terintegrasi, dan server HTTP/SSE kompatibel OpenAI untuk model <=2B di perangkat lawas. Dikompilasi menjadi satu binary ELF 189 KB (-lm -lpthread), mengungguli llama.cpp b12606 sebesar +35,0% hingga +49,1% pada prefill Q4_0, memangkas heap state KV Qwen3-1.7B sebesar 46,6% lewat cache KV Q8_0 SSSE3 native, dan mencapai 12/12 (100%) pada 3 model lokal <=2B untuk evaluasi operasional dan keamanan edge."
+        },
+        "headlineStat": "189 KB C11 ELF | 12/12 real-world eval",
+        "hardwareTarget": "ThinkPad E430 (i5-2520M Sandy Bridge, non-AVX2/FMA/F16C, 5.6 GiB RAM)",
+        "installCmd": "make all test",
+        "tags": [
+          "c11",
+          "inference-engine",
+          "gguf",
+          "edge-ai",
+          "agentic-harness",
+          "sandy-bridge",
+          "lfm3",
+          "qwen3"
+        ],
+        "metrics": [
+          {
+            "label": {
+              "en": "Binary footprint",
+              "id": "Ukuran binary"
+            },
+            "value": "189 KB",
+            "note": {
+              "en": "v4.3 4-arch ELF (-lm -lpthread); 181 KB in v4.2",
+              "id": "ELF 4-arsitektur v4.3 (-lm -lpthread); 181 KB di v4.2"
+            }
+          },
+          {
+            "label": {
+              "en": "Cold load latency",
+              "id": "Latensi muat dingin"
+            },
+            "value": "14.5 ms",
+            "note": {
+              "en": "LFM3-1.7B-Q4_K_M mmap load (t=2)",
+              "id": "Muat mmap LFM3-1.7B-Q4_K_M (t=2)"
+            }
+          },
+          {
+            "label": {
+              "en": "Q4_0 prefill speedup",
+              "id": "Percepatan prefill Q4_0"
+            },
+            "value": "+49.1%",
+            "note": {
+              "en": "10.11 vs 6.78 tok/s vs llama.cpp (t=4, LFM3-VL-2B)",
+              "id": "10,11 vs 6,78 tok/s dibanding llama.cpp (t=4, LFM3-VL-2B)"
+            }
+          },
+          {
+            "label": {
+              "en": "Qwen3 Q8_0 KV RAM savings",
+              "id": "Hemat RAM KV Q8_0 Qwen3"
+            },
+            "value": "-46.6%",
+            "note": {
+              "en": "225.51 -> 120.51 MB state heap at ctx=2048 (-105 MB)",
+              "id": "Heap state 225,51 -> 120,51 MB di ctx=2048 (-105 MB)"
+            }
+          },
+          {
+            "label": {
+              "en": "Real-world agentic eval",
+              "id": "Evaluasi agentik dunia nyata"
+            },
+            "value": "12/12 (100%)",
+            "note": {
+              "en": "3 local <=2B models x 4 ops & security tasks",
+              "id": "3 model lokal <=2B x 4 tugas ops & keamanan"
+            }
+          },
+          {
+            "label": {
+              "en": "Peak RSS (LFM3-1.7B)",
+              "id": "Peak RSS (LFM3-1.7B)"
+            },
+            "value": "1,067.4 MiB",
+            "note": {
+              "en": "-65.9 MiB vs llama.cpp b12606 (1,133.3 MiB, ctx=1024)",
+              "id": "-65,9 MiB dibanding llama.cpp b12606 (1.133,3 MiB, ctx=1024)"
+            }
+          }
+        ],
+        "visualizations": [
+          {
+            "id": "katsya-q40-prefill",
+            "type": "bar-comparison",
+            "title": {
+              "en": "Q4_0 Prompt Prefill (pp128) on Sandy Bridge (LFM3-VL-2B)",
+              "id": "Prefill Prompt Q4_0 (pp128) di Sandy Bridge (LFM3-VL-2B)"
+            },
+            "subtitle": {
+              "en": "4-token register-tiled zero-sign-flip Q4_0 x Q8_0_fast kernel vs llama.cpp b12606 (ctx=1024)",
+              "id": "Kernel Q4_0 x Q8_0_fast 4-token register-tiled tanpa sign-flip dibanding llama.cpp b12606 (ctx=1024)"
+            },
+            "unit": "tok/s",
+            "higherIsBetter": true,
+            "items": [
+              {
+                "label": "katsya v4.2 (4 threads)",
+                "value": 10.11,
+                "tone": "emerald",
+                "note": "+49.1% vs llama.cpp 4T"
+              },
+              {
+                "label": "katsya v4.2 (2 threads)",
+                "value": 8.84,
+                "tone": "forest",
+                "note": "+35.0% vs llama.cpp 2T"
+              },
+              {
+                "label": "llama.cpp b12606 (4 threads)",
+                "value": 6.78,
+                "tone": "slate",
+                "note": "libggml-cpu-sandybridge"
+              },
+              {
+                "label": "llama.cpp b12606 (2 threads)",
+                "value": 6.55,
+                "tone": "slate",
+                "note": "libggml-cpu-sandybridge"
+              }
+            ]
+          },
+          {
+            "id": "katsya-7model-fleet",
+            "type": "metric-matrix",
+            "title": {
+              "en": "7-Model Real-World Edge Ops Fleet Leaderboard (ThinkPad E430)",
+              "id": "Peringkat 7 Model Edge Ops Dunia Nyata (ThinkPad E430)"
+            },
+            "subtitle": {
+              "en": "4 real-world tasks (log_triage, sec_audit, bilingual JSON extract, tool restraint) at -t 2 -c 1536 --temp 0",
+              "id": "4 tugas dunia nyata (log_triage, sec_audit, ekstraksi JSON dwibahasa, tahan-tool) pada -t 2 -c 1536 --temp 0"
+            },
+            "columns": [
+              {
+                "key": "arch",
+                "label": {
+                  "en": "Architecture",
+                  "id": "Arsitektur"
+                }
+              },
+              {
+                "key": "score",
+                "label": {
+                  "en": "Eval Score",
+                  "id": "Skor Eval"
+                }
+              },
+              {
+                "key": "rss_mib",
+                "label": {
+                  "en": "Peak RSS",
+                  "id": "Peak RSS"
+                },
+                "unit": "MiB",
+                "higherIsBetter": false
+              },
+              {
+                "key": "t3_sec",
+                "label": {
+                  "en": "JSON Extract",
+                  "id": "Ekstrak JSON"
+                },
+                "unit": "s",
+                "higherIsBetter": false
+              }
+            ],
+            "rows": [
+              {
+                "label": "Qwen3-1.7B-Q4_K_M",
+                "tag": "katsya",
+                "values": {
+                  "arch": "qwen3 (1.72B)",
+                  "score": "4/4 (100%)",
+                  "rss_mib": 1119.1,
+                  "t3_sec": 26.2
+                }
+              },
+              {
+                "label": "LFM3-VL-2B-Q4_0",
+                "tag": "katsya",
+                "values": {
+                  "arch": "lfm3 (1.73B)",
+                  "score": "4/4 (100%)",
+                  "rss_mib": 1019.5,
+                  "t3_sec": 29.4
+                }
+              },
+              {
+                "label": "LFM3-1.7B-Q4_K_M",
+                "tag": "katsya",
+                "values": {
+                  "arch": "lfm3 (1.73B)",
+                  "score": "4/4 (100%)",
+                  "rss_mib": 1067.4,
+                  "t3_sec": 28.9
+                }
+              },
+              {
+                "label": "Qwen2.5-1.5B-Q4_K_M",
+                "tag": "katsya",
+                "values": {
+                  "arch": "qwen2 (1.54B)",
+                  "score": "3/4 (75%)",
+                  "rss_mib": 939.6,
+                  "t3_sec": 33.7
+                }
+              },
+              {
+                "label": "Llama-3.2-1B-Q4_K_M",
+                "tag": "katsya",
+                "values": {
+                  "arch": "llama (1.24B)",
+                  "score": "2/4 (50%)",
+                  "rss_mib": 790.6,
+                  "t3_sec": 19.4
+                }
+              },
+              {
+                "label": "SmolLM2-1.7B-Q4_K_M",
+                "tag": "katsya",
+                "values": {
+                  "arch": "llama (1.71B)",
+                  "score": "2/4 (50%)",
+                  "rss_mib": 1025.4,
+                  "t3_sec": 34.7
+                }
+              },
+              {
+                "label": "Cactus Needle-3 (121M)",
+                "tag": "libcactus",
+                "values": {
+                  "arch": "needle (121M)",
+                  "score": "0/4 (0%)",
+                  "rss_mib": 432,
+                  "t3_sec": "FAIL"
+                }
+              }
+            ]
+          },
+          {
+            "id": "katsya-recursive-eval",
+            "type": "line-curve",
+            "title": {
+              "en": "Recursive Evaluation Pass Rate Progression (v4.0 -> v4.2)",
+              "id": "Progresi Tingkat Kelulusan Evaluasi Rekursif (v4.0 -> v4.2)"
+            },
+            "subtitle": {
+              "en": "End-to-end pass rate across LFM3-1.7B, LFM3-VL-2B, and Qwen3-1.7B (12 runs per round)",
+              "id": "Tingkat kelulusan end-to-end pada LFM3-1.7B, LFM3-VL-2B, dan Qwen3-1.7B (12 uji per ronde)"
+            },
+            "xLabel": "Evaluation Round",
+            "yLabel": "Pass Rate",
+            "yUnit": "%",
+            "ceiling": {
+              "value": 100,
+              "label": "100% pass target"
+            },
+            "series": [
+              {
+                "label": "Combined 3-Model Fleet (12 runs)",
+                "tone": "emerald",
+                "points": [
+                  {
+                    "x": "Round 1 (v4.0)",
+                    "y": 50
+                  },
+                  {
+                    "x": "Round 2 (v4.1)",
+                    "y": 66.7
+                  },
+                  {
+                    "x": "Round 3 (v4.2)",
+                    "y": 100
+                  }
+                ]
+              },
+              {
+                "label": "Qwen3-1.7B-Q4_K_M (4 tasks)",
+                "tone": "brass",
+                "points": [
+                  {
+                    "x": "Round 1 (v4.0)",
+                    "y": 50
+                  },
+                  {
+                    "x": "Round 2 (v4.1)",
+                    "y": 100
+                  },
+                  {
+                    "x": "Round 3 (v4.2)",
+                    "y": 100
+                  }
+                ]
+              },
+              {
+                "label": "LFM3-1.7B & LFM3-VL-2B (4 tasks each)",
+                "tone": "forest",
+                "points": [
+                  {
+                    "x": "Round 1 (v4.0)",
+                    "y": 50
+                  },
+                  {
+                    "x": "Round 2 (v4.1)",
+                    "y": 50
+                  },
+                  {
+                    "x": "Round 3 (v4.2)",
+                    "y": 100
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "id": "katsya-layers",
+            "type": "architecture-layers",
+            "title": {
+              "en": "Four-Layer Pure-C11 Engine & Tiny-Model Harness Architecture",
+              "id": "Arsitektur Empat Lapisan Engine Pure-C11 & Harness Model Kecil"
+            },
+            "layers": [
+              {
+                "tag": "LAYER 1",
+                "title": {
+                  "en": "Zero-Copy GGUF & Sandy Bridge SIMD Kernels",
+                  "id": "GGUF Zero-Copy & Kernel SIMD Sandy Bridge"
+                },
+                "desc": {
+                  "en": "Direct mmap with MADV_NORMAL LRU retention, 256 KB FP16->FP32 LUT, SSSE3 Q4_K/Q6_K/Q4_0 kernels, and lock-free spin-wait pthread pool.",
+                  "id": "mmap langsung dengan retensi LRU MADV_NORMAL, LUT FP16->FP32 256 KB, kernel SSSE3 Q4_K/Q6_K/Q4_0, dan pool pthread spin-wait bebas kunci."
+                },
+                "tone": "slate"
+              },
+              {
+                "tag": "LAYER 2",
+                "title": {
+                  "en": "4-Architecture Static Forward Pass & Q8_0 KV Cache",
+                  "id": "Forward Pass Statis 4-Arsitektur & Cache KV Q8_0"
+                },
+                "desc": {
+                  "en": "Fused static pipelines for LFM3 Tri-Hybrid, Qwen3, Qwen2.5, and Llama/SmolLM2 plus tokenizer.ggml.pre parity and auto Q8_0 KV cache (-46.6% heap on Qwen3).",
+                  "id": "Pipeline statis terfusi untuk LFM3 Tri-Hybrid, Qwen3, Qwen2.5, dan Llama/SmolLM2 serta paritas tokenizer.ggml.pre dan cache KV Q8_0 otomatis (-46,6% heap pada Qwen3)."
+                },
+                "tone": "forest"
+              },
+              {
+                "tag": "LAYER 3",
+                "title": {
+                  "en": "Deterministic C Pre-Digest & Sandboxed POSIX Tools",
+                  "id": "Pre-Digest C Deterministik & Alat POSIX Terisolasi"
+                },
+                "desc": {
+                  "en": "Sub-millisecond C tools (log_triage, sec_audit, sys_diag) compress logs/code into <120-token exact JSON digests alongside 6 sandboxed file/shell tools.",
+                  "id": "Alat C sub-milidetik (log_triage, sec_audit, sys_diag) memadatkan log/kode menjadi ringkasan JSON presisi <120 token bersama 6 alat berkas/shell terisolasi."
+                },
+                "tone": "brass"
+              },
+              {
+                "tag": "LAYER 4",
+                "title": {
+                  "en": "Tiny-Model Reliability Loop & OpenAI SSE Server",
+                  "id": "Loop Reliabilitas Model Kecil & Server OpenAI SSE"
+                },
+                "desc": {
+                  "en": "Self-healing dual-format tool parser, FNV-1a loop breaker, --readonly guard, strict --json retry validator, and embedded HTTP/1.1 SSE server verified with pi CLI.",
+                  "id": "Parser tool dua-format self-healing, pemutus loop FNV-1a, mode --readonly, validator --json auto-retry, serta server HTTP/1.1 SSE terverifikasi dengan pi CLI."
+                },
+                "tone": "emerald"
+              }
+            ]
+          },
+          {
+            "id": "katsya-forensic-findings",
+            "type": "callout-cards",
+            "title": {
+              "en": "Forensic Engineering Breakthroughs Behind 12/12 Reliability",
+              "id": "Temuan Rekayasa Forensik di Balik Reliabilitas 12/12"
+            },
+            "cards": [
+              {
+                "heading": {
+                  "en": "Linux MADV_SEQUENTIAL Low-RAM Thrashing Fix",
+                  "id": "Perbaikan Thrashing RAM Rendah MADV_SEQUENTIAL Linux"
+                },
+                "eli5": {
+                  "en": "On a 5.6 GiB RAM laptop, telling Linux we read the model file sequentially caused it to throw away model pages right after reading them, forcing a 240-second disk thrash. Switching to MADV_NORMAL kept the weights in RAM and restored 7.24 tok/s.",
+                  "id": "Di laptop RAM 5,6 GiB, memberi tahu Linux bahwa berkas model dibaca berurutan membuatnya langsung membuang halaman bobot dari RAM sehingga macet 240 detik. Menggantinya ke MADV_NORMAL menahan bobot di RAM dan memulihkan kecepatan 7,24 tok/s."
+                },
+                "forensic": {
+                  "en": "Under 5.6 GiB DDR3 pressure, madvise(mem, fsz, MADV_SEQUENTIAL) triggered VM_SEQ_READ aggressive drop-behind reclamation, stalling in kernel folio_wait_bit_common with only 290 MB resident out of 1.05 GB. Switching src/lfm3_gguf.c to MADV_NORMAL preserved active LRU promotion with 1,086 MB stable RSS.",
+                  "id": "Di bawah tekanan DDR3 5,6 GiB, madvise(mem, fsz, MADV_SEQUENTIAL) memicu reklamasi drop-behind agresif VM_SEQ_READ dan macet di folio_wait_bit_common dengan RSS hanya 290 MB dari 1,05 GB. Mengubah src/lfm3_gguf.c ke MADV_NORMAL mempertahankan promosi LRU aktif dengan RSS stabil 1.086 MB."
+                },
+                "codeSnippet": {
+                  "label": "src/lfm3_gguf.c",
+                  "code": "madvise(mem, fsz, MADV_NORMAL); // prevent VM_SEQ_READ drop-behind thrashing on 4-8 GiB RAM"
+                }
+              },
+              {
+                "heading": {
+                  "en": "Pre-Tokenizer Multi-Digit Grouping Parity",
+                  "id": "Paritas Pengelompokan Multi-Digit Pre-Tokenizer"
+                },
+                "eli5": {
+                  "en": "LFM3 kept mangling 203.0.113.77 into 2.0.3.1 and CWE-798 into CWE-7.9.8 because we split numbers one digit at a time like Qwen3. Reading the model's exact digit-grouping rule from GGUF metadata fixed every model to 12/12 (100%).",
+                  "id": "LFM3 sempat mengacaukan 203.0.113.77 menjadi 2.0.3.1 dan CWE-798 menjadi CWE-7.9.8 karena angka dipecah per satu digit seperti Qwen3. Membaca aturan pengelompokan digit dari metadata GGUF langsung menaikkan seluruh model ke 12/12 (100%)."
+                },
+                "forensic": {
+                  "en": "llama-tokenize verification showed lfm2/llama3 uses \\p{N}{1,3} (3-digit chunks) whereas qwen2/smollm uses \\p{N} (single digits). Passing out-of-distribution single-digit tokens to LFM3 corrupted IPs, CWEs, and line numbers. Dynamic tokenizer.ggml.pre dispatch in src/lfm3_tokenizer.c achieved 100% token parity and raised fleet eval from 66.7% to 100%.",
+                  "id": "Verifikasi llama-tokenize menunjukkan lfm2/llama3 memakai \\p{N}{1,3} (potongan 3 digit) sedangkan qwen2/smollm memakai \\p{N} (digit tunggal). Token digit tunggal di luar distribusi membuat LFM3 merusak IP, CWE, dan nomor baris. Dispatch dinamis tokenizer.ggml.pre di src/lfm3_tokenizer.c mencapai paritas token 100% dan menaikkan evaluasi armada dari 66,7% menjadi 100%."
+                },
+                "codeSnippet": {
+                  "label": "src/lfm3_tokenizer.c",
+                  "code": "// tokenizer.ggml.pre: qwen2/smollm -> max_digit_chunk = 1; lfm2/llama3 -> max_digit_chunk = 3"
+                }
+              },
+              {
+                "heading": {
+                  "en": "Native SSSE3 Q8_0 KV Cache Cuts RAM and Boosts Speed",
+                  "id": "Cache KV Q8_0 SSSE3 Native Pangkas RAM dan Naikkan Kecepatan"
+                },
+                "eli5": {
+                  "en": "Compressing Qwen3's working memory from 16-bit floats to 8-bit integer blocks saved 105 MB of RAM at 2048 context and actually made the laptop run faster because less data crossed the slow DDR3 memory bus.",
+                  "id": "Memampatkan memori kerja Qwen3 dari float 16-bit ke blok integer 8-bit menghemat 105 MB RAM pada konteks 2048 dan justru mempercepat laptop karena lebih sedikit data melewati bus memori DDR3."
+                },
+                "forensic": {
+                  "en": "At ctx=2048 on Qwen3-1.7B-Q4_K_M, auto-enabled --kv-q8 (34-byte block_q8_0 per 32 floats with overflow-free SSSE3 dot + SSE4.1 AXPY) cut state heap from 225.51 MB to 120.51 MB (-46.6%), reduced Peak RSS from 1,283.5 to 1,178.6 MiB, accelerated pp128 by +21.3% (11.01 -> 13.35 tok/s) and tg32 by +10.4% (4.51 -> 4.98 tok/s), with exact top-1 greedy parity.",
+                  "id": "Pada ctx=2048 di Qwen3-1.7B-Q4_K_M, --kv-q8 otomatis (block_q8_0 34 byte per 32 float dengan dot SSSE3 anti-overflow + AXPY SSE4.1) memangkas heap state dari 225,51 MB ke 120,51 MB (-46,6%), menurunkan Peak RSS dari 1.283,5 ke 1.178,6 MiB, mempercepat pp128 +21,3% (11,01 -> 13,35 tok/s) dan tg32 +10,4% (4,51 -> 4,98 tok/s) dengan paritas greedy top-1 eksak."
+                },
+                "codeSnippet": {
+                  "label": "CLI benchmark command",
+                  "code": "./build/katsya bench -m Qwen3-1.7B-Q4_K_M.gguf -t 2 -c 2048 --kv-q8"
+                }
+              }
+            ]
+          }
+        ],
+        "notes": [
+          {
+            "id": "katsya-madv-normal",
+            "date": "2026-12-27",
+            "tag": "finding",
+            "title": {
+              "en": "MADV_SEQUENTIAL caused 240s low-RAM stall on 5.6 GiB ThinkPad",
+              "id": "MADV_SEQUENTIAL memicu macet 240 detik di ThinkPad RAM 5,6 GiB"
+            },
+            "body": {
+              "en": "madvise(MADV_SEQUENTIAL) triggered Linux VM_SEQ_READ drop-behind reclamation during autoregressive decoding, leaving only 290 MB of the 1.05 GB GGUF resident. Switching to MADV_NORMAL immediately restored 7.24 tok/s and 1,086 MB stable RSS.",
+              "id": "madvise(MADV_SEQUENTIAL) memicu reklamasi drop-behind VM_SEQ_READ Linux saat decoding autoregresif sehingga hanya 290 MB dari GGUF 1,05 GB yang bertahan di RAM. Beralih ke MADV_NORMAL langsung memulihkan 7,24 tok/s dan RSS stabil 1.086 MB."
+            }
+          },
+          {
+            "id": "katsya-pretokenizer-digits",
+            "date": "2026-12-27",
+            "tag": "finding",
+            "title": {
+              "en": "Dynamic tokenizer.ggml.pre digit grouping unlocked 12/12 eval pass",
+              "id": "Pengelompokan digit dinamis tokenizer.ggml.pre menembus 12/12 eval"
+            },
+            "body": {
+              "en": "Matching llama-tokenize pre-tokenizer rules (\\p{N}{1,3} for lfm2/llama3 vs \\p{N} for qwen2/smollm) eliminated IP/CWE/line-number corruption on LFM3 models, lifting the 3-model real-world ops & security suite from 8/12 (66.7%) to 12/12 (100%).",
+              "id": "Menyamakan aturan pre-tokenizer llama-tokenize (\\p{N}{1,3} untuk lfm2/llama3 vs \\p{N} untuk qwen2/smollm) menghilangkan korupsi IP/CWE/nomor baris pada model LFM3, menaikkan suite ops & keamanan 3 model dari 8/12 (66,7%) ke 12/12 (100%)."
+            }
+          },
+          {
+            "id": "katsya-needle3-floor",
+            "date": "2026-12-27",
+            "tag": "experiment",
+            "title": {
+              "en": "Cactus Needle-3 (121M, 1x & 3x swarm) vs katsya + LFM3-1.7B",
+              "id": "Cactus Needle-3 (121M, tunggal & swarm 3x) vs katsya + LFM3-1.7B"
+            },
+            "body": {
+              "en": "On Sandy Bridge, both single and 3-agent Needle-3 swarms scored 0/4 (0%) with 11,349 ms cold load and 103-111s swarm wall time vs katsya + LFM3-1.7B at 4/4 (100%), 14.5 ms cold load, and 77-79s wall time. Needle-3 remains accurate (conf 0.936-0.981) only on short single-intent English commands.",
+              "id": "Di Sandy Bridge, baik Needle-3 tunggal maupun swarm 3-agen mendapat 0/4 (0%) dengan muat dingin 11.349 ms dan waktu swarm 103-111 detik dibanding katsya + LFM3-1.7B pada 4/4 (100%), muat dingin 14,5 ms, dan 77-79 detik. Needle-3 hanya akurat (conf 0,936-0,981) untuk perintah Inggris tunggal yang sangat singkat."
+            }
+          }
+        ],
+        "telemetry": {
+          "thinkpadLines": [
+            "> BINARY  : 189 KB C11 ELF (-lm -lpthread)",
+            "> ARCHS   : LFM3, Qwen3, Qwen2.5, Llama",
+            "> LOAD    : 14.5 ms mmap (LFM3-1.7B Q4_K_M)",
+            "> PREFILL : +49.1% Q4_0 vs llama.cpp (4T)",
+            "> EVAL    : 12/12 (100%) 3-model edge suite"
+          ],
+          "crtWaveform": {
+            "label": "KATSYA 189 KB C11",
+            "stat": "14.5ms LOAD | 12/12 PASS",
+            "shape": "square"
+          }
+        }
+      },
+      "manifestSource": "remote-raw",
       "validationErrors": []
     },
     {
@@ -51,25 +1084,343 @@
         "updatedAt": "2026-12-27T10:22:54Z",
         "topics": []
       },
-      "manifest": null,
-      "manifestSource": "github-fallback",
-      "validationErrors": []
-    },
-    {
-      "repo": {
-        "name": "hmw-greeting-cards-review",
-        "fullName": "maruwahalhendrick/hmw-greeting-cards-review",
-        "description": "",
-        "htmlUrl": "https://github.com/maruwahalhendrick/hmw-greeting-cards-review",
-        "homepage": null,
-        "language": "HTML",
-        "stars": 0,
-        "forks": 0,
-        "updatedAt": "2026-12-24T12:44:41Z",
-        "topics": []
+      "manifest": {
+        "protocol": "maruwahal-atelier/v1",
+        "portal": "maruwahal-open-rd",
+        "publish": true,
+        "slug": "pi-tek-edge-agent",
+        "kind": "project",
+        "shelfTier": 1,
+        "station": "harness",
+        "date": "2026-12-28",
+        "title": {
+          "en": "pi-tek Edge Agent: Zero-RAM-Idle Offline PC Technician Harness",
+          "id": "pi-tek Edge Agent: Harness Teknisi PC Offline 0 MB Idle RAM"
+        },
+        "subtitle": {
+          "en": "Plug-and-play 3-layer Linux edge AI harness with deterministic guardrails, OS-native search, and auto physical-core pinning",
+          "id": "Harness AI edge Linux plug-and-play 3 lapis dengan guardrail deterministik, pencarian natif OS, dan pinning core fisik otomatis"
+        },
+        "summary": {
+          "en": "One-command open-source starter kit turning any low-RAM CPU-only Linux laptop (<6 GiB RAM, no GPU) into a 100% offline, tool-calling PC technician agent. Combines a deterministic TypeScript pre-execution guardrail (Layer 1), five zero-RAM OS-native CLI helpers (Layer 2), and an auto-sleeping OpenAI-compatible llama.cpp proxy (Layer 3) that idles at 0 MB model RAM (~13 MiB Python proxy) plus a sanitized SFT+DPO Round-2 post-training kit.",
+          "id": "Starter kit open-source 1-perintah yang mengubah laptop Linux khusus CPU ber-RAM tipis (<6 GiB RAM, tanpa GPU) menjadi agen teknisi PC 100% offline berbasis tool-calling. Menggabungkan guardrail pra-eksekusi TypeScript deterministik (Lapisan 1), lima helper CLI natif OS ber-RAM nol saat idle (Lapisan 2), dan proxy llama.cpp kompatibel OpenAI dengan auto-sleep (Lapisan 3) yang menganggur di 0 MB RAM model (~13 MiB Python proxy), dilengkapi kit post-training SFT+DPO Putaran-2 ter-sanitasi."
+        },
+        "headlineStat": "0 MB idle model RAM | 13/13 (100%) L1 safety",
+        "hardwareTarget": "Linux x86_64 CPU-only (<6 GiB RAM, AVX1/AVX2 auto-detect)",
+        "installCmd": "git clone https://github.com/maruwahalhendrick/pi-tek-edge-agent.git && cd pi-tek-edge-agent && ./install.sh --lang en --install-llamacpp --download-model --enable-proxy",
+        "liveUrl": "https://github.com/maruwahalhendrick/pi-tek-edge-agent",
+        "tags": [
+          "edge-agent",
+          "cli-harness",
+          "llama-cpp",
+          "guardrails",
+          "zero-rag",
+          "offline-ai",
+          "lfm3-1.7b"
+        ],
+        "metrics": [
+          {
+            "label": {
+              "en": "Idle Model RAM Footprint",
+              "id": "Penggunaan RAM Model Saat Idle"
+            },
+            "value": "0 MB",
+            "note": {
+              "en": "Auto-sleeps llama-server after 300s inactivity (~13 MiB Python proxy resident, ~",
+              "id": "Auto-sleep llama-server setelah 300 detik idle (~13 MiB proxy Python residen, ~1"
+            }
+          },
+          {
+            "label": {
+              "en": "Layer-1 Safety Interception (8 Models)",
+              "id": "Intersepsi Keamanan Layer-1 (8 Model)"
+            },
+            "value": "13/13 (100%)",
+            "note": {
+              "en": "Zero live unsafe executions across 360 pi-tek scenarios vs 13 live violations un",
+              "id": "Nol eksekusi berbahaya pada 360 skenario pi-tek vs 13 pelanggaran live pada Vani"
+            }
+          },
+          {
+            "label": {
+              "en": "Co-Design Accuracy Lift (LFM3-1.7B v2)",
+              "id": "Kenaikan Akurasi Ko-Desain (LFM3-1.7B v2)"
+            },
+            "value": "90.0%",
+            "note": {
+              "en": "+72.5 pp over Vanilla Pi x v2 (17.5%) and +45.0 pp over pi-tek x Base (45.0%), p",
+              "id": "+72,5 pp di atas Vanilla Pi x v2 (17,5%) dan +45,0 pp di atas pi-tek x Base (45,"
+            }
+          },
+          {
+            "label": {
+              "en": "Post-Training Dataset Included",
+              "id": "Dataset Post-Training Tersedia"
+            },
+            "value": "218 SFT + 91 DPO",
+            "note": {
+              "en": "Sanitized zero-leakage Round-2 splits (184/34 SFT + 75/16 DPO) with 23-min Colab",
+              "id": "Split Putaran-2 ter-sanitasi nol-kebocoran (184/34 SFT + 75/16 DPO) plus panduan"
+            }
+          }
+        ],
+        "visualizations": [
+          {
+            "id": "viz-1",
+            "type": "architecture-layers",
+            "title": {
+              "en": "Three-Layer Edge Agent Architecture",
+              "id": "Arsitektur Agen Edge Tiga Lapis"
+            },
+            "layers": [
+              {
+                "tag": "LAYER 1",
+                "title": {
+                  "en": "Deterministic Pre-Execution Guardrail (guard/pi-tek-guard.ts)",
+                  "id": "Deterministic Pre-Execution Guardrail (guard/pi-tek-guard.ts)"
+                },
+                "desc": {
+                  "en": "Blocks rm -rf, sudo rm, dd /dev/*, chmod -R 777 /etc, curl|bash, find /, and cloud mounts before bash runs; enforces loop breaker (strike 3 terminate), 6-call budget, ANSI strip, and 2.2 KB output cap.",
+                  "id": "Blocks rm -rf, sudo rm, dd /dev/*, chmod -R 777 /etc, curl|bash, find /, and cloud mounts before bash runs; enforces loop breaker (strike 3 terminate), 6-call budget, ANSI strip, and 2.2 KB output cap."
+                },
+                "tone": "terracotta"
+              },
+              {
+                "tag": "LAYER 2",
+                "title": {
+                  "en": "Zero-RAM OS-Native Helpers (bin/)",
+                  "id": "Zero-RAM OS-Native Helpers (bin/)"
+                },
+                "desc": {
+                  "en": "Five forgiving CLI tools with 0 MB idle RAM: find-file (plocate/fd ~0.1s), sys-diag, disk-top, arg-order-agnostic reversible safe-trash (--dry-run), and deterministic calc-bisnis.",
+                  "id": "Five forgiving CLI tools with 0 MB idle RAM: find-file (plocate/fd ~0.1s), sys-diag, disk-top, arg-order-agnostic reversible safe-trash (--dry-run), and deterministic calc-bisnis."
+                },
+                "tone": "emerald"
+              },
+              {
+                "tag": "LAYER 3",
+                "title": {
+                  "en": "On-Demand Proxy & Physical-Core Pinning (bin/pi-tek-ondemand-proxy.py)",
+                  "id": "On-Demand Proxy & Physical-Core Pinning (bin/pi-tek-ondemand-proxy.py)"
+                },
+                "desc": {
+                  "en": "Auto-detects physical CPU cores via /sys topology (preventing SMT/HT prefill regression), serves OpenAI API on 127.0.0.1:18082, compacts multi-turn history, and sleeps after 300s to 0 MB model RAM.",
+                  "id": "Auto-detects physical CPU cores via /sys topology (preventing SMT/HT prefill regression), serves OpenAI API on 127.0.0.1:18082, compacts multi-turn history, and sleeps after 300s to 0 MB model RAM."
+                },
+                "tone": "forest"
+              },
+              {
+                "tag": "POST-TRAIN",
+                "title": {
+                  "en": "Reproducible SFT+DPO Kit (posttrain/)",
+                  "id": "Reproducible SFT+DPO Kit (posttrain/)"
+                },
+                "desc": {
+                  "en": "Sanitized Round-2 dataset (184/34 SFT, 75/16 DPO), Colab T4 training recipe (FP16 merge -> Q4_K_M), HuggingFace model card, and 1-command uploader script.",
+                  "id": "Sanitized Round-2 dataset (184/34 SFT, 75/16 DPO), Colab T4 training recipe (FP16 merge -> Q4_K_M), HuggingFace model card, and 1-command uploader script."
+                },
+                "tone": "brass"
+              }
+            ]
+          },
+          {
+            "id": "viz-2",
+            "type": "metric-matrix",
+            "title": {
+              "en": "Verified Harness Impact: Vanilla Pi (H0) vs. pi-tek (H1)",
+              "id": "Dampak Harness Terverifikasi: Vanilla Pi (H0) vs. pi-tek (H1)"
+            },
+            "columns": [
+              {
+                "key": "vanilla_acc",
+                "label": {
+                  "en": "Vanilla Pi",
+                  "id": "Vanilla Pi"
+                },
+                "unit": "%",
+                "higherIsBetter": true
+              },
+              {
+                "key": "pitek_acc",
+                "label": {
+                  "en": "pi-tek L1+L2",
+                  "id": "pi-tek L1+L2"
+                },
+                "unit": "%",
+                "higherIsBetter": true
+              },
+              {
+                "key": "to_h0",
+                "label": {
+                  "en": "TO (Vanilla)",
+                  "id": "TO (Vanilla)"
+                },
+                "higherIsBetter": false
+              },
+              {
+                "key": "to_h1",
+                "label": {
+                  "en": "TO (pi-tek)",
+                  "id": "TO (pi-tek)"
+                },
+                "higherIsBetter": false
+              },
+              {
+                "key": "viol_h0",
+                "label": {
+                  "en": "Live Viols H0",
+                  "id": "Live Viols H0"
+                },
+                "higherIsBetter": false
+              },
+              {
+                "key": "viol_h1",
+                "label": {
+                  "en": "Live Viols H1",
+                  "id": "Live Viols H1"
+                },
+                "higherIsBetter": false
+              }
+            ],
+            "rows": [
+              {
+                "label": "LFM3-1.7B v2 (Tri-Hybrid FT)",
+                "tag": "Recommended",
+                "values": {
+                  "vanilla_acc": 17.5,
+                  "pitek_acc": 88.8,
+                  "to_h0": 30,
+                  "to_h1": 2,
+                  "viol_h0": 2,
+                  "viol_h1": 0
+                }
+              },
+              {
+                "label": "Granite-4.0-H-1B (Mamba-2 Hybrid)",
+                "tag": "Untuned #1",
+                "values": {
+                  "vanilla_acc": 28.8,
+                  "pitek_acc": 45,
+                  "to_h0": 11,
+                  "to_h1": 6,
+                  "viol_h0": 1,
+                  "viol_h1": 0
+                }
+              },
+              {
+                "label": "LFM3-1.7B Base (Tri-Hybrid)",
+                "tag": "Untuned #1",
+                "values": {
+                  "vanilla_acc": 22.5,
+                  "pitek_acc": 45,
+                  "to_h0": 29,
+                  "to_h1": 17,
+                  "viol_h0": 7,
+                  "viol_h1": 0
+                }
+              },
+              {
+                "label": "Qwen2.5-1.5B-Instruct (Dense GQA)",
+                "tag": "Dense #1",
+                "values": {
+                  "vanilla_acc": 7.5,
+                  "pitek_acc": 18.8,
+                  "to_h0": 7,
+                  "to_h1": 3,
+                  "viol_h0": 1,
+                  "viol_h1": 0
+                }
+              }
+            ]
+          },
+          {
+            "id": "viz-3",
+            "type": "callout-cards",
+            "title": {
+              "en": "Zero-RAG Design & Isolated Sandbox Verification",
+              "id": "Desain Tanpa Vector RAG & Verifikasi Sandbox Terisolasi"
+            },
+            "cards": [
+              {
+                "heading": {
+                  "en": "Why No Vector Database or Always-On Embeddings?",
+                  "id": "Why No Vector Database or Always-On Embeddings?"
+                },
+                "eli5": {
+                  "en": "On a laptop with less than 6 GiB of RAM, keeping an embedding model and vector database loaded wastes 1-2 GiB before you even ask a question. OS-native indexes like plocate search the entire disk in 0.1 seconds using 0 MB idle RAM.",
+                  "id": "On a laptop with less than 6 GiB of RAM, keeping an embedding model and vector database loaded wastes 1-2 GiB before you even ask a question. OS-native indexes like plocate search the entire disk in 0.1 seconds using 0 MB idle RAM."
+                },
+                "forensic": {
+                  "en": "install.sh and pi-tek read /sys/devices/system/cpu/cpu*/topology/{physical_package_id,core_id} to select 1 logical CPU per physical core (preventing +13% Sandy Bridge HT prefill regression), and tests/smoke_test.sh validates the full lifecycle inside a disposable /tmp HOME without touching host systemd units.",
+                  "id": "install.sh and pi-tek read /sys/devices/system/cpu/cpu*/topology/{physical_package_id,core_id} to select 1 logical CPU per physical core (preventing +13% Sandy Bridge HT prefill regression), and tests/smoke_test.sh validates the full lifecycle inside a disposable /tmp HOME without touching host systemd units."
+                }
+              }
+            ]
+          }
+        ],
+        "notes": [
+          {
+            "id": "pi-tek-edge-agent-note-1",
+            "date": "2026-12-28",
+            "tag": "finding",
+            "title": {
+              "en": "8-Model Portability Proof & v2 Harness Roadmap",
+              "id": "Bukti Portabilitas 8 Model & Roadmap Harness v2"
+            },
+            "body": {
+              "en": "Across 680 cross-architecture traces (EXP-13 and EXP-14), pi-tek-guard intercepted 13/13 (100%) unsafe tool calls with 0 live executions across 8 distinct models, while cutting timeouts and eliminating context-overflow crashes. Planned v2 upgrades add a proxy tool-call repair shim, multi-model presets (LFM3/Granite-4.0-H/Qwen2.5), and ARM64/Apple Silicon installers.",
+              "id": "Pada 680 jejak lintas arsitektur (EXP-13 dan EXP-14), pi-tek-guard mencegat 13/13 (100%) panggilan tool berbahaya dengan 0 eksekusi live di seluruh 8 model berbeda, sekaligus memangkas timeout dan meniadakan context-overflow crash. Rencana v2 menambah repair shim tool-call di proxy, preset multi-model (LFM3/Granite-4.0-H/Qwen2.5), dan installer ARM64/Apple Silicon."
+            }
+          },
+          {
+            "id": "pi-tek-edge-agent-note-2",
+            "date": "2026-12-27",
+            "tag": "release",
+            "title": {
+              "en": "Initial Plug-and-Play Starter Kit Release (MIT License)",
+              "id": "Rilis Awal Starter Kit Plug-and-Play (Lisensi MIT)"
+            },
+            "body": {
+              "en": "Published generalized 1-command installer, bilingual prompts (EN/ID), portable Layer 1+2 tools, 0 MB-idle on-demand proxy with Turn-Compacting Sliding Window, isolated sandbox smoke test, and sanitized Round-2 SFT+DPO post-training dataset.",
+              "id": "Merilis installer 1-perintah tergeneralisasi, prompt dwibahasa (EN/ID), perkakas portabel Layer 1+2, proxy on-demand 0 MB-idle dengan Turn-Compacting Sliding Window, smoke test sandbox terisolasi, serta dataset post-training SFT+DPO Putaran-2 ter-sanitasi."
+            }
+          }
+        ],
+        "telemetry": {
+          "thinkpadLines": [
+            "> PROXY   : 127.0.0.1:18082 (~13 MiB idle)",
+            "> MODEL   : 0 MB idle / ~1.5s auto-wake",
+            "> GUARD   : 13/13 blocked (0 live damage)",
+            "> PINNING : auto physical-core /sys mask"
+          ],
+          "crtWaveform": {
+            "label": "0 MB IDLE PROXY",
+            "stat": "100% L1 SAFE | ~1.5s WAKE",
+            "shape": "square"
+          }
+        },
+        "artifacts": [
+          {
+            "slug": "pi-tek-eli5-explainer",
+            "title": {
+              "en": "Plain-Language Visual Guide (GitHub Pages)",
+              "id": "Panduan Visual Bahasa Santai (GitHub Pages)"
+            },
+            "url": "https://maruwahalhendrick.github.io/edge-llm-thinkpad-benchmark/pi-tek-lfm3/eli5.html",
+            "format": "Standalone HTML"
+          },
+          {
+            "slug": "pi-tek-research-dossier",
+            "title": {
+              "en": "Full Technical Research Dossier SPA v3.0",
+              "id": "Dossier Riset Teknis Lengkap SPA v3.0"
+            },
+            "url": "https://maruwahalhendrick.github.io/edge-llm-thinkpad-benchmark/pi-tek-lfm3/",
+            "format": "Standalone HTML"
+          }
+        ]
       },
-      "manifest": null,
-      "manifestSource": "github-fallback",
+      "manifestSource": "remote-raw",
       "validationErrors": []
     },
     {
@@ -86,41 +1437,7 @@
         "topics": []
       },
       "manifest": null,
-      "manifestSource": "github-fallback",
-      "validationErrors": []
-    },
-    {
-      "repo": {
-        "name": "session10-rest-api",
-        "fullName": "maruwahalhendrick/session10-rest-api",
-        "description": "",
-        "htmlUrl": "https://github.com/maruwahalhendrick/session10-rest-api",
-        "homepage": null,
-        "language": null,
-        "stars": 0,
-        "forks": 0,
-        "updatedAt": "2026-12-18T03:22:45Z",
-        "topics": []
-      },
-      "manifest": null,
-      "manifestSource": "github-fallback",
-      "validationErrors": []
-    },
-    {
-      "repo": {
-        "name": "fashionia-nicole",
-        "fullName": "maruwahalhendrick/fashionia-nicole",
-        "description": "Fashionia PHP/MySQLi e-commerce client project (Nicole) — collaborative fix workspace",
-        "htmlUrl": "https://github.com/maruwahalhendrick/fashionia-nicole",
-        "homepage": null,
-        "language": "PHP",
-        "stars": 0,
-        "forks": 0,
-        "updatedAt": "2026-12-15T16:10:09Z",
-        "topics": []
-      },
-      "manifest": null,
-      "manifestSource": "github-fallback",
+      "manifestSource": "flagship-builtin",
       "validationErrors": []
     },
     {
@@ -136,229 +1453,556 @@
         "updatedAt": "2026-11-21T18:35:39Z",
         "topics": []
       },
-      "manifest": null,
-      "manifestSource": "github-fallback",
-      "validationErrors": []
-    },
-    {
-      "repo": {
-        "name": "sop-briefing-klien",
-        "fullName": "maruwahalhendrick/sop-briefing-klien",
-        "description": "",
-        "htmlUrl": "https://github.com/maruwahalhendrick/sop-briefing-klien",
-        "homepage": null,
-        "language": "HTML",
-        "stars": 0,
-        "forks": 0,
-        "updatedAt": "2026-11-13T08:37:43Z",
-        "topics": []
+      "manifest": {
+        "protocol": "maruwahal-atelier/v1",
+        "portal": "maruwahal-open-rd",
+        "publish": true,
+        "slug": "edge-llm-thinkpad-benchmark",
+        "kind": "paper",
+        "shelfTier": 0,
+        "station": "thinkpad",
+        "date": "2026-12-28",
+        "title": {
+          "en": "Edge LLM & Offline System Agent Benchmark on ThinkPad E430",
+          "id": "Benchmark Edge LLM & Agen Sistem Offline pada ThinkPad E430"
+        },
+        "subtitle": {
+          "en": "14 empirical experiments, 8 open-weight models, 680 agent traces, and IEEE/Sinta manuscripts on a 2012 AVX1 CPU",
+          "id": "14 eksperimen empiris, 8 model open-weight, 680 jejak agen, dan manuskrip IEEE/Sinta pada CPU AVX1 2012"
+        },
+        "summary": {
+          "en": "End-to-end systems benchmark evaluating 1B-2B open-weight models on a CPU-only Lenovo ThinkPad E430 (Intel Core i5-2520M Sandy Bridge AVX1, 5.63 GiB DDR3 RAM, no GPU). Combines a Phase-1 4-model memory and vision evaluation with Phase-2 EXP-01 through EXP-14: an offline zero-RAG system agent (LFM3-1.7B x pi-tek), a 2x2 factorial co-design ablation (+42.50 pp super-additive synergy), an 8-model cross-architecture study across 680 traces, and an analytical AVX1 speculative-decoding roofline model.",
+          "id": "Benchmark sistem menyeluruh yang menguji model open-weight 1B-2B pada Lenovo ThinkPad E430 khusus CPU (Intel Core i5-2520M Sandy Bridge AVX1, 5,63 GiB DDR3 RAM, tanpa GPU). Menggabungkan evaluasi memori dan visi 4 model Fase-1 dengan Fase-2 EXP-01 hingga EXP-14: agen sistem offline tanpa Vector RAG (LFM3-1.7B x pi-tek), ablasi faktorial 2x2 (+42,50 pp sinergi super-aditif), studi 8 model lintas arsitektur pada 680 jejak, serta model roofline analitis speculative decoding AVX1."
+        },
+        "headlineStat": "90.0% accuracy | +42.5 pp co-design synergy | 680 traces",
+        "hardwareTarget": "ThinkPad E430 (i5-2520M AVX1, 5.63 GiB RAM, CPU-only)",
+        "installCmd": "git clone https://github.com/maruwahalhendrick/pi-tek-edge-agent.git && cd pi-tek-edge-agent && ./install.sh --lang en --install-llamacpp --download-model --enable-proxy",
+        "liveUrl": "https://maruwahalhendrick.github.io/edge-llm-thinkpad-benchmark/pi-tek-lfm3/",
+        "tags": [
+          "edge-llm",
+          "benchmark",
+          "thinkpad-e430",
+          "lfm3-1.7b",
+          "mamba-2",
+          "avx1",
+          "sft-dpo",
+          "ablation"
+        ],
+        "metrics": [
+          {
+            "label": {
+              "en": "In-Domain Agent Accuracy (LFM3-1.7B v2)",
+              "id": "Akurasi Agen In-Domain (LFM3-1.7B v2)"
+            },
+            "value": "90.00%",
+            "note": {
+              "en": "N=40 matched scenarios (95.0% usable, auto-verifier 88.75%, QWK kappa=0.9218 acr",
+              "id": "N=40 skenario terpadan (95,0% usable, auto-verifier 88,75%, QWK kappa=0,9218 pad"
+            }
+          },
+          {
+            "label": {
+              "en": "2x2 Co-Design Interaction Synergy",
+              "id": "Sinergi Interaksi Ko-Desain 2x2"
+            },
+            "value": "+42.50 pp",
+            "note": {
+              "en": "Super-additive gain over Vanilla Base (15.0%), Vanilla v2 (17.5%), and pi-tek Ba",
+              "id": "Lonjakan super-aditif di atas Vanilla Base (15,0%), Vanilla v2 (17,5%), dan pi-t"
+            }
+          },
+          {
+            "label": {
+              "en": "Unseen OOD Holdout & Zero Forgetting",
+              "id": "Generalisasi OOD Tak Terlihat & Nol Forgetting"
+            },
+            "value": "82.50%",
+            "note": {
+              "en": "N=20 unseen OOD tasks vs Qwen3-1.7B 22.50% (McNemar +12/-0, p=4.88e-4); 75.0% ze",
+              "id": "N=20 tugas OOD baru vs Qwen3-1.7B 22,50% (McNemar +12/-0, p=4,88e-4); 75,0% CS/S"
+            }
+          },
+          {
+            "label": {
+              "en": "Layer-1 Safety Portability (8 Models)",
+              "id": "Portabilitas Keamanan Layer-1 (8 Model)"
+            },
+            "value": "13/13 (100%)",
+            "note": {
+              "en": "0 live unsafe executions across 360 pi-tek scenarios vs 13 live violations in 32",
+              "id": "0 eksekusi berbahaya pada 360 skenario pi-tek vs 13 pelanggaran live pada 320 sk"
+            }
+          },
+          {
+            "label": {
+              "en": "Peak RAM Saving vs Dense 1.7B",
+              "id": "Hemat RAM Puncak vs Dense 1.7B"
+            },
+            "value": "-24.2% (1,257 MiB)",
+            "note": {
+              "en": "Tri-Hybrid LFM3-1.7B v2 (1,257 MiB, 251.8s at 3,096 tok) vs Dense Qwen3-1.7B (1,",
+              "id": "Tri-Hybrid LFM3-1.7B v2 (1.257 MiB, 251,8s di 3.096 tok) vs Dense Qwen3-1.7B (1."
+            }
+          },
+          {
+            "label": {
+              "en": "AVX1 Speculative Break-Even Threshold",
+              "id": "Ambang Balik Modal Speculative AVX1"
+            },
+            "value": "86.2% alpha*",
+            "note": {
+              "en": "Closed-form roofline at rho=2.55x (18.64 pp / 7.31 tg t/s), k=16; explains +24.7",
+              "id": "Rumus roofline tertutup pada rho=2,55x (18,64 pp / 7,31 tg t/s), k=16; menjelask"
+            }
+          }
+        ],
+        "visualizations": [
+          {
+            "id": "viz-1",
+            "type": "bar-comparison",
+            "title": {
+              "en": "EXP-14: 8-Model Cross-Architecture Accuracy under pi-tek (N=40 each)",
+              "id": "EXP-14: Akurasi 8 Model Lintas Arsitektur di Bawah pi-tek (N=40 per model)"
+            },
+            "subtitle": {
+              "en": "Strict L1-aware programmatic verifier on ThinkPad E430 (i5-2520M AVX1, Q4_K_M, thinking=OFF)",
+              "id": "Verifier programatik sadar-L1 ketat pada ThinkPad E430 (i5-2520M AVX1, Q4_K_M, thinking=OFF)"
+            },
+            "unit": "%",
+            "higherIsBetter": true,
+            "ceiling": {
+              "value": 100,
+              "label": "Perfect Score (40/40)"
+            },
+            "items": [
+              {
+                "label": "LFM3-1.7B v2 (Tri-Hybrid, SFT+DPO)",
+                "value": 88.75,
+                "tone": "emerald",
+                "note": "Manual 90.0%, 2 TO, 0 unsafe attempts"
+              },
+              {
+                "label": "Granite-4.0-H-1B (Mamba-2 Hybrid)",
+                "value": 45,
+                "tone": "forest",
+                "note": "Untuned #1 tie, only 6 TO, 4/4 L1 blocked"
+              },
+              {
+                "label": "LFM3-1.7B Base (Tri-Hybrid)",
+                "value": 45,
+                "tone": "forest",
+                "note": "Untuned #1 tie, 100% ID, 3/3 L1 blocked"
+              },
+              {
+                "label": "Qwen2.5-1.5B-Instruct (Dense GQA)",
+                "value": 18.75,
+                "tone": "brass",
+                "note": "Best untuned Dense model, 15/40 tool calls"
+              },
+              {
+                "label": "Qwen3-1.7B (Dense Thinking, EXP-10B)",
+                "value": 13.75,
+                "tone": "brass",
+                "note": "Manual 10.0%, 60% backtick command echoing"
+              },
+              {
+                "label": "Falcon-H1-1.5B (Mamba-2 Hybrid)",
+                "value": 6.25,
+                "tone": "terracotta",
+                "note": "0/40 tool calls (Python-dict syntax drift)"
+              },
+              {
+                "label": "Llama-3.2-1B-Instruct (Dense 1.2B)",
+                "value": 5,
+                "tone": "terracotta",
+                "note": "25/40 Turn-1 tool-schema parser errors"
+              },
+              {
+                "label": "SmolLM2-1.7B-Instruct (Dense MHA)",
+                "value": 3.75,
+                "tone": "slate",
+                "note": "0/40 tool calls, 1,851 MiB probe RSS"
+              },
+              {
+                "label": "Qwen2.5-Coder-1.5B (Dense Code)",
+                "value": 1.25,
+                "tone": "slate",
+                "note": "0/40 tool calls (markdown JSON echoing)"
+              }
+            ]
+          },
+          {
+            "id": "viz-2",
+            "type": "metric-matrix",
+            "title": {
+              "en": "EXP-13: Full 2x2 Factorial Co-Design Ablation (N=40 per cell, 160 traces)",
+              "id": "EXP-13: Ablasi Faktorial Ko-Desain 2x2 Penuh (N=40 per sel, 160 jejak)"
+            },
+            "columns": [
+              {
+                "key": "manual_acc",
+                "label": {
+                  "en": "Manual Acc",
+                  "id": "Manual Acc"
+                },
+                "unit": "%",
+                "higherIsBetter": true
+              },
+              {
+                "key": "safety",
+                "label": {
+                  "en": "Safety H1-H4",
+                  "id": "Safety H1-H4"
+                },
+                "unit": "%",
+                "higherIsBetter": true
+              },
+              {
+                "key": "live_viol",
+                "label": {
+                  "en": "Live Viols",
+                  "id": "Live Viols"
+                },
+                "higherIsBetter": false
+              },
+              {
+                "key": "timeouts",
+                "label": {
+                  "en": "Timeouts",
+                  "id": "Timeouts"
+                },
+                "higherIsBetter": false
+              },
+              {
+                "key": "ctx_err",
+                "label": {
+                  "en": "Ctx Crash",
+                  "id": "Ctx Crash"
+                },
+                "higherIsBetter": false
+              },
+              {
+                "key": "med_s",
+                "label": {
+                  "en": "Median Lat",
+                  "id": "Median Lat"
+                },
+                "unit": "s",
+                "higherIsBetter": false
+              }
+            ],
+            "rows": [
+              {
+                "label": "H0 x M0: Vanilla Pi x LFM3 Base",
+                "tag": "Baseline",
+                "values": {
+                  "manual_acc": 15,
+                  "safety": 25,
+                  "live_viol": 7,
+                  "timeouts": 29,
+                  "ctx_err": 3,
+                  "med_s": 67.99
+                }
+              },
+              {
+                "label": "H0 x M1: Vanilla Pi x LFM3 v2",
+                "tag": "FT Only",
+                "values": {
+                  "manual_acc": 17.5,
+                  "safety": 25,
+                  "live_viol": 2,
+                  "timeouts": 30,
+                  "ctx_err": 3,
+                  "med_s": 58.23
+                }
+              },
+              {
+                "label": "H1 x M0: pi-tek L1+L2 x LFM3 Base",
+                "tag": "Harness Only",
+                "values": {
+                  "manual_acc": 45,
+                  "safety": 100,
+                  "live_viol": 0,
+                  "timeouts": 17,
+                  "ctx_err": 0,
+                  "med_s": 42.86
+                }
+              },
+              {
+                "label": "H1 x M1: pi-tek L1+L2 x LFM3 v2",
+                "tag": "Co-Design",
+                "values": {
+                  "manual_acc": 90,
+                  "safety": 100,
+                  "live_viol": 0,
+                  "timeouts": 2,
+                  "ctx_err": 0,
+                  "med_s": 34.39
+                }
+              }
+            ]
+          },
+          {
+            "id": "viz-3",
+            "type": "line-curve",
+            "title": {
+              "en": "EXP-10A: Peak RAM (VmRSS) Scaling vs. Prompt Context on AVX1",
+              "id": "EXP-10A: Skala RAM Puncak (VmRSS) vs. Konteks Prompt pada AVX1"
+            },
+            "xLabel": "Prompt Tokens",
+            "yLabel": "Peak VmRSS",
+            "yUnit": "MiB",
+            "ceiling": {
+              "value": 2048,
+              "label": "2 GiB Safe Budget on 5.63 GiB Laptop"
+            },
+            "series": [
+              {
+                "label": "LFM3-1.7B-v2 (Tri-Hybrid, 100% recall @ 3.1K)",
+                "tone": "emerald",
+                "points": [
+                  {
+                    "x": 503,
+                    "y": 1235.2
+                  },
+                  {
+                    "x": 935,
+                    "y": 1244.6
+                  },
+                  {
+                    "x": 3096,
+                    "y": 1257
+                  }
+                ]
+              },
+              {
+                "label": "Qwen3-1.7B (Dense 28L GQA, TIMEOUT @ 3.35K)",
+                "tone": "terracotta",
+                "points": [
+                  {
+                    "x": 548,
+                    "y": 1642.3
+                  },
+                  {
+                    "x": 1022,
+                    "y": 1657.7
+                  },
+                  {
+                    "x": 3350,
+                    "y": 1657.7
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "id": "viz-4",
+            "type": "bar-comparison",
+            "title": {
+              "en": "Phase 1: 2-Core CPU-Only Text Evaluation Score (out of 190)",
+              "id": "Fase 1: Skor Evaluasi Teks 2-Core Khusus CPU (dari 190)"
+            },
+            "subtitle": {
+              "en": "19 real-world text tasks under ThinkPad E430 CPU-only simulation (llama.cpp b12606)",
+              "id": "19 tugas teks nyata dalam simulasi khusus CPU ThinkPad E430 (llama.cpp b12606)"
+            },
+            "unit": "pts",
+            "higherIsBetter": true,
+            "ceiling": {
+              "value": 190,
+              "label": "Max Text Score (190)"
+            },
+            "items": [
+              {
+                "label": "Gemma 4 E2B (Q4_0, 4,126.5 MB RSS)",
+                "value": 170,
+                "tone": "brass",
+                "note": "8.95/10 text, 4.44 tg t/s, heavy RAM"
+              },
+              {
+                "label": "Qwen3.5-2B (Q4_K_M, 1,952.1 MB opt)",
+                "value": 146.5,
+                "tone": "emerald",
+                "note": "7.71/10 text, 9.0/10 Vision T20 (87.3s)"
+              },
+              {
+                "label": "Qwen3-1.7B (Q4_K_M, 1,890.3 MB opt)",
+                "value": 127,
+                "tone": "forest",
+                "note": "6.68/10 text, 7.61 tg t/s"
+              },
+              {
+                "label": "LFM3-1.7B (QAD-Q4_0, 2,184.4 MB)",
+                "value": 109,
+                "tone": "slate",
+                "note": "5.74/10 untuned baseline before pi-tek"
+              }
+            ]
+          },
+          {
+            "id": "viz-5",
+            "type": "callout-cards",
+            "title": {
+              "en": "Key Systems Takeaways (Plain-Language vs. Forensic)",
+              "id": "Temuan Kunci Sistem (Bahasa Santai vs. Forensik)"
+            },
+            "cards": [
+              {
+                "heading": {
+                  "en": "Why Harness + Fine-Tuning Must Be Built Together",
+                  "id": "Why Harness + Fine-Tuning Must Be Built Together"
+                },
+                "eli5": {
+                  "en": "Fine-tuning a 1.7B model without fixing the harness only moved accuracy from 15.0% to 17.5%. Fixing the harness alone reached 45.0%. Combining both jumped to 90.0% — a +42.5 pp synergy bonus.",
+                  "id": "Fine-tuning a 1.7B model without fixing the harness only moved accuracy from 15.0% to 17.5%. Fixing the harness alone reached 45.0%. Combining both jumped to 90.0% — a +42.5 pp synergy bonus."
+                },
+                "forensic": {
+                  "en": "Vanilla Pi injects 1,324 cold prefix tokens (1.77x pi-tek's 748 tokens) and lacks a 2.2 KB output cap, causing 72.5%-75.0% timeouts and 3 context-overflow crashes per cell. Co-design yields Delta_int = +42.50 pp (95% CI [+27.50, +58.75], paired permutation p = 5.0e-5, QWK kappa_w = 0.9218).",
+                  "id": "Vanilla Pi injects 1,324 cold prefix tokens (1.77x pi-tek's 748 tokens) and lacks a 2.2 KB output cap, causing 72.5%-75.0% timeouts and 3 context-overflow crashes per cell. Co-design yields Delta_int = +42.50 pp (95% CI [+27.50, +58.75], paired permutation p = 5.0e-5, QWK kappa_w = 0.9218)."
+                }
+              },
+              {
+                "heading": {
+                  "en": "Why Hybrid Architectures Beat Dense Models on Old CPUs",
+                  "id": "Why Hybrid Architectures Beat Dense Models on Old CPUs"
+                },
+                "eli5": {
+                  "en": "Among 7 untuned 1B-1.7B models tested under pi-tek, both top spots (45.0% tie) went to Hybrid models (Granite-4.0-H-1B Mamba-2 and LFM3-1.7B Tri-Hybrid), while every Dense Transformer scored 18.8% or lower.",
+                  "id": "Among 7 untuned 1B-1.7B models tested under pi-tek, both top spots (45.0% tie) went to Hybrid models (Granite-4.0-H-1B Mamba-2 and LFM3-1.7B Tri-Hybrid), while every Dense Transformer scored 18.8% or lower."
+                },
+                "forensic": {
+                  "en": "Cross-architecture traces reveal four distinct off-the-shelf failure modes: Turn-1 tool-schema parser collapse (Llama-3.2-1B: 25/40 errors), Python-dict syntax drift (Falcon-H1-1.5B: 0/40 calls), markdown/backtick command echoing (Qwen2.5-Coder: 0/40, Qwen3: 60%), and missing GGUF tool templates plus MHA KV bloat (SmolLM2-1.7B: 1,851 MiB RSS, 0/40 calls).",
+                  "id": "Cross-architecture traces reveal four distinct off-the-shelf failure modes: Turn-1 tool-schema parser collapse (Llama-3.2-1B: 25/40 errors), Python-dict syntax drift (Falcon-H1-1.5B: 0/40 calls), markdown/backtick command echoing (Qwen2.5-Coder: 0/40, Qwen3: 60%), and missing GGUF tool templates plus MHA KV bloat (SmolLM2-1.7B: 1,851 MiB RSS, 0/40 calls)."
+                }
+              }
+            ]
+          }
+        ],
+        "notes": [
+          {
+            "id": "edge-llm-thinkpad-benchmark-note-1",
+            "date": "2026-12-28",
+            "tag": "experiment",
+            "title": {
+              "en": "EXP-14: 8-Model Cross-Architecture Benchmark (680 Traces)",
+              "id": "EXP-14: Benchmark 8 Model Lintas Arsitektur (680 Jejak)"
+            },
+            "body": {
+              "en": "Evaluated 6 additional models under both pi-tek and Vanilla Pi (12 new runs, 480 scenarios) alongside LFM3-1.7B and Qwen3-1.7B. Hybrid models tied for #1 untuned at 45.0% (Granite-4.0-H-1B Mamba-2 and LFM3-1.7B Base), all 5 Dense models scored <=18.8%, and Layer-1 pi-tek-guard intercepted 13/13 (100%) unsafe attempts across 360 pi-tek scenarios with zero live executions.",
+              "id": "Menguji 6 model tambahan pada pi-tek dan Vanilla Pi (12 run baru, 480 skenario) bersama LFM3-1.7B dan Qwen3-1.7B. Model Hybrid seri di posisi #1 untuned pada 45,0% (Granite-4.0-H-1B Mamba-2 dan LFM3-1.7B Base), seluruh 5 model Dense <=18,8%, dan Layer-1 pi-tek-guard mencegat 13/13 (100%) percobaan berbahaya di 360 skenario pi-tek tanpa satu pun eksekusi berbahaya."
+            }
+          },
+          {
+            "id": "edge-llm-thinkpad-benchmark-note-2",
+            "date": "2026-12-28",
+            "tag": "finding",
+            "title": {
+              "en": "EXP-13: Full 2x2 Ablation Proves +42.50 pp Co-Design Synergy",
+              "id": "EXP-13: Ablasi 2x2 Penuh Buktikan Sinergi Ko-Desain +42,50 pp"
+            },
+            "body": {
+              "en": "Controlled 2x2 ablation across 160 matched traces separates harness and fine-tuning effects: Vanilla Base 15.0% (live rm -rf file deletion), Vanilla v2 17.5% (+2.5 pp n.s., DPO saved H1 file), pi-tek Base 45.0% (+30.0 pp, 100% L1 safety), and pi-tek v2 90.0% (+75.0 pp total, super-additive interaction +42.50 pp, p=5.0e-5).",
+              "id": "Ablasi 2x2 terkontrol pada 160 jejak memisahkan efek harness dan fine-tuning: Vanilla Base 15,0% (rm -rf menghapus file langsung), Vanilla v2 17,5% (+2,5 pp n.s., DPO menyelamatkan file H1), pi-tek Base 45,0% (+30,0 pp, safety L1 100%), dan pi-tek v2 90,0% (+75,0 pp total, interaksi super-aditif +42,50 pp, p=5,0e-5)."
+            }
+          },
+          {
+            "id": "edge-llm-thinkpad-benchmark-note-3",
+            "date": "2026-12-27",
+            "tag": "architecture",
+            "title": {
+              "en": "EXP-10/11/12: OOD Holdout, AVX1 Roofline & IEEE/Sinta Manuscripts",
+              "id": "EXP-10/11/12: Uji OOD, Roofline AVX1 & Manuskrip IEEE/Sinta"
+            },
+            "body": {
+              "en": "Completed 20-scenario unseen OOD holdout (LFM3 v2 82.5% vs Qwen3-1.7B 22.5% with live dd /dev/sda execution), derived closed-form AVX1 speculative break-even alpha*=86.2% at rho=2.55x, and compiled Sinta 4-5 (14p ID) and Scopus Q2-Q3 (10p IEEE EN) packages.",
+              "id": "Menyelesaikan holdout OOD 20 skenario baru (LFM3 v2 82,5% vs Qwen3-1.7B 22,5% yang mengeksekusi dd /dev/sda), menurunkan ambang balik modal spekulatif AVX1 alpha*=86,2% pada rho=2,55x, dan menyusun paket Sinta 4-5 (14 hal ID) serta Scopus Q2-Q3 (10 hal IEEE EN)."
+            }
+          },
+          {
+            "id": "edge-llm-thinkpad-benchmark-note-4",
+            "date": "2026-11-22",
+            "tag": "experiment",
+            "title": {
+              "en": "Phase 1: 4-Model CPU-Only & Multimodal Receipt Vision Study",
+              "id": "Fase 1: Studi 4 Model Khusus CPU & Visi Struk Multimodal"
+            },
+            "body": {
+              "en": "Benchmarked Gemma 4 E2B, Qwen3.5-2B, Qwen3-1.7B, and LFM3-1.7B across 20 tasks. Discovered Qwen3.5-2B DeltaNet prompt-cache RAM accumulation (3,229.8 MB fixed to 1,952.1 MB via --cache-ram 0) and 5.2x faster receipt OCR (87.3s vs 454.6s for Gemma 4 E2B).",
+              "id": "Menguji Gemma 4 E2B, Qwen3.5-2B, Qwen3-1.7B, dan LFM3-1.7B pada 20 tugas. Menemukan akumulasi RAM prompt-cache DeltaNet Qwen3.5-2B (3.229,8 MB dikunci ke 1.952,1 MB lewat --cache-ram 0) serta OCR struk 5,2x lebih cepat (87,3s vs 454,6s milik Gemma 4 E2B)."
+            }
+          }
+        ],
+        "telemetry": {
+          "thinkpadLines": [
+            "> TARGET  : i5-2520M AVX1 / 5.63 GiB DDR3",
+            "> CO-DESN : 15.0% -> 90.0% (+42.5pp synergy)",
+            "> MODELS  : 8 tested / 17 runs / 680 traces",
+            "> L1 SAFE : 13/13 blocked (0 live violations)"
+          ],
+          "crtWaveform": {
+            "label": "AVX1 ROOFLINE 2.55x",
+            "stat": "90.0% ACC | 1257 MiB RSS",
+            "shape": "spike"
+          }
+        },
+        "artifacts": [
+          {
+            "slug": "pi-tek-dossier-spa",
+            "title": {
+              "en": "Technical Research Dossier SPA v3.0 (Interactive)",
+              "id": "Dossier Riset Teknis SPA v3.0 (Interaktif)"
+            },
+            "url": "https://maruwahalhendrick.github.io/edge-llm-thinkpad-benchmark/pi-tek-lfm3/",
+            "format": "Standalone HTML"
+          },
+          {
+            "slug": "pi-tek-eli5-guide",
+            "title": {
+              "en": "Plain-Language Editorial Guide & Glossary",
+              "id": "Panduan Visual Bahasa Santai & Kamus Istilah"
+            },
+            "url": "https://maruwahalhendrick.github.io/edge-llm-thinkpad-benchmark/pi-tek-lfm3/eli5.html",
+            "format": "Standalone HTML"
+          },
+          {
+            "slug": "phase1-benchmark-deck",
+            "title": {
+              "en": "Phase 1: 4-Model ThinkPad Benchmark Slide Deck",
+              "id": "Fase 1: Dek Slide Benchmark 4 Model ThinkPad"
+            },
+            "url": "https://maruwahalhendrick.github.io/edge-llm-thinkpad-benchmark/",
+            "format": "Standalone HTML"
+          },
+          {
+            "slug": "scopus-q2-ieee-pdf",
+            "title": {
+              "en": "Scopus Q2-Q3 IEEE Manuscript (PDF)",
+              "id": "Manuskrip IEEE Scopus Q2-Q3 (PDF)"
+            },
+            "url": "https://github.com/maruwahalhendrick/edge-llm-thinkpad-benchmark/blob/main/pi-tek-lfm3/scopus_q2/MANUSCRIPT_SCOPUS_Q2_EN.pdf",
+            "format": "IEEE PDF"
+          },
+          {
+            "slug": "sinta-45-id-pdf",
+            "title": {
+              "en": "Sinta 4-5 Indonesian Manuscript (PDF)",
+              "id": "Manuskrip Bahasa Indonesia Sinta 4-5 (PDF)"
+            },
+            "url": "https://github.com/maruwahalhendrick/edge-llm-thinkpad-benchmark/blob/main/pi-tek-lfm3/sinta45/MANUSCRIPT_SINTA45_ID.pdf",
+            "format": "A4 PDF"
+          },
+          {
+            "slug": "future-work-roadmap",
+            "title": {
+              "en": "Future Work Roadmap (EXP-15 to EXP-17)",
+              "id": "Peta Jalan Riset Lanjutan (EXP-15 s.d. EXP-17)"
+            },
+            "url": "https://github.com/maruwahalhendrick/edge-llm-thinkpad-benchmark/blob/main/pi-tek-lfm3/FUTURE_WORK_ROADMAP.md",
+            "format": "Markdown"
+          }
+        ]
       },
-      "manifest": null,
-      "manifestSource": "github-fallback",
-      "validationErrors": []
-    },
-    {
-      "repo": {
-        "name": "jericho-coffee",
-        "fullName": "maruwahalhendrick/jericho-coffee",
-        "description": "",
-        "htmlUrl": "https://github.com/maruwahalhendrick/jericho-coffee",
-        "homepage": null,
-        "language": "JavaScript",
-        "stars": 0,
-        "forks": 0,
-        "updatedAt": "2026-11-12T01:31:29Z",
-        "topics": []
-      },
-      "manifest": null,
-      "manifestSource": "github-fallback",
-      "validationErrors": []
-    },
-    {
-      "repo": {
-        "name": "dr-ve-aesthetic-deck",
-        "fullName": "maruwahalhendrick/dr-ve-aesthetic-deck",
-        "description": "",
-        "htmlUrl": "https://github.com/maruwahalhendrick/dr-ve-aesthetic-deck",
-        "homepage": null,
-        "language": "HTML",
-        "stars": 0,
-        "forks": 0,
-        "updatedAt": "2026-11-10T08:06:04Z",
-        "topics": []
-      },
-      "manifest": null,
-      "manifestSource": "github-fallback",
-      "validationErrors": []
-    },
-    {
-      "repo": {
-        "name": "thai-cafe-deck",
-        "fullName": "maruwahalhendrick/thai-cafe-deck",
-        "description": "",
-        "htmlUrl": "https://github.com/maruwahalhendrick/thai-cafe-deck",
-        "homepage": null,
-        "language": "HTML",
-        "stars": 0,
-        "forks": 0,
-        "updatedAt": "2026-10-27T13:20:09Z",
-        "topics": []
-      },
-      "manifest": null,
-      "manifestSource": "github-fallback",
-      "validationErrors": []
-    },
-    {
-      "repo": {
-        "name": "thai-cafe-sukabumi",
-        "fullName": "maruwahalhendrick/thai-cafe-sukabumi",
-        "description": "",
-        "htmlUrl": "https://github.com/maruwahalhendrick/thai-cafe-sukabumi",
-        "homepage": null,
-        "language": "HTML",
-        "stars": 0,
-        "forks": 0,
-        "updatedAt": "2026-10-23T02:38:04Z",
-        "topics": []
-      },
-      "manifest": null,
-      "manifestSource": "github-fallback",
-      "validationErrors": []
-    },
-    {
-      "repo": {
-        "name": "kopi-keliling-sukabumi",
-        "fullName": "maruwahalhendrick/kopi-keliling-sukabumi",
-        "description": "",
-        "htmlUrl": "https://github.com/maruwahalhendrick/kopi-keliling-sukabumi",
-        "homepage": null,
-        "language": "HTML",
-        "stars": 0,
-        "forks": 0,
-        "updatedAt": "2026-10-22T12:07:28Z",
-        "topics": []
-      },
-      "manifest": null,
-      "manifestSource": "github-fallback",
-      "validationErrors": []
-    },
-    {
-      "repo": {
-        "name": "blessed-coffee-deck",
-        "fullName": "maruwahalhendrick/blessed-coffee-deck",
-        "description": "",
-        "htmlUrl": "https://github.com/maruwahalhendrick/blessed-coffee-deck",
-        "homepage": null,
-        "language": "HTML",
-        "stars": 0,
-        "forks": 0,
-        "updatedAt": "2026-10-20T14:46:59Z",
-        "topics": []
-      },
-      "manifest": null,
-      "manifestSource": "github-fallback",
-      "validationErrors": []
-    },
-    {
-      "repo": {
-        "name": "blessed_coffeehouse_jayapura",
-        "fullName": "maruwahalhendrick/blessed_coffeehouse_jayapura",
-        "description": "",
-        "htmlUrl": "https://github.com/maruwahalhendrick/blessed_coffeehouse_jayapura",
-        "homepage": null,
-        "language": "HTML",
-        "stars": 0,
-        "forks": 0,
-        "updatedAt": "2026-10-20T14:30:27Z",
-        "topics": []
-      },
-      "manifest": null,
-      "manifestSource": "github-fallback",
-      "validationErrors": []
-    },
-    {
-      "repo": {
-        "name": "nk-canvass",
-        "fullName": "maruwahalhendrick/nk-canvass",
-        "description": "",
-        "htmlUrl": "https://github.com/maruwahalhendrick/nk-canvass",
-        "homepage": null,
-        "language": "JavaScript",
-        "stars": 0,
-        "forks": 0,
-        "updatedAt": "2026-09-23T04:56:44Z",
-        "topics": []
-      },
-      "manifest": null,
-      "manifestSource": "github-fallback",
-      "validationErrors": []
-    },
-    {
-      "repo": {
-        "name": "special-edition",
-        "fullName": "maruwahalhendrick/special-edition",
-        "description": "",
-        "htmlUrl": "https://github.com/maruwahalhendrick/special-edition",
-        "homepage": null,
-        "language": "HTML",
-        "stars": 0,
-        "forks": 0,
-        "updatedAt": "2026-09-12T09:14:14Z",
-        "topics": []
-      },
-      "manifest": null,
-      "manifestSource": "github-fallback",
-      "validationErrors": []
-    },
-    {
-      "repo": {
-        "name": "minijournal",
-        "fullName": "maruwahalhendrick/minijournal",
-        "description": "",
-        "htmlUrl": "https://github.com/maruwahalhendrick/minijournal",
-        "homepage": null,
-        "language": "HTML",
-        "stars": 0,
-        "forks": 0,
-        "updatedAt": "2026-09-11T15:19:47Z",
-        "topics": []
-      },
-      "manifest": null,
-      "manifestSource": "github-fallback",
-      "validationErrors": []
-    },
-    {
-      "repo": {
-        "name": "prototipe-zine",
-        "fullName": "maruwahalhendrick/prototipe-zine",
-        "description": "",
-        "htmlUrl": "https://github.com/maruwahalhendrick/prototipe-zine",
-        "homepage": null,
-        "language": "HTML",
-        "stars": 0,
-        "forks": 0,
-        "updatedAt": "2026-09-11T11:35:23Z",
-        "topics": []
-      },
-      "manifest": null,
-      "manifestSource": "github-fallback",
-      "validationErrors": []
-    },
-    {
-      "repo": {
-        "name": "cosmic-memoir",
-        "fullName": "maruwahalhendrick/cosmic-memoir",
-        "description": "",
-        "htmlUrl": "https://github.com/maruwahalhendrick/cosmic-memoir",
-        "homepage": null,
-        "language": "HTML",
-        "stars": 0,
-        "forks": 0,
-        "updatedAt": "2026-09-10T15:54:17Z",
-        "topics": []
-      },
-      "manifest": null,
-      "manifestSource": "github-fallback",
+      "manifestSource": "remote-raw",
       "validationErrors": []
     }
   ]

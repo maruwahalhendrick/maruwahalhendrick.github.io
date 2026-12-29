@@ -3,12 +3,21 @@ import path from 'node:path';
 import { validateAtelierManifest } from '../src/protocol/validator.ts';
 
 const ATELIER_PROTOCOL_VERSION = 'maruwahal-atelier/v1';
-
 const REPOS_PATH = 'src/generated/github-repos.json';
 const SYNC_OUT_PATH = 'src/generated/atelier-sync.json';
 const REPORT_OUT_PATH = 'src/generated/sync-report.json';
 const SCHEMA_SRC = 'docs/protocol/atelier.schema.json';
 const SCHEMA_PUBLIC = 'public/atelier.schema.json';
+
+// Verified built-in Open R&D flagship repositories (live star/update sync only).
+// Any OTHER repo MUST carry a valid root `atelier.json` with `portal: "maruwahal-open-rd"`,
+// `publish: true`, and `shelfTier: 0 | 1` — client/unrelated repos are strictly excluded!
+const FLAGSHIP_OPEN_RD_REPOS = new Set([
+  'pi-tek-edge-agent',
+  'edge-llm-thinkpad-benchmark',
+  'nemotron-gemini-compare',
+  'maruwahal-open-rd',
+]);
 
 const TIMEOUT_MS = 4000;
 const CONCURRENCY = 6;
@@ -23,12 +32,10 @@ async function fetchRawAtelierJson(fullName, branches = ['main', 'master']) {
         headers: { 'User-Agent': 'maruwahal-open-rd-protocol/1.0' },
         signal: controller.signal,
       });
-      if (res.status === 404) continue;
       if (!res.ok) continue;
-      const text = await res.text();
-      return { raw: JSON.parse(text), url, branch };
+      return { raw: JSON.parse(await res.text()), url, branch };
     } catch {
-      // network error or parse error -> try next branch or graceful fallback
+      // try next branch or skip
     } finally {
       clearTimeout(timer);
     }
@@ -39,16 +46,13 @@ async function fetchRawAtelierJson(fullName, branches = ['main', 'master']) {
 async function mapWithConcurrency(items, limit, fn) {
   const results = new Array(items.length);
   let cursor = 0;
-
   async function worker() {
     while (cursor < items.length) {
       const idx = cursor++;
       results[idx] = await fn(items[idx], idx);
     }
   }
-
-  const workers = Array.from({ length: Math.min(limit, items.length) }, () => worker());
-  await Promise.all(workers);
+  await Promise.all(Array.from({ length: Math.min(limit, items.length) }, () => worker()));
   return results;
 }
 
@@ -60,64 +64,56 @@ async function main() {
   const repoPayload = JSON.parse(readFileSync(REPOS_PATH, 'utf8'));
   const repos = Array.isArray(repoPayload.repos) ? repoPayload.repos : [];
 
-  // Preserve any previously fetched remote manifests if offline/rate-limited
   const prevByFullName = new Map();
   if (existsSync(SYNC_OUT_PATH)) {
     try {
       const prev = JSON.parse(readFileSync(SYNC_OUT_PATH, 'utf8'));
-      if (Array.isArray(prev?.entries)) {
-        for (const e of prev.entries) {
-          if (e?.repo?.fullName && e?.manifestSource === 'remote-raw' && e?.manifest) {
-            prevByFullName.set(e.repo.fullName, e.manifest);
-          }
+      for (const e of prev?.entries || []) {
+        if (e?.repo?.fullName && e?.manifestSource === 'remote-raw' && e?.manifest) {
+          prevByFullName.set(e.repo.fullName, e.manifest);
         }
       }
     } catch {
-      // ignore corrupted previous file
+      // ignore corrupted cache
     }
   }
 
   const skipNetwork = process.env.ATELIER_OFFLINE === '1';
+  const validationFailures = [];
 
-  const entries = await mapWithConcurrency(repos, CONCURRENCY, async (repo) => {
+  const scanned = await mapWithConcurrency(repos, CONCURRENCY, async (repo) => {
     if (!skipNetwork && repo.fullName) {
       const fetched = await fetchRawAtelierJson(repo.fullName);
       if (fetched) {
         const checked = validateAtelierManifest(fetched.raw);
         if (checked.valid && checked.manifest) {
-          return {
-            repo,
-            manifest: checked.manifest,
-            manifestSource: 'remote-raw',
-            validationErrors: [],
-          };
+          if (!checked.manifest.publish) return null; // explicit opt-out draft
+          return { repo, manifest: checked.manifest, manifestSource: 'remote-raw', validationErrors: [] };
         }
-        return {
-          repo,
-          manifest: null,
-          manifestSource: 'github-fallback',
-          validationErrors: checked.errors,
-        };
+        validationFailures.push({ repo: repo.fullName, errors: checked.errors });
+        // Still allow flagship builtin metadata if it's a flagship repo; otherwise strictly exclude
+        if (FLAGSHIP_OPEN_RD_REPOS.has(repo.name)) {
+          return { repo, manifest: null, manifestSource: 'flagship-builtin', validationErrors: checked.errors };
+        }
+        return null;
       }
     }
 
-    // Preserve previous validated remote manifest if offline
     if (skipNetwork && prevByFullName.has(repo.fullName)) {
-      return {
-        repo,
-        manifest: prevByFullName.get(repo.fullName),
-        manifestSource: 'remote-raw',
-        validationErrors: [],
-      };
+      const cached = prevByFullName.get(repo.fullName);
+      if (cached.publish) {
+        return { repo, manifest: cached, manifestSource: 'remote-raw', validationErrors: [] };
+      }
     }
 
-    return {
-      repo,
-      manifest: null,
-      manifestSource: 'github-fallback',
-      validationErrors: [],
-    };
+    if (FLAGSHIP_OPEN_RD_REPOS.has(repo.name)) {
+      return { repo, manifest: null, manifestSource: 'flagship-builtin', validationErrors: [] };
+    }
+
+    return null; // STRICT OPT-IN GATE: exclude repos without valid atelier.json!
   });
+
+  const entries = scanned.filter(Boolean);
 
   const payload = {
     protocol: ATELIER_PROTOCOL_VERSION,
@@ -131,17 +127,19 @@ async function main() {
   writeFileSync(SYNC_OUT_PATH, JSON.stringify(payload, null, 2) + '\n');
 
   const remoteCount = entries.filter((e) => e.manifestSource === 'remote-raw').length;
-  const invalidCount = entries.filter((e) => e.validationErrors.length > 0).length;
+  const flagshipCount = entries.filter((e) => e.manifestSource === 'flagship-builtin').length;
+  const excludedCount = repos.length - entries.length;
 
   const report = {
     protocol: ATELIER_PROTOCOL_VERSION,
+    gateMode: 'strict-opt-in (portal="maruwahal-open-rd" && publish=true && shelfTier in [0,1])',
     syncedAt: payload.syncedAt,
-    totalRepos: entries.length,
+    scannedGithubRepos: repos.length,
+    includedEntries: entries.length,
     protocolManifestsLoaded: remoteCount,
-    fallbackRepos: entries.length - remoteCount,
-    validationFailures: entries
-      .filter((e) => e.validationErrors.length > 0)
-      .map((e) => ({ repo: e.repo.fullName, errors: e.validationErrors })),
+    flagshipBuiltinsSynced: flagshipCount,
+    excludedNonProtocolRepos: excludedCount,
+    validationFailures,
   };
   writeFileSync(REPORT_OUT_PATH, JSON.stringify(report, null, 2) + '\n');
 
@@ -151,7 +149,7 @@ async function main() {
   }
 
   console.log(
-    `atelier-sync (${ATELIER_PROTOCOL_VERSION}): ${entries.length} repos (${remoteCount} remote atelier.json, ${invalidCount} invalid) -> ${SYNC_OUT_PATH}`
+    `atelier-sync (${ATELIER_PROTOCOL_VERSION}, strict-opt-in): ${entries.length} included (${remoteCount} atelier.json, ${flagshipCount} flagship), ${excludedCount} excluded -> ${SYNC_OUT_PATH}`
   );
 }
 

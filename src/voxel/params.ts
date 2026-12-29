@@ -114,12 +114,10 @@ export const ATELIER_PARAMS = {
     buckleSilver: 0xc6c4bc,
   },
 
-  // Book spine palette per tier (warm archival + Risograph harmony)
+  // Book spine palette per tier (2 Open R&D tiers only — strict protocol opt-in!)
   tierPalettes: {
-    0: [0x086b3e, 0x185838, 0x0e3b24, 0x8d5f24, 0x245a44], // Research & Flagships
-    1: [0x3b5848, 0x2e4e62, 0x465a4e, 0x354d58, 0x4a5e44], // Systems & Engineering
-    2: [0x9e4c36, 0x7c3e2c, 0xb26c34, 0x864830, 0x6c4230], // Brand & Web
-    3: [0x7e5f36, 0x5e4c3a, 0x6b4f35, 0x8a6d43, 0x4e4033], // Decks, Zines & Prototypes
+    0: [0x086b3e, 0x185838, 0x0e3b24, 0x8d5f24, 0x245a44], // T1: Open R&D Studies & Benchmarks
+    1: [0x3b5848, 0x2e4e62, 0x465a4e, 0x354d58, 0x4a5e44], // T2: Edge Systems, Harnesses & Engines
   } as Record<number, number[]>,
 
   room: {
@@ -142,7 +140,7 @@ export const ATELIER_PARAMS = {
     width: 1.48,
     innerWidth: 1.32,
     // Leave right-side specimen space on Tier 0/1/2 just like reference HTML!
-    bookSpanByTier: [0.80, 0.90, 0.90, 1.24] as [number, number, number, number],
+    bookSpanByTier: [0.80, 0.90] as [number, number],
     depth: 0.40,
     height: 2.24,
     tierYs: [1.69, 1.19, 0.69, 0.19] as [number, number, number, number],

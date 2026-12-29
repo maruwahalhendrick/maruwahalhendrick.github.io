@@ -162,7 +162,14 @@ export default function StudioSectionModal({ zone, lang, works, artifacts, bench
               <StickySpatialReader works={works} repos={repos} lang={lang} onQuickInspect={onQuickInspect} onOpenWork={onOpenWork} onOpenArtifact={onOpenArtifact} />
               <div className="mh-subpanel-box">
                 <div className="mh-archive-repo-head">
-                  <div><span className="mh-subpanel-kicker">LIVE GITHUB SYNC · {repos.length} PUBLIC REPOSITORIES</span><p className="mh-archive-repo-sub">{lang === 'id' ? `Terakhir sinkron: ${syncedAt.slice(0, 10)} UTC` : `Last synced: ${syncedAt.slice(0, 10)} UTC`}</p></div>
+                  <div>
+                    <span className="mh-subpanel-kicker">PROTOCOL GATE: MARUWAHAL-ATELIER/V1 · {repos.length} VERIFIED OPEN R&amp;D REPOS</span>
+                    <p className="mh-archive-repo-sub">
+                      {lang === 'id'
+                        ? `Opt-in ketat (portal: "maruwahal-open-rd", publish: true) · Sinkron: ${syncedAt.slice(0, 10)} UTC`
+                        : `Strict opt-in (portal: "maruwahal-open-rd", publish: true) · Synced: ${syncedAt.slice(0, 10)} UTC`}
+                    </p>
+                  </div>
                   <div className="mh-editorial-actions">
                     <Link to="/about" className="mh-btn-secondary" onClick={onClose}>{lang === 'id' ? 'Halaman Tentang & Daftar Repo' : 'About & Full Repo List'}</Link>
                     <a href="./rss.xml" target="_blank" rel="noopener noreferrer" className="mh-btn-secondary">{icons.rss} RSS</a>

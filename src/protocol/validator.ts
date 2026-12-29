@@ -2,7 +2,8 @@ import type { ProtocolBilingual, ProtocolMetric, ProtocolNote, ProtocolTone, Pro
 import type { ArchiveTierId, StudioZoneId } from '../voxel/types';
 
 const PROTOCOL = 'maruwahal-atelier/v1' as const;
-const KINDS = new Set(['paper', 'project', 'interactive', 'deck', 'webapp']);
+const PORTAL_ID = 'maruwahal-open-rd' as const;
+const KINDS = new Set(['paper', 'project', 'interactive']);
 const STATIONS = new Set<StudioZoneId>(['archive', 'papers', 'thinkpad', 'harness']);
 const TONES = new Set<ProtocolTone>(['emerald', 'forest', 'brass', 'terracotta', 'slate']);
 const NOTE_TAGS = new Set(['finding', 'experiment', 'release', 'architecture']);
@@ -92,9 +93,13 @@ function parseViz(raw: unknown, idx: number, errs: string[]): ProtocolVisualizat
   if (t === 'callout-cards' && Array.isArray(raw.cards)) {
     const cards = raw.cards.flatMap((c, i) => {
       if (!isRec(c)) return [];
-      const heading = bi(c.heading, `viz[${idx}].cards[${i}].heading`, errs, 120);
-      const eli5 = bi(c.eli5, `viz[${idx}].cards[${i}].eli5`, errs, 600);
-      const forensic = bi(c.forensic, `viz[${idx}].cards[${i}].forensic`, errs, 900);
+      // Support both { heading, eli5: {en,id}, forensic: {en,id} } AND { eli5: {title,body}, forensic: {title,body} }
+      const rawHeading = c.heading ?? (isRec(c.eli5) ? c.eli5.title : undefined) ?? (isRec(c.forensic) ? c.forensic.title : undefined);
+      const rawEli5 = isRec(c.eli5) && 'body' in c.eli5 ? c.eli5.body : c.eli5;
+      const rawForensic = isRec(c.forensic) && 'body' in c.forensic ? c.forensic.body : c.forensic;
+      const heading = bi(rawHeading, `viz[${idx}].cards[${i}].heading`, errs, 140);
+      const eli5 = bi(rawEli5, `viz[${idx}].cards[${i}].eli5`, errs, 900);
+      const forensic = bi(rawForensic, `viz[${idx}].cards[${i}].forensic`, errs, 1200);
       if (!heading || !eli5 || !forensic) return [];
       const cs = isRec(c.codeSnippet) && str(c.codeSnippet.label, 80) && str(c.codeSnippet.code, 600)
         ? { label: str(c.codeSnippet.label, 80)!, code: str(c.codeSnippet.code, 600)! } : undefined;
@@ -110,12 +115,15 @@ export function validateAtelierManifest(raw: unknown): { valid: boolean; manifes
   const errors: string[] = [];
   if (!isRec(raw)) return { valid: false, manifest: null, errors: ['Root must be a JSON object'] };
   if (raw.protocol !== PROTOCOL) errors.push(`protocol must equal "${PROTOCOL}"`);
+  if (raw.portal !== undefined && raw.portal !== PORTAL_ID) errors.push(`portal identity must equal "${PORTAL_ID}"`);
+  if (raw.publish !== undefined && typeof raw.publish !== 'boolean') errors.push('publish must be boolean');
+  const publish = raw.publish === undefined ? true : Boolean(raw.publish);
   const slug = str(raw.slug, 64);
   if (!slug || !SLUG_RE.test(slug)) errors.push('slug invalid');
   const kind = str(raw.kind, 24);
-  if (!kind || !KINDS.has(kind)) errors.push('kind invalid');
-  const tier = typeof raw.shelfTier === 'number' ? raw.shelfTier : 2;
-  if (![0, 1, 2, 3].includes(tier)) errors.push('shelfTier must be 0..3');
+  if (!kind || !KINDS.has(kind)) errors.push('kind must be "paper" | "project" | "interactive"');
+  const tier = typeof raw.shelfTier === 'number' ? raw.shelfTier : -1;
+  if (tier !== 0 && tier !== 1) errors.push('shelfTier must be 0 (Studies & Benchmarks) or 1 (Edge Systems & Engines)');
   const date = str(raw.date, 16);
   if (!date || !DATE_RE.test(date)) errors.push('date must be YYYY-MM-DD');
 
@@ -176,7 +184,7 @@ export function validateAtelierManifest(raw: unknown): { valid: boolean; manifes
   return {
     valid: true,
     manifest: {
-      protocol: PROTOCOL, slug, kind: kind as RepoAtelierManifest['kind'], shelfTier: tier as ArchiveTierId, station, date,
+      protocol: PROTOCOL, portal: PORTAL_ID, publish, slug, kind: kind as RepoAtelierManifest['kind'], shelfTier: tier as ArchiveTierId, station, date,
       title, subtitle, summary, headlineStat,
       hardwareTarget: str(raw.hardwareTarget, 140) ?? undefined,
       installCmd: str(raw.installCmd, 400) ?? undefined,

@@ -1,8 +1,10 @@
 {
   "protocol": "maruwahal-atelier/v1",
+  "portal": "maruwahal-open-rd",
+  "publish": true,
   "slug": "pi-tek-edge-agent",
   "kind": "project",
-  "shelfTier": 0,
+  "shelfTier": 1,
   "station": "harness",
   "date": "2026-11-23",
   "title": {

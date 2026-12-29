@@ -293,7 +293,7 @@ export default function VoxelStudioHub(props: Props) {
           {cameraFocus === 'archive' && (
             <>
               <div className="mh-station-card-head">
-                <span className="mh-station-kicker">{icons.book} {lang === 'id' ? 'RAK ARSIP 4-TINGKAT' : '4-TIER REPO BOOKSHELF'}</span>
+                <span className="mh-station-kicker">{icons.book} {lang === 'id' ? 'ARSIP OPEN R&D (OPT-IN PROTOKOL)' : 'OPEN R&D ARCHIVE (PROTOCOL OPT-IN)'}</span>
                 <button type="button" className="mh-station-open-btn" onClick={() => onChangeZone('archive')}>{lang === 'id' ? 'Indeks Lengkap' : 'Full Index'} {icons.external}</button>
               </div>
               <div className="mh-tier-tabs" role="tablist">

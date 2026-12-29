@@ -2,6 +2,7 @@ import type { SyncedRepo } from '../types/content';
 import type { ArchiveTierId, StudioZoneId } from '../voxel/types';
 
 export const ATELIER_PROTOCOL_VERSION = 'maruwahal-atelier/v1' as const;
+export const ATELIER_PORTAL_ID = 'maruwahal-open-rd' as const;
 
 export interface ProtocolBilingual {
   en: string;
@@ -127,12 +128,15 @@ export interface ProtocolTelemetry {
 
 /**
  * Canonical Repo-Side Manifest (`atelier.json` at repo root).
- * Strictly factual, zero-hallucination, versioned contract.
+ * Acts as BOTH strict opt-in identity gate (`portal: "maruwahal-open-rd"`, `publish: true`)
+ * AND zero-hallucination deterministic data connector (Tiers 0 & 1 only).
  */
 export interface RepoAtelierManifest {
   protocol: typeof ATELIER_PROTOCOL_VERSION;
+  portal: typeof ATELIER_PORTAL_ID;
+  publish: boolean;
   slug: string;
-  kind: 'paper' | 'project' | 'interactive' | 'deck' | 'webapp';
+  kind: 'paper' | 'project' | 'interactive';
   shelfTier: ArchiveTierId;
   station?: StudioZoneId;
   date: string;
@@ -155,7 +159,7 @@ export interface RepoAtelierManifest {
 export interface SyncedProtocolEntry {
   repo: SyncedRepo;
   manifest: RepoAtelierManifest | null;
-  manifestSource: 'remote-raw' | 'local-seed' | 'github-fallback';
+  manifestSource: 'remote-raw' | 'flagship-builtin';
   validationErrors: string[];
 }
 

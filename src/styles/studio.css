@@ -51,7 +51,7 @@
 .mh-station-title { font-size: 19px; line-height: 1.2; }
 .mh-station-body { font-size: 11.5px; line-height: 1.5; color: #26342B; }
 .mh-station-tier-title { font-size: 11px; font-weight: 700; color: #6B4815; }
-.mh-tier-tabs { display: grid; grid-template-columns: repeat(4, 1fr); gap: 5px; }
+.mh-tier-tabs { display: grid; grid-template-columns: repeat(2, 1fr); gap: 6px; }
 .mh-tier-tab { padding: 5px 6px; font-size: 10px; font-weight: 700; border: 1px solid rgba(14, 43, 26, 0.25); background: #FFFFFF; color: #0A180F; border-radius: 2px; cursor: pointer; }
 .mh-tier-tab.active { background: #0E2B1A; border-color: #0E2B1A; color: #DFBA78; }
 .mh-shelf-book-list { display: flex; flex-direction: column; gap: 4px; max-height: 185px; overflow-y: auto; }

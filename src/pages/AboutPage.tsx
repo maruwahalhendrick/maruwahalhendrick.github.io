@@ -10,7 +10,11 @@ const t = (lang: Lang, key: string) => {
     },
     methodology: { en: 'Open Methodology', id: 'Metodologi Terbuka' },
     deployedOn: { en: 'Deployment & Sync', id: 'Deploy & Sinkronisasi' },
-    reposTitle: { en: 'Synced GitHub Repositories', id: 'Repositori GitHub Tersinkron' },
+    reposTitle: { en: 'Protocol-Verified Open R&D Repositories', id: 'Repositori Open R&D Terverifikasi Protokol' },
+    protocolNote: {
+      en: 'Strict opt-in filter (maruwahal-atelier/v1): only repositories with a valid root atelier.json carrying portal: "maruwahal-open-rd" and publish: true (or flagship R&D studies) appear here. Client and unrelated repositories are excluded.',
+      id: 'Filter opt-in ketat (maruwahal-atelier/v1): hanya repositori dengan atelier.json valid berisi portal: "maruwahal-open-rd" dan publish: true (atau studi R&D utama) yang tampil di sini. Repositori klien dan proyek lain otomatis dikecualikan.',
+    },
     github: { en: 'GitHub', id: 'GitHub' },
     rss: { en: 'RSS Feed', id: 'Feed RSS' },
   };
@@ -69,6 +73,7 @@ export default function AboutPage({ lang, repos, syncedAt }: Props) {
 
       <section className="mh-about-section mh-about-repos">
         <h2 className="mh-about-section-title">{t(lang, 'reposTitle')}</h2>
+        <p className="mh-about-subtitle" style={{ marginBottom: 14, fontSize: 12.5 }}>{t(lang, 'protocolNote')}</p>
         <ul className="mh-repo-list">
           {repos.map((repo) => (
             <li key={repo.fullName} className="mh-repo-item">

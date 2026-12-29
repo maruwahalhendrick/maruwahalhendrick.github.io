@@ -1,33 +1,43 @@
-# AI Agent Prompt — Onboard / Redefine Any Repo to `maruwahal-atelier/v1`
+# AI Agent Prompt — Onboard / Redefine an Open R&D Repo to `maruwahal-atelier/v1`
 
-Copy & paste prompt di bawah ini ke AI agent mana pun (Hermes, Claude Code, Codex, Antigravity, Gemini CLI) saat berada di root repositori GitHub milik **Maruwahal Hendrick**. Agent akan membaca isi repo secara faktual dan menghasilkan 1 berkas `atelier.json` yang 100% deterministik, nol halusinasi, dan langsung terbaca otomatis oleh website Open R&D 3D Voxel Atelier.
+Copy & paste prompt di bawah ini ke AI agent mana pun (Hermes, Claude Code, Codex, Antigravity, Gemini CLI) **HANYA** di repositori Open R&D milik **Maruwahal Hendrick** yang ingin dipublikasikan ke website `maruwahal-open-rd`.
+
+> **STRICT OPT-IN GATE:** Website Open R&D sekarang **hanya menampilkan repositori yang memiliki identitas protokol valid** (`"portal": "maruwahal-open-rd"`, `"publish": true`, `"shelfTier": 0 | 1`). Repositori klien, toko/kafe, atau proyek luar **TIDAK BOLEH** diberi `atelier.json` sehingga otomatis terfilter keluar dari website.
 
 ---
 
 ```markdown
-# TASK: Generate Strict Factual `atelier.json` (`maruwahal-atelier/v1`) for This Repository
+# TASK: Generate Strict Factual `atelier.json` (`maruwahal-atelier/v1`) for This Open R&D Repository
 
-You are onboarding/redefining this GitHub repository so that Maruwahal Hendrick's Open R&D Website (`maruwahal-open-rd`) can deterministically sync, categorize, and render this project's 3D bookshelf volume, desk telemetry, lab notes, and interactive charts WITHOUT requiring future AI edits on the website.
+You are onboarding/redefining this GitHub repository so that Maruwahal Hendrick's Open R&D Website (`maruwahal-open-rd`) deterministically admits, categorizes, and renders this project's 3D bookshelf volume, desk telemetry, lab notes, and interactive charts WITHOUT requiring future AI edits on the website.
+
+## STRICT OPT-IN IDENTITY GATE (DO NOT SKIP!)
+1. **VERIFY THIS IS AN OPEN R&D REPOSITORY:** Only proceed if this repo is Maruwahal Hendrick's genuine Open R&D work (research study, LLM/ML benchmark, inference engine, edge AI agent, harness, systems/CLI research tool, or interactive R&D explainer).
+   - If this repo is a client commercial site, brand/cafe website, coursework, or external project (e.g., e-commerce, client slide deck), **STOP IMMEDIATELY** and tell the user this repo should NOT be given an `atelier.json` so it stays excluded from the Open R&D portal.
+2. **MANDATORY IDENTITY FIELDS:** Every published Open R&D repo MUST include:
+   - `"protocol": "maruwahal-atelier/v1"`
+   - `"portal": "maruwahal-open-rd"` (mandatory identity token!)
+   - `"publish": true` (set `false` only if the user explicitly asks for an unpublished draft)
+   - `"shelfTier": 0` or `1` ONLY (Tiers 2 & 3 do not exist and are rejected by the validator!)
 
 ## NON-NEGOTIABLE ANTI-HALLUCINATION RULES
-1. **READ THE REPO FIRST:** Inspect `README.md`, `package.json`, scripts, benchmark CSV/JSON/HTML reports, source files, and `git log -n 5` before writing a single field.
+1. **READ THE REPO FIRST:** Inspect `README.md`, source files, scripts, benchmark CSV/JSON/HTML reports, and `git log -n 5` before writing a single field.
 2. **ZERO FABRICATED NUMBERS:** Every metric, percentage, latency, RAM figure, date, URL, and chart data point MUST come directly from verified files inside this repository. If a metric does not exist in this repo, omit it — NEVER invent or estimate numbers.
 3. **ZERO UNICODE EMOJIS:** Do not put any Unicode emojis anywhere inside `atelier.json`.
-4. **BILINGUAL DISCIPLINE:** Every `{ "en": "...", "id": "..." }` text field MUST provide clear, concise English (`en`) and natural Indonesian (`id`) translations. Keep `en` crisp and technical; avoid vague buzzwords.
-5. **VALID JSON ONLY:** Output the file strictly at `./atelier.json` (UTF-8, 2-space indent, no trailing commas, no comments).
+4. **BILINGUAL DISCIPLINE:** Every `{ "en": "...", "id": "..." }` text field MUST provide clear, native English (`en`) and natural Indonesian (`id`). Never leave Indonesian text inside `"en"`.
+5. **VALID JSON ONLY:** Write strictly to `./atelier.json` (UTF-8, 2-space indent, no trailing commas, no comments).
 
-## CLASSIFICATION RULES (`shelfTier` & `kind`)
-Choose the exact `shelfTier` (integer `0..3`) based on what this repository actually is:
-- `0` (`kind: "paper"` or `"project"`): Peer-reviewed studies, LLM/ML benchmarks, forensic evaluations, model comparisons.
-- `1` (`kind: "project"`): Edge AI agents, harnesses, CLI systems, REST APIs, backend/full-stack engineering repos.
-- `2` (`kind: "webapp"`): Client websites, coffee/brand storefronts, e-commerce apps, web reviews.
-- `3` (`kind: "deck"` or `"interactive"`): Visual slide decks, client SOP briefings, zines, interactive storybooks, editorial prototypes.
+## CLASSIFICATION RULES (`shelfTier` & `kind` — 2 TIERS ONLY)
+- `shelfTier: 0` (**T1 — Open R&D Studies & Benchmarks**):
+  - Use `kind: "paper"` or `"interactive"` for peer-reviewed studies, model benchmarks, forensic evaluations, model comparisons, or interactive technical explainers.
+- `shelfTier: 1` (**T2 — Edge Systems, Harnesses & Engines**):
+  - Use `kind: "project"` for inference engines (e.g., C/Rust/Python GGUF engines), offline AI agents, harnesses, voice/edge pipelines, and research tooling.
 
 Choose optional `station` (where live desk telemetry should also appear):
 - `"thinkpad"` for benchmarks & model evaluations
-- `"harness"` for agents, CLI harnesses, or systems tooling
-- `"papers"` for studies, technical reports, or dated engineering logs
-- `"archive"` (default) for general web apps, decks, and prototypes
+- `"harness"` for agents, inference engines, CLI harnesses, or systems tooling
+- `"papers"` for studies, technical reports, or dated research notes
+- `"archive"` (default) for general Open R&D volumes
 
 ## VISUALIZATION PRIMITIVES (`visualizations[]`)
 Only include visualizations backed by REAL data in this repo. Supported `type` values:
@@ -35,39 +45,39 @@ Only include visualizations backed by REAL data in this repo. Supported `type` v
    Fields: `{ type, title, subtitle?, unit, higherIsBetter?, ceiling?, items: [{ label, value (number!), tone: "emerald"|"forest"|"brass"|"terracotta"|"slate", note? }] }`
 2. `"metric-matrix"` — Multi-column comparison table (models, versions, configs).
    Fields: `{ type, title, columns: [{ key, label, unit?, higherIsBetter? }], rows: [{ label, tag?, values: { [key]: number|string } }] }`
-3. `"line-curve"` — Multi-series X/Y curve (RAM vs context, speed vs threads, loss vs steps).
+3. `"line-curve"` — Multi-series X/Y curve (RAM vs context, speed vs threads, throughput vs batch).
    Fields: `{ type, title, xLabel, yLabel, yUnit?, ceiling?, series: [{ label, tone?, points: [{ x, y (number!) }] }] }`
 4. `"architecture-layers"` — N-layer system architecture block diagram.
    Fields: `{ type, title, layers: [{ tag, title, desc, tone? }] }`
 5. `"callout-cards"` — Paired plain-language (`eli5`) + technical (`forensic`) breakdown cards, with optional `codeSnippet: { label, code }`.
 
-If this repo is a simple visual deck or static web site with no benchmark numbers, use 1 `"architecture-layers"` or `"callout-cards"` describing its real structure/pages, OR set `"visualizations": []`.
-
 ## REQUIRED JSON TEMPLATE (`./atelier.json`)
 ```json
 {
   "protocol": "maruwahal-atelier/v1",
+  "portal": "maruwahal-open-rd",
+  "publish": true,
   "slug": "<kebab-case-repo-slug>",
-  "kind": "paper | project | interactive | deck | webapp",
+  "kind": "paper | project | interactive",
   "shelfTier": 0,
   "station": "archive | papers | thinkpad | harness",
   "date": "YYYY-MM-DD",
   "title": {
-    "en": "<Concise English Title>",
+    "en": "<Concise Native English Title>",
     "id": "<Judul Bahasa Indonesia>"
   },
   "subtitle": {
-    "en": "<1-line factual subtitle>",
+    "en": "<1-line factual English subtitle>",
     "id": "<Subjudul faktual 1 baris>"
   },
   "summary": {
-    "en": "<2-3 sentences strictly grounded in repo contents>",
+    "en": "<2-3 crisp factual English sentences grounded in repo contents>",
     "id": "<2-3 kalimat faktual berdasarkan isi repo>"
   },
-  "headlineStat": "<Single strongest verified fact, e.g. '0 MB idle RAM' or 'Static HTML Deck'>",
-  "hardwareTarget": "<Optional target environment, e.g. 'ThinkPad E430 (i5-2520M)' or 'Any modern browser'>",
-  "installCmd": "<Optional real CLI command from README>",
-  "liveUrl": "<Optional verified https:// live URL if deployed on GitHub Pages>",
+  "headlineStat": "<Single strongest verified fact, e.g. '189 KB pure-C11 engine' or '0 MB idle RAM'>",
+  "hardwareTarget": "<Optional real hardware target, e.g. 'ThinkPad E430 (i5-2520M, CPU-only)'>",
+  "installCmd": "<Optional real build/install CLI command from README>",
+  "liveUrl": "<Optional verified https:// live URL if deployed>",
   "tags": ["tag-1", "tag-2", "tag-3"],
   "metrics": [
     {
@@ -110,7 +120,7 @@ If this repo is a simple visual deck or static web site with no benchmark number
 
 ## FINAL VERIFICATION BEFORE FINISHING
 1. Parse `./atelier.json` with `node -e "JSON.parse(require('fs').readFileSync('atelier.json','utf8'))"` to confirm valid JSON.
-2. Verify every single `number` inside `visualizations` is a real JSON number (not a quoted string or NaN).
-3. Verify `date` matches `YYYY-MM-DD`, `slug` matches `/^[a-z0-9][a-z0-9-_]{1,63}$/`, and zero emojis exist.
-4. Report a short summary of the generated `atelier.json` and which files in the repo each metric came from.
+2. Verify `"protocol": "maruwahal-atelier/v1"`, `"portal": "maruwahal-open-rd"`, `"publish": true`, and `"shelfTier"` is `0` or `1`.
+3. Verify every `number` inside `visualizations` is a real JSON number (not a quoted string), `date` matches `YYYY-MM-DD`, `"en"` has zero Indonesian text, and zero emojis exist.
+4. Report a short summary of the generated `atelier.json` and cite which file in the repo each metric came from.
 ```

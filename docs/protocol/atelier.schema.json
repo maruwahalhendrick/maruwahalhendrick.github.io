@@ -6,6 +6,8 @@
   "type": "object",
   "required": [
     "protocol",
+    "portal",
+    "publish",
     "slug",
     "kind",
     "shelfTier",
@@ -22,18 +24,26 @@
     "protocol": {
       "const": "maruwahal-atelier/v1"
     },
+    "portal": {
+      "const": "maruwahal-open-rd",
+      "description": "Mandatory portal identity token proving this repository belongs to Maruwahal Hendrick's Open R&D portal (prevents client or unrelated repos from appearing)."
+    },
+    "publish": {
+      "type": "boolean",
+      "description": "Explicit opt-in gate. Set true to publish into the Open R&D Atelier; set false to keep as a private draft."
+    },
     "slug": {
       "type": "string",
       "pattern": "^[a-z0-9][a-z0-9-_]{1,63}$"
     },
     "kind": {
       "type": "string",
-      "enum": ["paper", "project", "interactive", "deck", "webapp"]
+      "enum": ["paper", "project", "interactive"]
     },
     "shelfTier": {
       "type": "integer",
-      "enum": [0, 1, 2, 3],
-      "description": "0=Open R&D Studies & Benchmarks, 1=Edge Systems/APIs/Engineering, 2=Brand Sites & Web Apps, 3=Visual Decks/Zines/Prototypes"
+      "enum": [0, 1],
+      "description": "0=Open R&D Studies & Benchmarks (Tier 1), 1=Edge Systems, Harnesses & Engines (Tier 2). Tiers 2/3 are disallowed."
     },
     "station": {
       "type": "string",

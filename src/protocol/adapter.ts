@@ -12,9 +12,7 @@ import type {
 } from './types';
 
 function mapKindToCategory(kind: RepoAtelierManifest['kind']): WorkCategory {
-  if (kind === 'paper') return 'paper';
-  if (kind === 'interactive' || kind === 'deck') return 'interactive';
-  return 'project';
+  return kind;
 }
 
 function mapManifestToWork(
@@ -116,8 +114,10 @@ export function hydrateAtelierFromSync(input: {
   let nextNum = baseWorks.length + 1;
   let protocolManifestCount = 0;
 
+  const baseWorkRepoNames = new Set(baseWorks.map((w) => w.repoName).filter(Boolean));
+
   for (const entry of entries) {
-    if (!entry.manifest) continue;
+    if (!entry.manifest || !entry.manifest.publish) continue;
     protocolManifestCount += 1;
     const m = entry.manifest;
 
@@ -175,7 +175,10 @@ export function hydrateAtelierFromSync(input: {
     b.date.localeCompare(a.date)
   );
   const artifacts = Array.from(artifactsBySlug.values());
-  const repos = entries.map((e) => e.repo);
+  // Strict opt-in filter: expose ONLY repos carrying a valid published atelier.json OR verified flagship Open R&D repos
+  const repos = entries
+    .filter((e) => (e.manifest && e.manifest.publish) || baseWorkRepoNames.has(e.repo.name))
+    .map((e) => e.repo);
 
   return {
     works,
