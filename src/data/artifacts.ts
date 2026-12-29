@@ -12,9 +12,9 @@ export const ARTIFACTS: ArtifactItem[] = [
       id: 'Dossier teknis lengkap untuk studi sistem LFM3-1.7B × pi-tek-edge-agent (EXP-01 hingga EXP-12). Temuan Sandy Bridge AVX1, telemetri memori kernel, dan pengukuran kecepatan pada ThinkPad E430.'
     },
     filePath: './artifacts/lfm3_pi_tek_forensic_report.html',
-    fileSizeLabel: '77 KB',
-    relatedWorkSlug: 'lfm3-pi-tek-study',
-    date: '2026-11-24',
+    fileSizeLabel: '79 KB',
+    relatedWorkSlug: 'edge-llm-thinkpad-benchmark',
+    date: '2026-12-28',
     formatLabel: 'Standalone HTML'
   },
   {
@@ -32,9 +32,9 @@ export const ARTIFACTS: ArtifactItem[] = [
       en: './artifacts/lfm3_pi_tek_eli5_storybook_en.html',
       id: './artifacts/lfm3_pi_tek_eli5_storybook.html',
     },
-    fileSizeLabel: '74 KB',
+    fileSizeLabel: '28 KB EN / 74 KB ID',
     relatedWorkSlug: 'pi-tek-edge-agent',
-    date: '2026-11-24',
+    date: '2026-12-28',
     formatLabel: 'Standalone HTML'
   },
   {

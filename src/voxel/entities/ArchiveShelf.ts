@@ -246,10 +246,12 @@ export function createArchiveShelf(kit: VoxelKit, manifest: AtelierManifest): Ar
     }
   });
 
-  const closedBooksInst = new THREE.InstancedMesh(
-    kit.unitBox,
-    kit.trackMaterial(new THREE.MeshLambertMaterial({ color: 0xffffff })),
-    Math.max(1, closedMats.length)
+  const closedBooksInst = kit.trackInstanced(
+    new THREE.InstancedMesh(
+      kit.unitBox,
+      kit.trackMaterial(new THREE.MeshLambertMaterial({ color: 0xffffff })),
+      Math.max(1, closedMats.length)
+    )
   );
   closedBooksInst.userData.dynamic = true;
   closedBooksInst.castShadow = true;

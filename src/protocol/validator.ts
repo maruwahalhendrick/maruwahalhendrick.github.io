@@ -16,7 +16,14 @@ const isRec = (v: unknown): v is Record<string, unknown> => typeof v === 'object
 const str = (v: unknown, max = 600): string | null => (typeof v === 'string' && v.trim() ? v.trim().slice(0, max) : null);
 const num = (v: unknown): number | null => (typeof v === 'number' && Number.isFinite(v) ? v : null);
 const tone = (v: unknown): ProtocolTone | undefined => (typeof v === 'string' && TONES.has(v as ProtocolTone) ? (v as ProtocolTone) : undefined);
-const safeUrl = (v: unknown): string | null => { const s = str(v, 500); return s && /^(https?:\/\/|\.?\/)/.test(s) ? s : null; };
+const safeUrl = (v: unknown): string | null => {
+  const s = str(v, 500);
+  return s && (/^https:\/\//.test(s) || /^\.\/(?!\/)/.test(s)) ? s : null;
+};
+const safeGithubHandle = (v: unknown): string | undefined => {
+  const s = str(v, 60)?.replace(/^@+/, '');
+  return s && /^[a-zA-Z0-9-]{1,39}$/.test(s) ? s : undefined;
+};
 
 function bi(v: unknown, field: string, errs: string[], max = 800): ProtocolBilingual | null {
   if (typeof v === 'string') { const s = str(v, max); if (!s) { errs.push(`${field}: empty`); return null; } return { en: s, id: s }; }
@@ -197,14 +204,14 @@ export function validateAtelierManifest(raw: unknown): { valid: boolean; manifes
     ? raw.notebooks.flatMap((nb, i) => {
         if (!isRec(nb)) return [];
         const nTitle = bi(nb.title, `notebooks[${i}].title`, errors, 120);
-        const nbPath = str(nb.path, 300);
+        const nbPath = str(nb.path, 300)?.replace(/^\/+/, '');
         const rt = str(nb.runtime, 16);
-        if (!nTitle || !nbPath) return [];
+        if (!nTitle || !nbPath || nbPath.includes('..') || /^\/\//.test(nbPath)) return [];
         return [{
           id: str(nb.id, 64) ?? `${slug}-nb-${i + 1}`,
           title: nTitle,
           description: nb.description ? bi(nb.description, `notebooks[${i}].description`, errors, 400) ?? undefined : undefined,
-          path: nbPath.replace(/^\/+/, ''),
+          path: nbPath,
           branch: str(nb.branch, 48) ?? undefined,
           runtime: (rt && RUNTIMES.has(rt) ? rt : 'both') as ProtocolNotebook['runtime'],
           gpu: str(nb.gpu, 60) ?? undefined,
@@ -236,7 +243,7 @@ export function validateAtelierManifest(raw: unknown): { valid: boolean; manifes
         if (!isRec(c)) return [];
         const name = str(c.name, 80);
         if (!name) return [];
-        const gh = str(c.github, 60) ?? undefined;
+        const gh = safeGithubHandle(c.github);
         return [{
           name,
           github: gh,

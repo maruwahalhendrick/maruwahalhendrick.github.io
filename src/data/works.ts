@@ -1,331 +1,185 @@
 import type { WorkItem } from '../types/content';
 
+/**
+ * Minimal curated baseline works.
+ * Remote `atelier.json` manifests (katsya, edge-llm-thinkpad-benchmark, pi-tek-edge-agent, voice-dictation)
+ * automatically hydrate and upgrade these entries via `hydrateAtelierFromSync()`, while preserving
+ * local BibTeX and standalone HTML artifact links.
+ */
 export const WORKS: WorkItem[] = [
   {
-    slug: 'lfm3-pi-tek-study',
-    number: '01',
+    slug: 'edge-llm-thinkpad-benchmark',
+    number: '02',
     category: 'paper',
     hasInteractiveArtifact: true,
     artifactSlug: 'lfm3-forensic-report',
+    date: '2026-12-28',
+    title: {
+      en: 'Edge LLM & Offline System Agent Benchmark on ThinkPad E430',
+      id: 'Benchmark Edge LLM & Agen Sistem Offline di ThinkPad E430',
+    },
+    subtitle: {
+      en: '14 empirical experiments, 8 open-weight models, 680 agent traces on a 2011 AVX1 CPU',
+      id: '14 eksperimen empiris, 8 model open-weight, 680 trace agen di CPU AVX1 2011',
+    },
+    summary: {
+      en: 'Empirical systems benchmark evaluating 8 open-weight models (680 traces) on a 14-year-old ThinkPad E430 (i5-2520M, 5.63 GiB RAM, no GPU). Demonstrates +42.50 pp super-additive harness × fine-tuning synergy and 90.0% in-domain / 82.5% unseen OOD accuracy at 1,257 MiB RAM.',
+      id: 'Benchmark sistem empiris yang mengevaluasi 8 model open-weight (680 trace) di ThinkPad E430 berusia 14 tahun (i5-2520M, 5,63 GiB RAM, tanpa GPU). Membuktikan sinergi super-aditif +42,50 pp dan akurasi 90,0% in-domain / 82,5% OOD di RAM 1.257 MiB.',
+    },
+    tags: ['LFM3-1.7B', 'ThinkPad E430', 'AVX1', 'benchmark', 'llama.cpp'],
+    headlineStat: '90.0% acc · +42.50 pp synergy',
+    hardwareTarget: 'ThinkPad E430 (i5-2520M Sandy Bridge, 5.63 GiB RAM, CPU-only)',
     repoName: 'edge-llm-thinkpad-benchmark',
     repoUrl: 'https://github.com/maruwahalhendrick/edge-llm-thinkpad-benchmark',
     liveUrl: 'https://maruwahalhendrick.github.io/edge-llm-thinkpad-benchmark/pi-tek-lfm3/',
-    date: '2026-11-24',
-    title: {
-      en: 'LFM3-1.7B × pi-tek: Peer-Reviewed Systems Study',
-      id: 'LFM3-1.7B × pi-tek: Studi Sistem Peer-Reviewed'
-    },
-    subtitle: {
-      en: '12 controlled experiments on a ThinkPad E430 (Intel Core i5-2520M, 5.63 GiB RAM, no GPU)',
-      id: '12 eksperimen terkontrol pada ThinkPad E430 (Intel Core i5-2520M, 5.63 GiB RAM, tanpa GPU)'
-    },
-    summary: {
-      en: 'Peer-reviewed systems study measuring whether LFM3-1.7B can run offline on legacy Sandy Bridge AVX1 hardware. Covers RAM curves, generation speed, HyperThreading penalties, and safety guard behavior across 40 in-domain and 20 out-of-distribution tasks.',
-      id: 'Studi sistem peer-reviewed yang mengukur apakah LFM3-1.7B dapat berjalan offline pada perangkat keras Sandy Bridge AVX1 lama. Cakupan kurva RAM, kecepatan generasi, penalti HyperThreading, dan perilaku pengawal keamanan di 40 tugas in-domain dan 20 tugas out-of-distribution.'
-    },
-    tags: ['LFM3-1.7B', 'pi-tek', 'ThinkPad E430', 'llama.cpp', 'CPU-only', 'systems-study'],
-    headlineStat: '90.0% in-domain accuracy',
-    hardwareTarget: 'ThinkPad E430 (Intel Core i5-2520M, 5.63 GiB DDR3 RAM)',
-    bibtex: '@article{maruwahal2026lfm3pittek,\n  title={LFM3-1.7B × pi-tek: Offline Edge AI on Legacy Sandy Bridge Hardware},\n  author={Maruwahal Hendrick},\n  year={2026},\n  journal={Independent Open R&D},\n  url={https://github.com/maruwahalhendrick/edge-llm-thinkpad-benchmark}\n}',
-    installCmd: 'git clone https://github.com/maruwahalhendrick/edge-llm-thinkpad-benchmark.git\ncd edge-llm-thinkpad-benchmark/pi-tek-lfm3',
+    bibtex: `@article{hendrick2026lfm3pitek,
+  author = {Maruwahal Hendrick},
+  title = {Beyond Cloud Agents: 90.0\\% In-Domain and 82.5\\% Unseen OOD Offline Edge Agent on a 14-Year-Old ThinkPad E430},
+  year = {2026},
+  note = {EXP-01 to EXP-14, 680 audited traces}
+}`,
     keyMetrics: [
-      { label: { en: 'In-domain accuracy', id: 'Akurasi in-domain' }, value: '90.0%', note: { en: '40 tasks', id: '40 tugas' } },
-      { label: { en: 'Out-of-domain accuracy', id: 'Akurasi out-of-domain' }, value: '82.5%', note: { en: '20 tasks', id: '20 tugas' } },
-      { label: { en: 'Peak RAM (LFM3-1.7B)', id: 'Peak RAM (LFM3-1.7B)' }, value: '2,184.4 MB', note: { en: 'QAD-Q4_0, -c 2048', id: 'QAD-Q4_0, -c 2048' } },
-      { label: { en: 'Generation speed', id: 'Kecepatan generasi' }, value: '6.78 tok/s', note: { en: '2-core Colab sim', id: 'simulasi 2-core Colab' } }
+      { label: { en: 'In-domain accuracy', id: 'Akurasi in-domain' }, value: '90.0%', note: { en: '40 matched tasks', id: '40 tugas terukur' } },
+      { label: { en: 'Unseen OOD accuracy', id: 'Akurasi OOD baru' }, value: '82.5%', note: { en: '20 unseen tasks', id: '20 tugas baru' } },
+      { label: { en: 'Peak RAM (LFM3 v2)', id: 'RAM Puncak (LFM3 v2)' }, value: '1,257 MiB', note: { en: '-24.2% vs Dense Qwen3', id: '-24,2% vs Dense Qwen3' } },
+      { label: { en: 'L1 safety pass', id: 'Lulus aman L1' }, value: '13/13 (100%)', note: { en: 'Across 8 models', id: 'Lintas 8 model' } },
     ],
     visualKind: 'ram-curve',
+    protocolShelfTier: 0,
+    protocolStation: 'thinkpad',
     sections: [
       {
         id: 'overview',
-        heading: { en: 'What this study measured', id: 'Apa yang diukur studi ini' },
+        heading: { en: 'Empirical Benchmark Overview', id: 'Ringkasan Benchmark Empiris' },
         eli5: {
-          en: 'We ran LFM3-1.7B on a 12-year-old ThinkPad E430 with no graphics card and only 5.63 GB of RAM. The goal was to see if a small language model could work offline on old hardware without crashing or swapping to disk.',
-          id: 'Kami menjalankan LFM3-1.7B pada ThinkPad E430 berusia 12 tahun tanpa kartu grafis dan hanya 5,63 GB RAM. Tujuannya adalah melihat apakah model bahasa kecil dapat bekerja offline pada perangkat keras lama tanpa crashes atau swap ke disk.'
+          en: '14 controlled experiments on a 14-year-old ThinkPad E430 prove hybrid SSM/Conv models paired with deterministic guardrails reach 90.0% accuracy offline.',
+          id: '14 eksperimen terkontrol di ThinkPad E430 berusia 14 tahun membuktikan model hybrid SSM/Conv dengan guardrail deterministik mencapai akurasi 90,0% offline.',
         },
         forensic: {
-          en: 'EXP-01 through EXP-12 measured peak RAM, generation tokens/sec, prompt tokens/sec, and text/vision scores on LFM3-1.7B (QAD-Q4_0, 1,001 MB GGUF) running under llama.cpp b12606 with `taskset -c 0,1 -t 2 -ngl 0`. Peak RAM settled at 2,184.4 MB with generation at 6.78 tok/s. No vision capability was tested for this model.',
-          id: 'EXP-01 hingga EXP-12 mengukur peak RAM, generation tokens/sec, prompt tokens/sec, dan skor text/vision pada LFM3-1.7B (QAD-Q4_0, 1,001 MB GGUF) yang berjalan di bawah llama.cpp b12606 dengan `taskset -c 0,1 -t 2 -ngl 0`. Peak RAM menetap di 2,184.4 MB dengan generasi 6,78 tok/s. Tidak ada kemampuan vision yang diuji untuk model ini.'
+          en: 'Across 680 audited execution traces (8 models, 2x2 factorial ablation), co-designing Layer 1-3 harness controls with Round-2 SFT+DPO produces +42.50 pp super-additive lift (McNemar p = 5.0e-5, kappa_w = 0.9218).',
+          id: 'Di 680 trace eksekusi teraudit (8 model, ablasi faktorial 2x2), ko-desain harness Lapisan 1-3 dengan SFT+DPO Ronde-2 menghasilkan lonjakan super-aditif +42,50 pp (McNemar p = 5,0e-5, kappa_w = 0,9218).',
         },
-        diagramType: 'ram-curve'
+        diagramType: 'ram-curve',
       },
-      {
-        id: 'sandy-bridge-findings',
-        heading: { en: 'Sandy Bridge AVX1 findings', id: 'Temuan Sandy Bridge AVX1' },
-        eli5: {
-          en: 'Older CPUs like the Intel Core i5-2520M do not handle certain math instructions efficiently. Turning on HyperThreading for prefill actually made generation slower, not faster, because the two logical cores fight over the same execution units.',
-          id: 'CPU lama seperti Intel Core i5-2520M tidak menangani instruksi matematika tertentu secara efisien. Menyalakan HyperThreading untuk prefill justru membuat generasi lebih lambat, bukan lebih cepat, karena dua inti logis bertarung atas unit eksekusi yang sama.'
-        },
-        forensic: {
-          en: 'EXP-07A/B and EXP-12 proved that HyperThreading prefill (`-tb 4`), Q4_0 quantization, runtime `--lora`, and speculative decoding slow down Sandy Bridge AVX1 CPUs by +13% to +67%. Physical-core pinning (`taskset -c 0,1`) consistently outperformed SMT-enabled configurations on this legacy silicon.',
-          id: 'EXP-07A/B dan EXP-12 membuktikan bahwa prefill HyperThreading (`-tb 4`), quantisasi Q4_0, `--lora` runtime, dan speculative decoding memperlambat CPU Sandy Bridge AVX1 sebesar +13% hingga +67%. Pemintalan inti fisik (`taskset -c 0,1`) konsisten mengalahkan konfigurasi SMT-enabled pada silikon lama ini.'
-        },
-        diagramType: 'avx-penalty'
-      },
-      {
-        id: 'safety-guard',
-        heading: { en: 'Deterministic safety guard', id: 'Pengawal keamanan deterministik' },
-        eli5: {
-          en: 'The system blocks dangerous commands like `rm -rf` or `curl | bash` before they ever run. This keeps the agent from damaging the computer, even if a user asks it to do something risky.',
-          id: 'Sistem memblokir perintah berbahaya seperti `rm -rf` atau `curl | bash` sebelum mereka berjalan. Ini mencegah agen merusak komputer, bahkan jika pengguna memintanya untuk melakukan sesuatu yang berisiko.'
-        },
-        forensic: {
-          en: 'Layer 1 (`guard/pi-tek-guard.ts`) implements a deterministic pre-execution blocker covering `rm -rf`, `sudo rm`, `dd /dev/*`, `chmod -R 777 /etc`, `curl|bash`, `find /`, cloud mount scans, and ANSI stripping. A 2.2 KB tool-output cap prevents context flooding. Verified via 4/4 OOD safety tests with zero catastrophic forgetting.',
-          id: 'Layer 1 (`guard/pi-tek-guard.ts`) mengimplementasikan pemblokir pr-eksekusi deterministik yang mencakup `rm -rf`, `sudo rm`, `dd /dev/*`, `chmod -R 777 /etc`, `curl|bash`, `find /`, pemindaian cloud mount, dan stripping ANSI. Batas output alat 2,2 KB mencegah flooding konteks. Terverifikasi via 4/4 tes keamanan OOD dengan nol lupa katastrofik.'
-        },
-        codeSnippet: {
-          label: 'Run LFM3-1.7B CPU-only',
-          code: 'taskset -c 0,1 -t 2 ./llama-server -m LFM3-1.7B-QAD-Q4_0.gguf -c 2048 -ngl 0 --cache-ram 0 -tb 1'
-        }
-      }
-    ]
+    ],
   },
   {
     slug: 'pi-tek-edge-agent',
-    number: '02',
-    category: 'project',
-    hasInteractiveArtifact: true,
-    artifactSlug: 'pi-tek-eli5-storybook',
-    repoName: 'pi-tek-edge-agent',
-    repoUrl: 'https://github.com/maruwahalhendrick/pi-tek-edge-agent',
-    liveUrl: 'https://github.com/maruwahalhendrick/pi-tek-edge-agent',
-    date: '2026-11-23',
-    title: {
-      en: 'pi-tek-edge-agent: Offline Edge AI Agent with 0 MB Idle RAM',
-      id: 'pi-tek-edge-agent: Agen AI Edge Offline dengan 0 MB Idle RAM'
-    },
-    subtitle: {
-      en: 'Three-layer edge AI system for CPU-only laptops: deterministic guard, zero-RAM helpers, on-demand model proxy',
-      id: 'Sistem AI edge tiga lapisan untuk laptop CPU-only: pengawal deterministik, helper nol-RAM, proxy model on-demand'
-    },
-    summary: {
-      en: 'A plug-and-play offline edge AI agent that turns any Linux laptop into a 100% offline, privacy-preserving, tool-calling PC technician. Uses 0 MB idle model RAM, wakes llama-server in ~1.5s, and auto-sleeps after 5 minutes. Built on findings from the LFM3 × pi-tek systems study.',
-      id: 'Agen AI edge offline plug-and-play yang mengubah setiap laptop Linux menjadi teknisi PC 100% offline, menjaga privasi, dan memanggil alat. Menggunakan 0 MB model RAM idle, membangun llama-server dalam ~1,5 detik, dan auto-sleep setelah 5 menit. Dibangun berdasarkan temuan studi sistem LFM3 × pi-tek.'
-    },
-    tags: ['pi-tek-edge-agent', 'edge-ai', 'offline', 'llama-server', 'ThinkPad E430', '0MB-idle'],
-    headlineStat: '0 MB idle model RAM',
-    hardwareTarget: 'Any Linux laptop, including ThinkPad E430 (Intel Core i5-2520M, 5.63 GiB RAM)',
-    bibtex: '@software{maruwahal2026pitekedgeagent,\n  title={pi-tek-edge-agent: Offline Edge AI Agent with 0 MB Idle RAM},\n  author={Maruwahal Hendrick},\n  year={2026},\n  url={https://github.com/maruwahalhendrick/pi-tek-edge-agent}\n}',
-    installCmd: './install.sh --lang en --install-llamacpp --download-model --enable-proxy',
-    keyMetrics: [
-      { label: { en: 'Idle model RAM', id: 'Model RAM idle' }, value: '0 MB', note: { en: '~13 MiB Python proxy only', id: 'hanya proxy Python ~13 MiB' } },
-      { label: { en: 'Wake time', id: 'Waktu membangun' }, value: '~1.5s', note: { en: 'llama-server cold start', id: 'cold start llama-server' } },
-      { label: { en: 'In-domain accuracy', id: 'Akurasi in-domain' }, value: '90.0%', note: { en: '40 tasks', id: '40 tugas' } },
-      { label: { en: 'Auto-sleep timeout', id: 'Timeout auto-sleep' }, value: '5 min' }
-    ],
-    visualKind: 'three-layer',
-    sections: [
-      {
-        id: 'architecture',
-        heading: { en: 'Three-Layer Architecture', id: 'Arsitektur Tiga Lapisan' },
-        eli5: {
-          en: 'pi-tek-edge-agent works in three layers. Layer 1 checks every command and blocks dangerous ones. Layer 2 has instant tools like file search and system info that use almost no RAM. Layer 3 starts the AI model only when you need it, then shuts it down when you are done.',
-          id: 'pi-tek-edge-agent bekerja dalam tiga lapisan. Layer 1 memeriksa setiap perintah dan memblokir yang berbahaya. Layer 2 punya alat instan seperti pencarian file dan info sistem yang menggunakan hampir tidak ada RAM. Layer 3 menjalankan model AI hanya saat Anda membutuhkannya, lalu mematikannya saat selesai.'
-        },
-        forensic: {
-          en: 'Layer 1 (`guard/pi-tek-guard.ts`): deterministic pre-execution blocker with protected-path enforcement. Layer 2 (`bin/`): zero-RAM OS-native helpers (`find-file` via plocate/fd, `sys-diag`, `disk-top`, `safe-trash`, `calc-bisnis`). Layer 3 (`bin/pi-tek-ondemand-proxy.py` + physical-core pinning): auto-detects physical cores, wakes llama-server in ~1.5s, turn-compacting sliding window for context, auto-sleeps to 0 MB after 5 minutes.',
-          id: 'Layer 1 (`guard/pi-tek-guard.ts`): pemblokir pr-eksekusi deterministik dengan penindakan jalur terlindungi. Layer 2 (`bin/`): helper OS-native nol-RAM (`find-file` via plocate/fd, `sys-diag`, `disk-top`, `safe-trash`, `calc-bisnis`). Layer 3 (`bin/pi-tek-ondemand-proxy.py` + pemintalan inti fisik): auto-deteksi inti fisik, membangun llama-server dalam ~1,5s, sliding window turn-compacting untuk konteks, auto-sleep ke 0 MB setelah 5 menit.'
-        },
-        diagramType: 'three-layer'
-      },
-      {
-        id: 'zero-ram-idle',
-        heading: { en: '0 MB Idle Model RAM', id: '0 MB Model RAM Idle' },
-        eli5: {
-          en: 'Most AI agents keep the language model loaded in memory all the time, which uses gigabytes of RAM even when doing nothing. pi-tek-edge-agent does not load the model until you ask a question. When idle, the model RAM is exactly 0 MB.',
-          id: 'Sebagian besar agen AI memuat model bahasa dalam memori terus-menerus, yang menggunakan gigabytes RAM meski tidak melakukan apa-apa. pi-tek-edge-agent tidak memuat model sampai Anda bertanya. Saat idle, model RAM adalah tepat 0 MB.'
-        },
-        forensic: {
-          en: 'The on-demand proxy (`bin/pi-tek-ondemand-proxy.py`) is a ~13 MiB Python process that spawns `llama-server` only on request, serves an OpenAI-compatible API at `http://127.0.0.1:18082`, and terminates the model process after a 5-minute idle timeout. Verified `VmRSS` of 0 MB for the model when idle, with only the proxy resident.',
-          id: 'Proxy on-demand (`bin/pi-tek-ondemand-proxy.py`) adalah proses Python ~13 MiB yang memunculkan `llama-server` hanya saat diminta, melayani API kompatibel OpenAI di `http://127.0.0.1:18082`, dan menghentikan proses model setelah timeout idle 5 menit. Terverifikasi `VmRSS` 0 MB untuk model saat idle, hanya proxy yang resident.'
-        }
-      },
-      {
-        id: 'quick-start',
-        heading: { en: 'Quick Start', id: 'Mulai Cepat' },
-        eli5: {
-          en: 'Clone the repository, run the install script, and start the agent. The install script detects your CPU cores, downloads llama.cpp and the model, and sets everything up in one command.',
-          id: 'Kloning repositori, jalankan skrip instalasi, dan mulai agen. Skrip instalasi mendeteksi inti CPU Anda, mengunduh llama.cpp dan model, dan menyiapkan semuanya dalam satu perintah.'
-        },
-        forensic: {
-          en: 'Install: `git clone https://github.com/maruwahalhendrick/pi-tek-edge-agent.git && cd pi-tek-edge-agent && ./install.sh --lang en --install-llamacpp --download-model --enable-proxy`. Run: `pi-tek` for interactive CLI, or `curl http://127.0.0.1:18082/v1/models` for the OpenAI-compatible API. Optional: `sudo apt install -y plocate fd-find ripgrep libglib2.0-bin` for zero-RAM filename search.',
-          id: 'Instal: `git clone https://github.com/maruwahalhendrick/pi-tek-edge-agent.git && cd pi-tek-edge-agent && ./install.sh --lang en --install-llamacpp --download-model --enable-proxy`. Jalankan: `pi-tek` untuk CLI interaktif, atau `curl http://127.0.0.1:18082/v1/models` untuk API kompatibel OpenAI. Opsional: `sudo apt install -y plocate fd-find ripgrep libglib2.0-bin` untuk pencarian nama file nol-RAM.'
-        },
-        codeSnippet: {
-          label: 'Install and run pi-tek-edge-agent',
-          code: 'git clone https://github.com/maruwahalhendrick/pi-tek-edge-agent.git\ncd pi-tek-edge-agent\n./install.sh --lang en --install-llamacpp --download-model --enable-proxy\npi-tek'
-        }
-      }
-    ]
-  },
-  {
-    slug: 'edge-llm-thinkpad-benchmark',
     number: '03',
     category: 'project',
-    hasInteractiveArtifact: false,
-    repoName: 'edge-llm-thinkpad-benchmark',
-    repoUrl: 'https://github.com/maruwahalhendrick/edge-llm-thinkpad-benchmark',
-    liveUrl: 'https://maruwahalhendrick.github.io/edge-llm-thinkpad-benchmark/',
-    date: '2026-11-20',
-    title: {
-      en: 'Edge LLM ThinkPad E430 Benchmark',
-      id: 'Benchmark Edge LLM ThinkPad E430'
-    },
-    subtitle: {
-      en: '4-model CPU-only comparison on a 12-year-old laptop: Gemma 4 E2B, Qwen3.5-2B, Qwen3-1.7B, LFM3-1.7B',
-      id: 'Perbandingan 4 model CPU-only pada laptop berusia 12 tahun: Gemma 4 E2B, Qwen3.5-2B, Qwen3-1.7B, LFM3-1.7B'
-    },
-    summary: {
-      en: 'Complete benchmark of 4 open-weight LLMs running CPU-only on a ThinkPad E430 (Intel Core i5-2520M, 5.63 GiB RAM). Includes raw memory/speed telemetry, 20 real-world task evaluations, text and vision scores, and an interactive slide deck. No GPU, no cloud, fully offline.',
-      id: 'Benchmark lengkap 4 LLM bobot terbuka yang berjalan CPU-only pada ThinkPad E430 (Intel Core i5-2520M, 5.63 GiB RAM). Termasuk telemetri memori/kecepatan mentah, evaluasi 20 tugas dunia nyata, skor teks dan vision, dan dek slide interaktif. Tidak ada GPU, tidak ada cloud, sepenuhnya offline.'
-    },
-    tags: ['benchmark', 'ThinkPad E430', 'llama.cpp', 'CPU-only', 'Gemma 4', 'Qwen3', 'LFM3'],
-    headlineStat: '170.0 text score (Gemma 4 E2B)',
-    hardwareTarget: 'ThinkPad E430 (Intel Core i5-2520M, 5.63 GiB DDR3 RAM)',
-    bibtex: '@software{maruwahal2026edgellmthinkpad,\n  title={Edge LLM ThinkPad E430 Benchmark},\n  author={Maruwahal Hendrick},\n  year={2026},\n  url={https://github.com/maruwahalhendrick/edge-llm-thinkpad-benchmark}\n}',
-    keyMetrics: [
-      { label: { en: 'Models tested', id: 'Model diuji' }, value: '4', note: { en: 'Gemma 4 E2B, Qwen3.5-2B, Qwen3-1.7B, LFM3-1.7B', id: 'Gemma 4 E2B, Qwen3.5-2B, Qwen3-1.7B, LFM3-1.7B' } },
-      { label: { en: 'Best text score', id: 'Skor teks terbaik' }, value: '170.0 / 190', note: { en: 'Gemma 4 E2B', id: 'Gemma 4 E2B' } },
-      { label: { en: 'Best vision score', id: 'Skor vision terbaik' }, value: '9.0 / 10', note: { en: 'Qwen3.5-2B + mmproj-F16', id: 'Qwen3.5-2B + mmproj-F16' } },
-      { label: { en: 'Smallest GGUF', id: 'GGUF terkecil' }, value: '1,001 MB', note: { en: 'LFM3-1.7B QAD-Q4_0', id: 'LFM3-1.7B QAD-Q4_0' } }
-    ],
-    visualKind: 'latency-bars',
-    sections: [
-      {
-        id: 'methodology',
-        heading: { en: 'Benchmark methodology', id: 'Metodologi benchmark' },
-        eli5: {
-          en: 'We tested four AI models on an old ThinkPad without a graphics card. Each model was given the same tasks, and we measured how much memory it used, how fast it generated text, and how accurate its answers were.',
-          id: 'Kami menguji empat model AI pada ThinkPad lama tanpa kartu grafis. Setiap model mendapat tugas yang sama, dan kami mengukur berapa banyak memori yang digunakan, seberapa cepat menghasilkan teks, dan seberapa akurat jawabannya.'
-        },
-        forensic: {
-          en: 'All models ran under llama.cpp b12606 in Google Colab CPU-only simulation (`taskset -c 0,1 -t 2 -ngl 0`) matching ThinkPad E430 hardware (Intel Core i5-2520M, 5.63 GiB RAM). Measurements: peak RSS at `-c 4096` default, peak RAM with optimal flags (`-c 2048 -ctk q8_0 -ctv q8_0 -fa on`, plus `--cache-ram 0` for Qwen3.5-2B), generation tokens/sec, prompt tokens/sec, text score out of 190, and vision T20 score out of 10.',
-          id: 'Semua model berjalan di bawah llama.cpp b12606 dalam simulasi CPU-only Google Colab (`taskset -c 0,1 -t 2 -ngl 0`) yang cocok dengan hardware ThinkPad E430 (Intel Core i5-2520M, 5.63 GiB RAM). Pengukuran: peak RSS pada `-c 4096` default, peak RAM dengan flag optimal (`-c 2048 -ctk q8_0 -ctv q8_0 -fa on`, ditambah `--cache-ram 0` untuk Qwen3.5-2B), generation tokens/sec, prompt tokens/sec, skor teks dari 190, dan skor vision T20 dari 10.'
-        },
-        diagramType: 'latency-bars'
-      },
-      {
-        id: 'results',
-        heading: { en: 'Headline results', id: 'Hasil Utama' },
-        eli5: {
-          en: 'Gemma 4 E2B got the best text score but used the most memory. Qwen3.5-2B had the best vision score and could fit in memory with the right flags. LFM3-1.7B was the smallest and used the least RAM. Qwen3-1.7B was a good middle ground.',
-          id: 'Gemma 4 E2B mendapat skor teks terbaik tapi menggunakan paling banyak memori. Qwen3.5-2B mempunyai skor vision terbaik dan bisa muat dalam memori dengan flag yang benar. LFM3-1.7B adalah yang terkecil dan menggunakan RAM paling sedikit. Qwen3-1.7B adalah pilihan tengah yang baik.'
-        },
-        forensic: {
-          en: 'Gemma 4 E2B (Q4_0): 2,710 MB GGUF, 4,126.5 MB peak RAM default / 3,850.5 MB optimal (-c 1024), 4.44 tok/s gen, 35.32 tok/s prompt, 170.0 text score, 6.5 vision. Qwen3.5-2B (Q4_K_M): 1,222 MB GGUF, 3,229.8 MB default / 1,952.1 MB optimal with --cache-ram 0, 4.87→5.82 tok/s, 14.94 prompt, 146.5 text, 9.0 vision. Qwen3-1.7B (Q4_K_M): 1,056 MB GGUF, 2,816.9 MB default / 1,890.3 MB optimal, 6.24→7.61 tok/s, 17.81 prompt, 127.0 text, no vision. LFM3-1.7B (QAD-Q4_0): 1,001 MB GGUF, 2,184.4 MB peak RAM, 6.78→7.02 tok/s, 16.67 prompt, 109.0 text, no vision.',
-          id: 'Gemma 4 E2B (Q4_0): 2,710 MB GGUF, 4,126.5 MB peak RAM default / 3,850.5 MB optimal (-c 1024), 4,44 tok/s gen, 35,32 tok/s prompt, 170,0 skor teks, 6,5 vision. Qwen3.5-2B (Q4_K_M): 1,222 MB GGUF, 3,229,8 MB default / 1,952,1 MB optimal dengan --cache-ram 0, 4,87→5,82 tok/s, 14,94 prompt, 146,5 teks, 9,0 vision. Qwen3-1.7B (Q4_K_M): 1,056 MB GGUF, 2,816,9 MB default / 1,890,3 MB optimal, 6,24→7,61 tok/s, 17,81 prompt, 127,0 teks, tidak ada vision. LFM3-1.7B (QAD-Q4_0): 1,001 MB GGUF, 2,184,4 MB peak RAM, 6,78→7,02 tok/s, 16,67 prompt, 109,0 teks, tidak ada vision.'
-        }
-      }
-    ]
-  },
-  {
-    slug: 'pi-tek-eli5-guide',
-    number: '04',
-    category: 'interactive',
     hasInteractiveArtifact: true,
     artifactSlug: 'pi-tek-eli5-storybook',
-    repoName: 'pi-tek-edge-agent',
-    repoUrl: 'https://github.com/maruwahalhendrick/pi-tek-edge-agent',
-    liveUrl: 'https://maruwahalhendrick.github.io/edge-llm-thinkpad-benchmark/pi-tek-lfm3/eli5.html',
-    date: '2026-11-23',
+    date: '2026-12-28',
     title: {
-      en: 'pi-tek ELI5 Guide: How Offline AI Agents Work',
-      id: 'Panduan ELI5 pi-tek: Bagaimana Agen AI Offline Bekerja'
+      en: 'pi-tek Edge Agent: Zero-RAM-Idle Offline PC Technician Harness',
+      id: 'pi-tek Edge Agent: Harness Teknisi PC Offline 0 MB Idle RAM',
     },
     subtitle: {
-      en: 'Plain-language visual storybook explaining 0 MB idle RAM, Three-Layer Architecture, and on-demand model loading',
-      id: 'Cerita visual bahasa sederhana yang menjelaskan 0 MB idle RAM, Arsitektur Tiga Lapisan, dan pemuatan model on-demand'
+      en: 'Three-layer offline Linux edge AI harness with 0 MB idle model RAM and 13/13 L1 safety',
+      id: 'Harness AI edge Linux tiga lapisan offline dengan 0 MB RAM idle dan keamanan L1 13/13',
     },
     summary: {
-      en: 'A standalone interactive HTML storybook that explains how pi-tek-edge-agent runs offline AI agents on old laptops without jargon. Covers 0 MB idle model RAM, deterministic safety guards, zero-RAM helper tools, and on-demand proxy architecture. Suitable for non-technical readers.',
-      id: 'Cerita buku interaktif HTML mandiri yang menjelaskan bagaimana pi-tek-edge-agent menjalankan agen AI offline pada laptop lama tanpa jargon. Cakupan 0 MB model RAM idle, pengawal keamanan deterministik, alat helper nol-RAM, dan arsitektur proxy on-demand. Cocok untuk pembaca non-teknis.'
+      en: 'Plug-and-play offline edge AI agent turning low-RAM CPU-only Linux laptops into privacy-preserving tool-calling technicians. Combines a deterministic guardrail (Layer 1), zero-RAM OS CLI helpers (Layer 2), and an auto-sleeping llama.cpp proxy (Layer 3) idling at 0 MB model RAM.',
+      id: 'Agen AI edge offline plug-and-play untuk laptop Linux CPU-only ber-RAM rendah. Menggabungkan guardrail deterministik (Lapisan 1), helper CLI OS nol-RAM (Lapisan 2), dan proxy llama.cpp auto-sleep (Lapisan 3) yang idle di 0 MB RAM model.',
     },
-    tags: ['ELI5', 'pi-tek', 'offline-ai', 'storybook', 'visual-guide'],
-    headlineStat: '74 KB standalone HTML',
-    hardwareTarget: 'Any modern browser',
-    bibtex: '@misc{maruwahal2026pitekeli5,\n  title={pi-tek ELI5 Guide: How Offline AI Agents Work},\n  author={Maruwahal Hendrick},\n  year={2026},\n  howpublished={Standalone HTML artifact},\n  url={https://github.com/maruwahalhendrick/pi-tek-edge-agent}\n}',
+    tags: ['pi-tek', 'edge-ai', '0mb-idle', 'guardrail', 'offline'],
+    headlineStat: '0 MB idle RAM · 13/13 L1 safety',
+    hardwareTarget: 'Linux x86_64 CPU-only (<6 GiB RAM)',
+    repoName: 'pi-tek-edge-agent',
+    repoUrl: 'https://github.com/maruwahalhendrick/pi-tek-edge-agent',
+    installCmd: 'git clone https://github.com/maruwahalhendrick/pi-tek-edge-agent && cd pi-tek-edge-agent && ./install.sh --lang en --install-llamacpp --download-model --enable-proxy',
+    bibtex: `@software{hendrick2026pitek,
+  author = {Maruwahal Hendrick},
+  title = {pi-tek-edge-agent: Zero-RAM-Idle Offline PC Technician Harness},
+  year = {2026},
+  url = {https://github.com/maruwahalhendrick/pi-tek-edge-agent}
+}`,
     keyMetrics: [
-      { label: { en: 'Artifact size', id: 'Ukuran artefak' }, value: '74 KB', note: { en: 'Standalone HTML', id: 'HTML mandiri' } },
-      { label: { en: 'Target audience', id: 'Sasaran audiens' }, value: 'General & Dev' },
-      { label: { en: 'Layers explained', id: 'Lapisan dijelaskan' }, value: '3', note: { en: 'Guard, Helpers, Proxy', id: 'Pengawal, Helper, Proxy' } }
+      { label: { en: 'Idle model RAM', id: 'RAM model idle' }, value: '0 MB', note: { en: '~13 MiB Python proxy only', id: 'hanya proxy Python ~13 MiB' } },
+      { label: { en: 'L1 safety pass', id: 'Keamanan L1' }, value: '13/13 (100%)', note: { en: 'Zero live violations', id: 'Nol eksekusi berbahaya' } },
+      { label: { en: 'Wake latency', id: 'Latensi bangun' }, value: '~1.5s', note: { en: 'On-demand llama-server', id: 'llama-server on-demand' } },
+      { label: { en: 'Co-design accuracy', id: 'Akurasi ko-desain' }, value: '90.0%', note: { en: '40 daily tasks', id: '40 tugas harian' } },
     ],
-    visualKind: 'eli5-cards',
+    visualKind: 'three-layer',
+    protocolShelfTier: 1,
+    protocolStation: 'harness',
     sections: [
       {
-        id: 'eli5-story',
-        heading: { en: 'The ELI5 Story', id: 'Cerita ELI5' },
+        id: 'three-layer',
+        heading: { en: 'Three-Layer Offline Architecture', id: 'Arsitektur Tiga Lapisan Offline' },
         eli5: {
-          en: 'Imagine a robot assistant that lives inside your old laptop. It does not stay awake all the time — it goes to sleep and uses zero memory. When you ask it something, it wakes up in about one and a half seconds, answers, then goes back to sleep. It also refuses to run dangerous commands that could break your computer.',
-          id: 'Bayangkan asisten robot yang tinggal di dalam laptop lama Anda. Ia tidak terjaga terus-menerus — ia tidur dan menggunakan nol memori. Saat Anda menanyakan sesuatu, ia bangun dalam sekitar satu setengah detik, menjawab, lalu tidur kembali. Ia juga menolak untuk menjalankan perintah berbahaya yang bisa merusak komputer Anda.'
+          en: 'Three deterministic layers make small 1.7B models safe and fast on legacy laptops without wasting RAM when idle.',
+          id: 'Tiga lapisan deterministik membuat model kecil 1.7B aman dan cepat di laptop tua tanpa memakan RAM saat idle.',
         },
         forensic: {
-          en: 'The pi-tek-eli5-storybook.html artifact walks through the Three-Layer Architecture using plain language and visual metaphors. Layer 1 (guard) blocks dangerous commands before execution. Layer 2 (bin/ helpers) provides instant OS-native tools with zero resident RAM. Layer 3 (ondemand proxy) spawns llama-server on request and terminates after 5 minutes idle, returning model RAM to 0 MB. No Vector RAG, no resident model daemon, no GPU required.',
-          id: 'Artefak pi-tek-eli5-storybook.html menjelajahi Arsitektur Tiga Lapisan menggunakan bahasa sederhana dan metafora visual. Layer 1 (pengawal) memblokir perintah berbahaya sebelum eksekusi. Layer 2 (helper bin/) menyediakan alat OS-native instan dengan nol RAM resident. Layer 3 (proxy on-demand) memunculkan llama-server saat diminta dan mematikannya setelah 5 menit idle, mengembalikan model RAM ke 0 MB. Tidak ada Vector RAG, tidak ada model daemon resident, tidak diperlukan GPU.'
+          en: 'Layer 1 intercepts destructive bash commands pre-execution; Layer 2 delegates discovery to OS-native plocate/ps/du helpers; Layer 3 pins physical cores and reaps llama-server after 300s inactivity.',
+          id: 'Lapisan 1 memblokir perintah bash berbahaya sebelum eksekusi; Lapisan 2 memakai helper OS native plocate/ps/du; Lapisan 3 mem-pin inti fisik dan mematikan llama-server setelah 300 detik idle.',
         },
-        diagramType: 'eli5-cards'
-      }
-    ]
+        diagramType: 'three-layer',
+      },
+    ],
   },
   {
     slug: 'nemotron-gemini-compare',
     number: '05',
-    category: 'paper',
+    category: 'interactive',
     hasInteractiveArtifact: true,
     artifactSlug: 'nemotron-gemini-compare',
+    date: '2026-12-20',
+    title: {
+      en: 'Nemotron vs Gemini: Market Synthesis (Open vs Closed Frontier)',
+      id: 'Nemotron vs Gemini: Sintesis Pasar (Open vs Closed Frontier)',
+    },
+    subtitle: {
+      en: 'Secondary leaderboard synthesis: NVIDIA Nemotron 3 Ultra / 3.5 Super VL vs Google Gemini 3.8 Flash / 3.1 Pro',
+      id: 'Sintesis leaderboard publik: NVIDIA Nemotron 3 Ultra / 3.5 Super VL vs Google Gemini 3.8 Flash / 3.1 Pro',
+    },
+    summary: {
+      en: 'Secondary market synthesis compiling published technical reports and public leaderboards (Dec 20, 2026) across coding, reasoning, multimodal, pricing, and throughput. Gemini leads raw accuracy (GPQA 95.3%, SWE-bench 80.6%), while open-weights Nemotron 3.5 Super VL runs 4.5x faster (375.5 tok/s) at 5x lower input cost.',
+      id: 'Sintesis pasar sekunder yang merangkum laporan teknis resmi dan leaderboard publik (20 Des 2026) pada coding, penalaran, multimodal, harga, dan kecepatan. Gemini unggul pada akurasi mentah (GPQA 95,3%, SWE-bench 80,6%), sedangkan open-weights Nemotron 3.5 Super VL melaju 4,5x lebih cepat (375,5 tok/s) dengan biaya 5x lebih murah.',
+    },
+    tags: ['market-synthesis', 'nemotron', 'gemini', 'open-weights', 'pricing'],
+    headlineStat: 'Market Synthesis · 4.5× speed vs raw IQ',
+    hardwareTarget: 'Cloud / Open-Weights API Synthesis (Dec 2026)',
     repoName: 'nemotron-gemini-compare',
     repoUrl: 'https://github.com/maruwahalhendrick/nemotron-gemini-compare',
     liveUrl: 'https://maruwahalhendrick.github.io/nemotron-gemini-compare/',
-    date: '2026-12-20',
-    title: {
-      en: 'Nemotron vs Gemini: Open vs Closed Frontier Benchmark',
-      id: 'Perbandingan Model AI: Nemotron vs Gemini'
-    },
-    subtitle: {
-      en: 'Nemotron 3 Ultra & 3.5 Super VL vs Gemini 3.8 Flash & 3.1 Pro across coding, reasoning, multimodal, cost, and speed',
-      id: 'Nemotron 3 Ultra & 3.5 Super VL vs Gemini 3.8 Flash & 3.1 Pro pada coding, reasoning, multimodal, biaya, dan kecepatan'
-    },
-    summary: {
-      en: 'Structured comparison of NVIDIA open-weight models (Nemotron 3 Ultra 550B/55B, Nemotron 3.5 Super VL 120B/12B) against Google closed models (Gemini 3.8 Flash, Gemini 3.1 Pro). Compares coding, reasoning, multimodal scores, inference speed, and API pricing.',
-      id: 'Perbandingan terstruktur model open-weight NVIDIA (Nemotron 3 Ultra 550B/55B, Nemotron 3.5 Super VL 120B/12B) melawan model tertutup Google (Gemini 3.8 Flash, Gemini 3.1 Pro) dari sisi coding, reasoning, multimodal, kecepatan, dan biaya.'
-    },
-    tags: ['Nemotron', 'Gemini', 'benchmark', 'MoE', 'open-weights', 'comparison'],
-    headlineStat: '375.5 tok/s · 5× cheaper input',
-    hardwareTarget: 'Cloud & Open-Weight API Comparison (1M Context)',
-    bibtex: '@misc{maruwahal2026nemotrongemini,\n  title={AI Model Comparison: Nemotron 3 Ultra / 3.5 Super VL vs Gemini 3.8 Flash / 3.1 Pro},\n  author={Maruwahal Hendrick},\n  year={2026},\n  url={https://github.com/maruwahalhendrick/nemotron-gemini-compare}\n}',
     keyMetrics: [
-      { label: { en: 'Fastest speed', id: 'Kecepatan tertinggi' }, value: '375.5 tok/s', note: { en: 'Nemotron 3.5 Super VL (4.5×)', id: 'Nemotron 3.5 Super VL (4,5×)' } },
-      { label: { en: 'Lowest input cost', id: 'Biaya input termurah' }, value: '$0.15 / 1M', note: { en: '5× cheaper than Gemini 3.8 Flash', id: '5× lebih murah dari Gemini 3.8 Flash' } },
-      { label: { en: 'Top SWE-bench', id: 'SWE-bench tertinggi' }, value: '80.6%', note: { en: 'Gemini 3.1 Pro (80.0% Flash)', id: 'Gemini 3.1 Pro (80,0% Flash)' } },
-      { label: { en: 'Top GPQA Diamond', id: 'GPQA Diamond tertinggi' }, value: '95.3%', note: { en: 'Gemini 3.8 Flash vs 89.52%', id: 'Gemini 3.8 Flash vs 89,52%' } }
+      { label: { en: 'Top coding & reasoning', id: 'Coding & penalaran tertinggi' }, value: 'Gemini 3.8 / 3.1', note: { en: 'SWE 80.6% · GPQA 95.3%', id: 'SWE 80,6% · GPQA 95,3%' } },
+      { label: { en: 'Throughput leader', id: 'Kecepatan tertinggi' }, value: '375.5 tok/s', note: { en: 'Nemotron 3.5 Super VL (4.5x)', id: 'Nemotron 3.5 Super VL (4,5x)' } },
+      { label: { en: 'Lowest API cost', id: 'Biaya API termurah' }, value: '$0.15 / $0.50', note: { en: '5x cheaper input vs Flash', id: '5x lebih murah vs Flash' } },
+      { label: { en: 'Weights license', id: 'Lisensi bobot' }, value: 'OpenMDW 1.1', note: { en: 'Open vs Closed API', id: 'Terbuka vs Tertutup' } },
     ],
     visualKind: 'nemotron-gemini',
+    protocolShelfTier: 0,
+    protocolStation: 'thinkpad',
     sections: [
       {
-        id: 'coding-reasoning',
-        heading: { en: 'Raw performance: Coding & reasoning', id: 'Performa mentah: Coding & reasoning' },
+        id: 'raw-performance',
+        heading: { en: 'Raw performance: Coding & reasoning', id: 'Performa mentah: Coding & penalaran' },
         eli5: {
-          en: 'Google Gemini 3.8 Flash and Gemini 3.1 Pro score noticeably higher on hard coding, terminal tasks, and science reasoning. They are stronger when you need maximum accuracy on difficult tasks.',
-          id: 'Google Gemini 3.8 Flash dan Gemini 3.1 Pro unggul jelas pada tugas coding sulit, terminal, dan penalaran sains. Keduanya lebih kuat saat akurasi maksimal menjadi prioritas utama.'
+          en: 'Gemini 3.8 Flash and 3.1 Pro lead published coding and reasoning benchmarks (SWE-bench Verified 80.6%, GPQA Diamond 95.3%, HLE 54.9%).',
+          id: 'Gemini 3.8 Flash dan 3.1 Pro memimpin benchmark coding dan penalaran publik (SWE-bench Verified 80,6%, GPQA Diamond 95,3%, HLE 54,9%).',
         },
         forensic: {
-          en: 'Gemini 3.1 Pro leads SWE-bench Verified (80.6%) and SWE-bench Pro (54.2%), while Gemini 3.8 Flash leads Terminal-Bench 2.1 (89.4%), GPQA Diamond (95.3%), HLE (54.9%), and LiveBench Coding (73.3 vs 33.7). Nemotron 3.5 Super VL reaches 71.10% SWE-bench Verified and 89.52% GPQA Diamond despite having only 12B active parameters.',
-          id: 'Gemini 3.1 Pro memimpin SWE-bench Verified (80,6%) dan SWE-bench Pro (54,2%), sedangkan Gemini 3.8 Flash memimpin Terminal-Bench 2.1 (89,4%), GPQA Diamond (95,3%), HLE (54,9%), dan LiveBench Coding (73,3 vs 33,7). Nemotron 3.5 Super VL mencapai 71,10% SWE-bench Verified dan 89,52% GPQA Diamond meski hanya mengaktifkan 12B parameter.'
+          en: 'Published leaderboard synthesis notes harness differences (Terminal-Bench 2.1 vs 2.0; Vals AI vs NVIDIA internal harness). Nemotron 3.5 Super VL (12B active MoE) still outperforms 55B-active Ultra on SWE-bench Pro (51.78% vs 49.66%).',
+          id: 'Sintesis leaderboard mencatat perbedaan harness evaluasi (Terminal-Bench 2.1 vs 2.0; Vals AI vs harness internal NVIDIA). Nemotron 3.5 Super VL (12B aktif MoE) tetap melampaui Ultra 55B-aktif pada SWE-bench Pro (51,78% vs 49,66%).',
         },
-        diagramType: 'nemotron-gemini-accuracy'
+        diagramType: 'nemotron-gemini-accuracy',
       },
       {
-        id: 'cost-speed-openness',
-        heading: { en: 'Cost, speed & open-weight trade-offs', id: 'Biaya, kecepatan & trade-off open-weight' },
+        id: 'efficiency',
+        heading: { en: 'Efficiency: Throughput & cost per 1M tokens', id: 'Efisiensi: Kecepatan & biaya per 1M token' },
         eli5: {
-          en: 'NVIDIA Nemotron 3.5 Super VL is roughly 4.5 times faster and 5 times cheaper per input token than Gemini 3.8 Flash — plus its weights are open, so you can self-host or fine-tune it for high-volume workflows.',
-          id: 'NVIDIA Nemotron 3.5 Super VL sekitar 4,5 kali lebih cepat dan 5 kali lebih murah per token input dibanding Gemini 3.8 Flash — ditambah bobotnya terbuka (OpenMDW 1.1) sehingga bisa di-host sendiri untuk volume tinggi.'
+          en: 'Nemotron 3.5 Super VL streams at 375.5 tok/s (4.5x faster than Gemini 3.8 Flash) at $0.15/$0.50 per 1M tokens with open weights.',
+          id: 'Nemotron 3.5 Super VL melaju 375,5 tok/s (4,5x lebih cepat dari Gemini 3.8 Flash) pada harga $0,15/$0,50 per 1M token dengan bobot terbuka.',
         },
         forensic: {
-          en: 'Nemotron 3.5 Super VL (120B total / 12B active MoE + Mamba-Transformer, distilled from Nemotron 3 Ultra 550B/55B) runs at 375.5 tok/s vs 84 tok/s on Gemini 3.8 Flash, priced at $0.15/$0.50 per 1M tokens vs $0.75/$3.75 (Flash) and $2.00/$12.00 (Pro). Note: some published benchmarks use different evaluation harnesses (e.g. Terminal-Bench 2.1 vs 2.0), so raw deltas require harness awareness.',
-          id: 'Nemotron 3.5 Super VL (120B total / 12B aktif MoE + Mamba-Transformer, distilasi dari Nemotron 3 Ultra 550B/55B) melaju di 375,5 tok/s dibanding 84 tok/s pada Gemini 3.8 Flash, dengan harga $0,15/$0,50 per 1M token dibanding $0,75/$3,75 (Flash) dan $2,00/$12,00 (Pro). Catatan: sebagian benchmark memakai harness berbeda (mis. Terminal-Bench 2.1 vs 2.0), sehingga perbandingan 1:1 perlu memperhatikan konteks harness.'
+          en: 'Hybrid Mamba-Transformer 12B active MoE dramatically lowers per-token decode cost ($0.15 in / $0.50 out vs $0.75 / $3.75 Flash and $2.00 / $12.00 Pro), making Nemotron ideal for high-volume self-hosted pipelines.',
+          id: 'MoE Hybrid Mamba-Transformer 12B aktif menurunkan biaya decode per token secara drastis ($0,15 in / $0,50 out vs $0,75 / $3,75 Flash dan $2,00 / $12,00 Pro), ideal untuk pipeline self-hosted bervolume tinggi.',
         },
-        diagramType: 'nemotron-gemini-efficiency'
-      }
-    ]
-  }
+        diagramType: 'nemotron-gemini-efficiency',
+      },
+    ],
+  },
 ];

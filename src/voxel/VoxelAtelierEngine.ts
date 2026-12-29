@@ -64,6 +64,10 @@ export class VoxelAtelierEngine {
 
   private state: VoxelEngineState;
   private disposed = false;
+  private contextLost = false;
+  private stillFrames = 4;
+  private cachedW = 1;
+  private cachedH = 1;
   private rafId: number | null = null;
   private lastRaf = 0;
   private frameAccum = 0;
@@ -202,6 +206,7 @@ export class VoxelAtelierEngine {
   public syncState(patch: Partial<VoxelEngineState>): void {
     const prev = this.state;
     this.state = { ...prev, ...patch };
+    this.stillFrames = 6;
     if (patch.freeOrbit !== undefined && patch.freeOrbit !== prev.freeOrbit) {
       if (patch.freeOrbit) this.enterOrbitSmoothly();
       else this.transitionTo(this.getAnchor(this.state.activeZone), this.state.activeZone === 'thinkpad' ? 0.55 : 0.25);
@@ -213,6 +218,7 @@ export class VoxelAtelierEngine {
   }
 
   public flipActiveBookPage(): void {
+    this.stillFrames = 12;
     this.archiveShelf.flipActiveBookPage();
   }
 
@@ -235,6 +241,7 @@ export class VoxelAtelierEngine {
     this.orbitYaw = yaw;
     this.orbitPitch = THREE.MathUtils.clamp(pitch, minPitch, maxPitch);
     if (dist !== undefined) this.orbitDist = THREE.MathUtils.clamp(dist, minDist, maxDist);
+    this.stillFrames = 4;
   }
 
   private transitionTo(target: CameraAnchor, arcLift = 0.25): void {
@@ -259,6 +266,9 @@ export class VoxelAtelierEngine {
   private applyResolution(): void {
     const cw = Math.max(1, this.container.clientWidth);
     const ch = Math.max(1, this.container.clientHeight);
+    this.cachedW = cw;
+    this.cachedH = ch;
+    this.stillFrames = 4;
     const dpr = Math.min(window.devicePixelRatio || 1, 2);
     this.renderer.setPixelRatio(dpr);
     this.renderer.setSize(cw, ch, false);
@@ -287,25 +297,39 @@ export class VoxelAtelierEngine {
   }
 
   private readonly onResize = () => this.applyResolution();
+  private readonly onContextLost = (e: Event) => {
+    e.preventDefault();
+    this.contextLost = true;
+  };
+  private readonly onContextRestored = () => {
+    this.contextLost = false;
+    this.stillFrames = 4;
+    this.applyResolution();
+    this.renderOnce(0.016, true);
+  };
   private readonly onMove = (e: PointerEvent) => {
     const rect = this.renderer.domElement.getBoundingClientRect();
     if (rect.width > 0 && rect.height > 0) {
       this.parallaxX = ((e.clientX - rect.left) / rect.width - 0.5) * 2;
       this.parallaxY = ((e.clientY - rect.top) / rect.height - 0.5) * 2;
     }
-    if (this.dragging && this.state.freeOrbit) {
-      const dx = e.clientX - this.lastX;
-      const dy = e.clientY - this.lastY;
-      if (Math.abs(dx) + Math.abs(dy) > 2) this.dragMoved = true;
-      this.lastX = e.clientX;
-      this.lastY = e.clientY;
-      const { minPitch, maxPitch } = ATELIER_PARAMS.camera.orbit;
-      this.orbitYaw -= dx * 0.0068;
-      this.orbitPitch = THREE.MathUtils.clamp(this.orbitPitch + dy * 0.0055, minPitch, maxPitch);
+    if (this.state.freeOrbit) {
+      if (this.dragging) {
+        const dx = e.clientX - this.lastX;
+        const dy = e.clientY - this.lastY;
+        if (Math.abs(dx) + Math.abs(dy) > 2) this.dragMoved = true;
+        this.lastX = e.clientX;
+        this.lastY = e.clientY;
+        const { minPitch, maxPitch } = ATELIER_PARAMS.camera.orbit;
+        this.orbitYaw -= dx * 0.0068;
+        this.orbitPitch = THREE.MathUtils.clamp(this.orbitPitch + dy * 0.0055, minPitch, maxPitch);
+        this.stillFrames = 4;
+      }
+      this.renderer.domElement.style.cursor = this.dragging ? 'grabbing' : 'grab';
       return;
     }
     const hit = this.raycast(e.clientX, e.clientY);
-    this.renderer.domElement.style.cursor = this.state.freeOrbit ? 'grab' : hit ? 'pointer' : 'default';
+    this.renderer.domElement.style.cursor = hit ? 'pointer' : 'default';
   };
   private readonly onDown = (e: PointerEvent) => {
     if (e.button !== 0 || e.target !== this.renderer.domElement) return;
@@ -336,6 +360,7 @@ export class VoxelAtelierEngine {
     e.preventDefault();
     const { minDist, maxDist } = ATELIER_PARAMS.camera.orbit;
     this.orbitDist = THREE.MathUtils.clamp(this.orbitDist + Math.sign(e.deltaY) * 0.28, minDist, maxDist);
+    this.stillFrames = 4;
   };
 
   private bindEvents(): void {
@@ -346,6 +371,8 @@ export class VoxelAtelierEngine {
     dom.addEventListener('pointerdown', this.onDown);
     dom.addEventListener('pointerleave', this.onLeave);
     dom.addEventListener('wheel', this.onWheel, { passive: false });
+    dom.addEventListener('webglcontextlost', this.onContextLost, false);
+    dom.addEventListener('webglcontextrestored', this.onContextRestored, false);
   }
 
   private renderOnce(dt: number, forceTex = false): void {
@@ -389,9 +416,9 @@ export class VoxelAtelierEngine {
     for (const ent of this.entities) ent.update?.(dt, this.elapsed, ctx);
     this.renderer.render(this.scene, this.camera);
 
-    if (this.callbacks.onAnchorsFrame) {
-      const cw = this.container.clientWidth;
-      const ch = this.container.clientHeight;
+    if (this.callbacks.onAnchorsFrame && this.state.activeZone === 'overview' && !this.state.freeOrbit) {
+      const cw = this.cachedW;
+      const ch = this.cachedH;
       const pts = {} as Record<StudioZoneId, StationScreenPoint>;
       (['archive', 'papers', 'thinkpad', 'harness', 'notebooks'] as StudioZoneId[]).forEach((z) => {
         this.tmpProj.copy(this.calloutWorld[z]).project(this.camera);
@@ -409,6 +436,7 @@ export class VoxelAtelierEngine {
     const tick = (now: number) => {
       if (this.disposed) return;
       this.rafId = requestAnimationFrame(tick);
+      if (this.contextLost) return;
       if (!this.lastRaf) { this.lastRaf = now; return; }
       const rawDt = Math.min(0.1, (now - this.lastRaf) / 1000);
       this.lastRaf = now;
@@ -416,6 +444,10 @@ export class VoxelAtelierEngine {
       if (this.frameAccum + 0.0005 < 1 / this.state.fpsCap) return;
       const step = Math.min(0.08, this.frameAccum);
       this.frameAccum = 0;
+      if (!this.state.motionEnabled && this.camT >= 1 && !this.state.freeOrbit && this.stillFrames <= 0) {
+        return;
+      }
+      if (this.stillFrames > 0) this.stillFrames--;
       this.renderOnce(step);
     };
     this.rafId = requestAnimationFrame(tick);
@@ -441,6 +473,8 @@ export class VoxelAtelierEngine {
     dom.removeEventListener('pointerdown', this.onDown);
     dom.removeEventListener('pointerleave', this.onLeave);
     dom.removeEventListener('wheel', this.onWheel);
+    dom.removeEventListener('webglcontextlost', this.onContextLost);
+    dom.removeEventListener('webglcontextrestored', this.onContextRestored);
     this.entities.forEach((e) => e.dispose());
     this.kit.dispose();
     this.renderer.dispose();

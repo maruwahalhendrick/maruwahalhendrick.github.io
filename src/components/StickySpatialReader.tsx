@@ -22,7 +22,7 @@ const t = (lang: Lang, key: string) => {
     },
     quickPreview: { en: 'Preview', id: 'Pratinjau' },
     openWork: { en: 'Open', id: 'Buka' },
-    search: { en: 'Filter by title, model, or tag...', id: 'Cari judul, model, atau tag...' },
+    search: { en: 'Filter title, model, or tag…', id: 'Cari judul, model, atau tag…' },
     empty: { en: 'No matching works found.', id: 'Tidak ada karya yang cocok.' },
   };
   return dict[key]?.[lang] || key;
@@ -109,10 +109,9 @@ export default function StickySpatialReader({
 
   return (
     <div
-      className={`mh-spatial-grid ${expanded ? 'is-expanded' : ''}`}
+      className={`mh-spatial-grid ${expanded ? 'mh-stage-expanded' : ''}`}
       data-active-slug={activeWork.slug}
     >
-      {/* CENTER FOCUS MODE: Horizontal filmstrip switcher on top (zero squished vertical text!) */}
       {expanded && (
         <div
           className="mh-focus-filmstrip"
@@ -143,8 +142,7 @@ export default function StickySpatialReader({
         </div>
       )}
 
-      {/* Left (or Centered Full-Width when expanded): Crisp White Visual Stage */}
-      <aside className={`mh-stage-column ${expanded ? 'is-expanded' : ''}`}>
+      <aside className={`mh-stage-column ${expanded ? 'mh-stage-expanded' : ''}`}>
         <SpatialVisualStage
           work={activeWork}
           syncedRepo={syncedRepo}
@@ -156,7 +154,6 @@ export default function StickySpatialReader({
         />
       </aside>
 
-      {/* Right: Warm Linen Works Index (cleanly hidden in full-width Center Focus so nothing stacks vertically!) */}
       {!expanded && (
         <section
           className="mh-index-shell"
@@ -208,7 +205,7 @@ export default function StickySpatialReader({
               </div>
             </div>
 
-            <div className="mh-work-list">
+            <div className="mh-work-list" role="list">
               <div
                 ref={railIndicatorRef}
                 className="mh-gliding-indicator"
@@ -220,6 +217,7 @@ export default function StickySpatialReader({
                 return (
                   <div
                     key={work.slug}
+                    role="listitem"
                     ref={(el) => {
                       if (el) rowRefs.current.set(work.slug, el);
                       else rowRefs.current.delete(work.slug);
@@ -228,35 +226,27 @@ export default function StickySpatialReader({
                     className={`mh-work-row ${isActive ? 'active' : ''}`}
                     onPointerEnter={() => activateWork(work)}
                     onMouseEnter={() => activateWork(work)}
-                    onFocus={() => activateWork(work)}
-                    onClick={() => onOpenWork(work.slug)}
-                    onKeyDown={(e) => {
-                      if (e.key === 'Enter' || e.key === ' ') {
-                        e.preventDefault();
-                        onOpenWork(work.slug);
-                      }
-                    }}
-                    role="button"
-                    tabIndex={0}
-                    aria-current={isActive ? 'true' : undefined}
                   >
-                    <span className="mh-work-number mh-tabular">{work.number}</span>
-
-                    <div className="mh-work-copy">
-                      <span className="mh-work-title mh-serif">{work.title[lang]}</span>
-                      <span className="mh-work-sub">{work.headlineStat} · {work.subtitle[lang]}</span>
-                    </div>
-
-                    <span className="mh-work-cat">{work.category}</span>
+                    <button
+                      type="button"
+                      className="mh-work-row-main"
+                      onFocus={() => activateWork(work)}
+                      onClick={() => onOpenWork(work.slug)}
+                      aria-current={isActive ? 'true' : undefined}
+                    >
+                      <span className="mh-work-number mh-tabular">{work.number}</span>
+                      <span className="mh-work-copy">
+                        <span className="mh-work-title mh-serif">{work.title[lang]}</span>
+                        <span className="mh-work-sub">{work.headlineStat} · {work.subtitle[lang]}</span>
+                      </span>
+                      <span className="mh-work-cat">{work.category}</span>
+                    </button>
 
                     <div className="mh-work-actions">
                       <button
                         type="button"
                         className="mh-row-btn"
-                        onClick={(e) => {
-                          e.stopPropagation();
-                          onQuickInspect(work);
-                        }}
+                        onClick={() => onQuickInspect(work)}
                         aria-label={`${t(lang, 'quickPreview')}: ${work.title[lang]}`}
                       >
                         {icons.inspect}
@@ -265,10 +255,7 @@ export default function StickySpatialReader({
                       <button
                         type="button"
                         className="mh-row-btn mh-row-btn-open"
-                        onClick={(e) => {
-                          e.stopPropagation();
-                          onOpenWork(work.slug);
-                        }}
+                        onClick={() => onOpenWork(work.slug)}
                         aria-label={`${t(lang, 'openWork')}: ${work.title[lang]}`}
                       >
                         <span>{t(lang, 'openWork')}</span>

@@ -133,6 +133,9 @@ export default function ProtocolVisualizer({ visualizations, lang }: { visualiza
           );
         }
         if (viz.type === 'embed-html') {
+          const nonFrameable =
+            /^https?:\/\/(github\.com|colab\.research\.google\.com|www\.kaggle\.com|kaggle\.com)\//i.test(viz.url) ||
+            /\.pdf(\?|$)/i.test(viz.url);
           return (
             <div key={key} className="mh-proto-plate">
               <div className="mh-proto-head-row">
@@ -145,14 +148,27 @@ export default function ProtocolVisualizer({ visualizations, lang }: { visualiza
                   {lang === 'id' ? 'Buka Penuh' : 'Open Standalone'}
                 </a>
               </div>
-              <iframe
-                src={viz.url}
-                title={viz.title[lang]}
-                className="mh-proto-embed-frame"
-                style={{ height: `${viz.height ?? 480}px` }}
-                sandbox="allow-scripts allow-same-origin"
-                loading="lazy"
-              />
+              {nonFrameable ? (
+                <div className="mh-artifact-external-inline">
+                  <p>
+                    {lang === 'id'
+                      ? 'Sumber eksternal ini (GitHub/Colab/PDF) melarang embed iframe demi keamanan browser. Buka langsung di tab baru.'
+                      : 'This external source (GitHub/Colab/PDF) disallows iframe embedding. Open it directly in a new tab.'}
+                  </p>
+                  <a href={viz.url} target="_blank" rel="noopener noreferrer" className="mh-btn-primary">
+                    {lang === 'id' ? 'Buka di Tab Baru' : 'Open in New Tab'}
+                  </a>
+                </div>
+              ) : (
+                <iframe
+                  src={viz.url}
+                  title={viz.title[lang]}
+                  className="mh-proto-embed-frame"
+                  style={{ height: `${viz.height ?? 480}px` }}
+                  sandbox="allow-scripts"
+                  loading="lazy"
+                />
+              )}
               {viz.caption && <div className="mh-proto-footnote">{viz.caption[lang]}</div>}
             </div>
           );
@@ -166,7 +182,7 @@ export default function ProtocolVisualizer({ visualizations, lang }: { visualiza
                 {viz.subtitle && <p className="mh-proto-sub">{viz.subtitle[lang]}</p>}
               </div>
               <figure className="mh-proto-figure">
-                <img src={viz.src} alt={viz.alt} decoding="async" />
+                <img src={viz.src} alt={viz.alt} decoding="async" referrerPolicy="no-referrer" />
                 {viz.caption && <figcaption className="mh-proto-footnote">{viz.caption[lang]}</figcaption>}
               </figure>
             </div>

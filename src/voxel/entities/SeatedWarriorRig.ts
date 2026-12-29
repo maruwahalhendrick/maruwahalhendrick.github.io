@@ -3,27 +3,46 @@ import { ATELIER_PARAMS, deskLocalToWorld } from '../params';
 import type { BoxSpec, VoxelKit } from '../primitives';
 import type { CameraAnchor, EntityUpdateContext, VoxelEntity } from '../types';
 
-function orientBone(dir: THREE.Vector3, hintZ: THREE.Vector3): THREE.Quaternion {
-  const y = dir.clone().negate().normalize();
-  const x = new THREE.Vector3().crossVectors(y, hintZ);
-  if (x.lengthSq() < 1e-5) x.set(1, 0, 0);
-  x.normalize();
-  const z = new THREE.Vector3().crossVectors(x, y).normalize();
-  return new THREE.Quaternion().setFromRotationMatrix(new THREE.Matrix4().makeBasis(x, y, z));
+const _y = new THREE.Vector3();
+const _x = new THREE.Vector3();
+const _z = new THREE.Vector3();
+const _basis = new THREE.Matrix4();
+const _toW = new THREE.Vector3();
+const _bend = new THREE.Vector3();
+const _dirA = new THREE.Vector3();
+const _dirB = new THREE.Vector3();
+const _uq = new THREE.Quaternion();
+const _lq = new THREE.Quaternion();
+const _invUq = new THREE.Quaternion();
+
+const WARRIOR_POSES: Record<string, [number, number, number, number, number, number]> = {
+  archive: [-0.68, 0.04, -0.22, 0.06, 0, 0],
+  papers: [-0.44, 0.3, -0.28, 0.12, -0.14, 0.06],
+  harness: [0.54, 0.12, 0.24, 0.06, 0.08, 0],
+  thinkpad: [0, 0.28, 0, 0.09, 0, 0],
+};
+
+function orientBoneInto(dir: THREE.Vector3, hintZ: THREE.Vector3, outQ: THREE.Quaternion): void {
+  _y.copy(dir).negate().normalize();
+  _x.crossVectors(_y, hintZ);
+  if (_x.lengthSq() < 1e-5) _x.set(1, 0, 0);
+  _x.normalize();
+  _z.crossVectors(_x, _y).normalize();
+  outQ.setFromRotationMatrix(_basis.makeBasis(_x, _y, _z));
 }
 
 function solveArmIK(S: THREE.Vector3, W: THREE.Vector3, L1: number, L2: number, pole: THREE.Vector3, outE: THREE.Vector3, outW: THREE.Vector3): void {
-  const toW = new THREE.Vector3().subVectors(W, S);
-  const raw = toW.length() || 0.001;
+  _toW.subVectors(W, S);
+  const raw = _toW.length() || 0.001;
   const dist = THREE.MathUtils.clamp(raw, Math.abs(L1 - L2) + 0.03, L1 + L2 - 0.015);
-  const dir = toW.divideScalar(raw);
-  outW.copy(S).addScaledVector(dir, dist);
+  _toW.divideScalar(raw);
+  outW.copy(S).addScaledVector(_toW, dist);
   const cosA = THREE.MathUtils.clamp((L1 * L1 + dist * dist - L2 * L2) / (2 * L1 * dist), -1, 1);
   const sinA = Math.sqrt(Math.max(0, 1 - cosA * cosA));
-  const bend = pole.clone().addScaledVector(dir, -pole.dot(dir));
-  if (bend.lengthSq() < 1e-5) bend.set(0, -1, 0);
-  else bend.normalize();
-  outE.copy(S).addScaledVector(dir, L1 * cosA).addScaledVector(bend, L1 * sinA);
+  _bend.copy(pole).addScaledVector(_toW, -pole.dot(_toW));
+  if (_bend.lengthSq() < 1e-5) _bend.set(0, -1, 0);
+  else _bend.normalize();
+  outE.copy(S).addScaledVector(_toW, L1 * cosA).addScaledVector(_bend, L1 * sinA);
 }
 
 function orientLeg(seg: THREE.Object3D, a: THREE.Vector3, b: THREE.Vector3): void {
@@ -148,10 +167,12 @@ export function createSeatedWarriorRig(kit: VoxelKit): VoxelEntity {
   let writingPen: THREE.Group | null = null;
 
   // Single InstancedMesh for ALL 30 articulated finger boxes across both hands (20+ draw calls -> 1!)
-  const fingerInst = new THREE.InstancedMesh(
-    kit.unitBox,
-    kit.trackMaterial(new THREE.MeshPhongMaterial({ color: 0xffffff, shininess: 120, specular: 0xcfd4d0, flatShading: true })),
-    30
+  const fingerInst = kit.trackInstanced(
+    new THREE.InstancedMesh(
+      kit.unitBox,
+      kit.trackMaterial(new THREE.MeshPhongMaterial({ color: 0xffffff, shininess: 120, specular: 0xcfd4d0, flatShading: true })),
+      30
+    )
   );
   fingerInst.userData.dynamic = true;
   fingerInst.castShadow = false;
@@ -272,18 +293,22 @@ export function createSeatedWarriorRig(kit: VoxelKit): VoxelEntity {
   let prevZone = 'overview';
   let lift = 0;
 
+  const targets = [curL, curR];
   const solveAll = (elapsed: number, ctx: EntityUpdateContext) => {
     group.updateMatrixWorld(true);
     torso.updateMatrixWorld(true);
-    [curL, curR].forEach((tgt, i) => {
+    for (let i = 0; i < 2; i++) {
       const arm = arms[i];
-      locG.copy(tgt);
+      locG.copy(targets[i]);
       torso.worldToLocal(locG);
       solveArmIK(arm.sp, locG, L1, L2, arm.pole, tmpE, tmpW);
-      const uq = orientBone(new THREE.Vector3().subVectors(tmpE, arm.sp), up);
-      arm.upperArm.quaternion.copy(uq);
-      const lq = orientBone(new THREE.Vector3().subVectors(tmpW, tmpE), up);
-      arm.forearm.quaternion.copy(uq.clone().invert().multiply(lq));
+      _dirA.subVectors(tmpE, arm.sp);
+      orientBoneInto(_dirA, up, _uq);
+      arm.upperArm.quaternion.copy(_uq);
+      _dirB.subVectors(tmpW, tmpE);
+      orientBoneInto(_dirB, up, _lq);
+      _invUq.copy(_uq).invert();
+      arm.forearm.quaternion.multiplyQuaternions(_invUq, _lq);
 
       const typing = ctx.motionEnabled && (ctx.activeZone === 'overview' || ctx.activeZone === 'thinkpad');
       const writingHand = ctx.activeZone === 'papers' && arm.side === 'R';
@@ -301,7 +326,7 @@ export function createSeatedWarriorRig(kit: VoxelKit): VoxelEntity {
           f.dist.rotation.x = f.isThumb ? 0.2 : 0.4;
         }
       }
-    });
+    }
     torso.updateMatrixWorld(true);
     invTorso.copy(torso.matrixWorld).invert();
     for (const fb of fingerBindings) {
@@ -323,13 +348,7 @@ export function createSeatedWarriorRig(kit: VoxelKit): VoxelEntity {
     update(dt: number, elapsed: number, ctx: EntityUpdateContext) {
       if (ctx.activeZone !== prevZone) { prevZone = ctx.activeZone; lift = 1; }
       const z = ctx.activeZone;
-      const poses: Record<string, [number, number, number, number, number, number]> = {
-        archive: [-0.68, 0.04, -0.22, 0.06, 0, 0],
-        papers: [-0.44, 0.3, -0.28, 0.12, -0.14, 0.06],
-        harness: [0.54, 0.12, 0.24, 0.06, 0.08, 0],
-        thinkpad: [0, 0.28, 0, 0.09, 0, 0],
-      };
-      const [hy, hx, ty, tx, sx, sz] = poses[z] ?? [ctx.motionEnabled ? Math.sin(elapsed * 0.55) * 0.14 : 0, 0.22 + (ctx.motionEnabled ? Math.sin(elapsed * 0.9) * 0.04 : 0), 0, 0.06, 0, 0];
+      const [hy, hx, ty, tx, sx, sz] = WARRIOR_POSES[z] ?? [ctx.motionEnabled ? Math.sin(elapsed * 0.55) * 0.14 : 0, 0.22 + (ctx.motionEnabled ? Math.sin(elapsed * 0.9) * 0.04 : 0), 0, 0.06, 0, 0];
       const bl = Math.min(1, dt * (ctx.motionEnabled ? 6 : 24));
       head.rotation.y = THREE.MathUtils.lerp(head.rotation.y, hy, bl);
       head.rotation.x = THREE.MathUtils.lerp(head.rotation.x, hx, bl);

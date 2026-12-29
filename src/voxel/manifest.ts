@@ -8,19 +8,25 @@ const TIER_LABELS: Record<ArchiveTierId, BilingualText> = {
   1: { en: 'Edge Systems, Harnesses & Engines', id: 'Sistem Edge, Harness & Engine' },
 };
 const TIER_CODES: Record<ArchiveTierId, string> = { 0: 'RD', 1: 'SYS' };
+const TELEMETRY_PRIORITY: Record<string, number> = {
+  katsya: 1,
+  'edge-llm-thinkpad-benchmark': 2,
+  'pi-tek-edge-agent': 3,
+  'voice-dictation': 4,
+};
 
 function diagramFor(slug: string, tier: ArchiveTierId): BookRecord['diagramKind'] {
   if (slug.includes('nemotron')) return 'compare';
   if (slug.includes('pi-tek') || slug.includes('agent')) return 'three-layer';
-  if (slug.includes('lfm3') || slug.includes('benchmark')) return 'ram';
+  if (slug.includes('lfm3') || slug.includes('benchmark') || slug.includes('katsya')) return 'ram';
   return tier === 1 ? 'system' : 'ram';
 }
 
-function bookDims(id: string, tier: ArchiveTierId, flagship: boolean) {
+function bookDims(id: string, tier: ArchiveTierId) {
   const h = fnv1a32(id);
   const pal = ATELIER_PARAMS.tierPalettes[tier] ?? ATELIER_PARAMS.tierPalettes[0];
-  const width = Math.min(ATELIER_PARAMS.shelf.maxBookWidth, Math.max(ATELIER_PARAMS.shelf.minBookWidth, (flagship ? 0.125 : 0.105) + (((h >>> 8) % 100) / 100) * 0.024));
-  const height = Math.min(ATELIER_PARAMS.shelf.tierClearHeight - 0.03, (flagship ? 0.345 : 0.315) + (((h >>> 16) % 100) / 100) * 0.045);
+  const width = Math.min(ATELIER_PARAMS.shelf.maxBookWidth, Math.max(ATELIER_PARAMS.shelf.minBookWidth, 0.118 + (((h >>> 8) % 100) / 100) * 0.022));
+  const height = Math.min(ATELIER_PARAMS.shelf.tierClearHeight - 0.03, 0.33 + (((h >>> 16) % 100) / 100) * 0.045);
   return { width, height, colorHex: pal[h % pal.length], accentHex: tier === 0 ? ATELIER_PARAMS.palette.brassHi : ATELIER_PARAMS.palette.parchment };
 }
 
@@ -45,13 +51,9 @@ export function buildAtelierManifest(input: {
   const buckets: Record<ArchiveTierId, BookRecord[]> = { 0: [], 1: [] };
   const counts: Record<ArchiveTierId, number> = { 0: 0, 1: 0 };
 
-  // STRICT OPT-IN POLICY:
-  // Only verified Open R&D works (flagships + repos carrying a valid published `atelier.json`
-  // with `portal: "maruwahal-open-rd"`, `publish: true`, `shelfTier: 0 | 1`) appear on the shelf!
-  // Unverified / client / commercial GitHub repos are NEVER placed on the shelf.
   for (const w of works) {
     const tier: ArchiveTierId = w.protocolShelfTier ?? (w.category === 'project' ? 1 : 0);
-    const d = bookDims(w.slug, tier, true);
+    const d = bookDims(w.slug, tier);
     buckets[tier].push({
       id: `work:${w.slug}`,
       code: `${TIER_CODES[tier]}-${String(++counts[tier]).padStart(2, '0')}`,
@@ -62,7 +64,7 @@ export function buildAtelierManifest(input: {
       subtitle: w.subtitle,
       summary: w.summary,
       date: w.date,
-      language: w.category === 'paper' ? 'Research Study' : w.category === 'interactive' ? 'Interactive Guide' : 'Open System',
+      language: w.category === 'paper' ? 'Research Study' : w.category === 'interactive' ? 'Market Synthesis' : 'Open System',
       headlineStat: w.headlineStat,
       tags: w.tags,
       ...d,
@@ -79,54 +81,18 @@ export function buildAtelierManifest(input: {
 
   const tiers = ([0, 1] as ArchiveTierId[]).map((id) => ({ id, label: TIER_LABELS[id], books: packTier(buckets[id], id) }));
   const allBooks = tiers.flatMap((t) => t.books);
-  const bestText = benchmarks.reduce((a, b) => (b.textScore190 > a.textScore190 ? b : a), benchmarks[0]);
-  const smallest = benchmarks.reduce((a, b) => (b.ggufMb < a.ggufMb ? b : a), benchmarks[0]);
 
-  const thinkpadPages: ThinkPadScreenPage[] = [
-    {
-      id: 'thinkpad-bench',
-      kicker: 'THINKPAD E430 // i5-2520M CPU-ONLY',
-      title: 'EDGE LLM BENCHMARK (4 MODELS)',
-      lines: [
-        `> TOP TEXT : ${bestText.name} (${bestText.textScore190}/190)`,
-        '> VISION   : Qwen3.5-2B (9.0/10, 1952MB)',
-        `> SMALLEST : LFM3-1.7B (${smallest.ggufMb} MB GGUF)`,
-        '> FAST GEN : LFM3-1.7B @ 6.78-7.02 t/s',
-        '> GUARD    : 4/4 OOD SAFETY PASS',
-      ],
-      accentHex: '#27E084',
-    },
-    {
-      id: 'nemotron-compare',
-      kicker: 'OPEN VS CLOSED FRONTIER // DEC 2026',
-      title: 'NEMOTRON 3.5 VS GEMINI 3.8/3.1',
-      lines: ['> SPEED    : Nemotron 3.5 @ 375.5 tok/s', '> COST IN  : $0.15/1M (5x cheaper vs Flash)', '> SWE-VER  : Gemini 3.1 Pro 80.6% | 3.8 80.0%', '> GPQA-D   : Gemini 3.8 95.3% | Nem 89.52%', '> WEIGHTS  : OpenMDW 1.1 (120B / 12B MoE)'],
-      accentHex: '#DFBA78',
-    },
-    {
-      id: 'pi-tek-harness',
-      kicker: 'PI-TEK-EDGE-AGENT // 3-LAYER HARNESS',
-      title: '0 MB IDLE MODEL RAM DAEMON',
-      lines: ['> LAYER 1  : Deterministic cmd guard', '> LAYER 2  : Zero-RAM OS CLI helpers', '> LAYER 3  : On-demand proxy (~13 MiB)', '> WAKEUP   : ~1.5s cold llama-server', '> SLEEP    : 5 min auto-sleep -> 0 MB'],
-      accentHex: '#27E084',
-    },
-    {
-      id: 'protocol-gate',
-      kicker: 'MARUWAHAL-ATELIER/V1 // STRICT OPT-IN',
-      title: `VERIFIED ARCHIVE: ${allBooks.length} VOLUMES`,
-      lines: [
-        `> PORTAL   : maruwahal-open-rd`,
-        `> VOLUMES  : ${allBooks.length} verified (T1 & T2 only)`,
-        `> REPOS    : ${repos.length} protocol-verified repos`,
-        `> ARTIFACT : ${artifacts.length} standalone HTML files`,
-        '> FILTER   : Zero client / unverified repos',
-      ],
-      accentHex: '#DFBA78',
-    },
-  ];
+  // Order live protocol telemetry so strongest hooks (katsya -> EXP-13/14 -> pi-tek -> voice-dictation) lead!
+  const sortedEntries = [...protocolEntries].sort((a, b) => {
+    const pa = TELEMETRY_PRIORITY[a.manifest?.slug ?? a.repo.name] ?? 99;
+    const pb = TELEMETRY_PRIORITY[b.manifest?.slug ?? b.repo.name] ?? 99;
+    return pa - pb;
+  });
 
+  const thinkpadPages: ThinkPadScreenPage[] = [];
   const oscModes: OscWaveformMode[] = [];
-  for (const entry of protocolEntries) {
+
+  for (const entry of sortedEntries) {
     const m = entry.manifest;
     if (!m || !m.publish) continue;
     if (m.telemetry?.thinkpadLines?.length) {
@@ -135,7 +101,7 @@ export function buildAtelierManifest(input: {
         kicker: `ATELIER/V1 // ${entry.repo.name.toUpperCase()}`,
         title: m.title.en.toUpperCase().slice(0, 32),
         lines: m.telemetry.thinkpadLines.slice(0, 5),
-        accentHex: '#27E084',
+        accentHex: m.slug === 'katsya' ? '#DFBA78' : '#27E084',
         workSlug: m.slug,
       });
     }
@@ -153,45 +119,75 @@ export function buildAtelierManifest(input: {
       });
     }
   }
-  if (!oscModes.length) {
-    oscModes.push(
-      { id: 'avx1', label: 'AVX1 2-CORE', stat: '6.78 t/s | 0% SMT', shape: 'sine', color: '#6EFFA8', workSlug: 'lfm3-pi-tek-study' },
-      { id: 'idle', label: '0 MB IDLE', stat: 'PROXY 13 MiB', shape: 'spike', color: '#F4BE6C', workSlug: 'pi-tek-edge-agent' }
-    );
-  }
-  oscModes.push({
-    id: 'nemotron-moe',
-    label: 'NEMOTRON MoE',
-    stat: '375.5 tok/s | 5x COST',
-    shape: 'sine',
-    color: '#F4BE6C',
-    workSlug: 'nemotron-gemini-compare',
-    title: { en: 'Nemotron 3.5 Super VL vs Gemini 3.8 / 3.1', id: 'Nemotron 3.5 Super VL vs Gemini 3.8 / 3.1' },
-    summary: { en: 'Open-weights 120B/12B MoE throughput (375.5 tok/s) compared against Gemini 3.8 Flash and 3.1 Pro.', id: 'Perbandingan throughput open-weights 120B/12B MoE (375,5 tok/s) terhadap Gemini 3.8 Flash dan 3.1 Pro.' },
-  });
 
-  const notebooks: NotebookRecord[] = works.flatMap((w) =>
-    (w.notebooks || []).map((nb, idx) => ({
-      id: nb.id || `${w.slug}-nb-${idx + 1}`,
-      workSlug: w.slug,
-      repoFullName: nb.repoFullName || `maruwahalhendrick/${w.repoName || w.slug}`,
-      title: nb.title,
-      description: nb.description,
-      path: nb.path,
-      runtime: nb.runtime,
-      gpu: nb.gpu,
-      tunnel: nb.tunnel,
-      connectCmd: nb.connectCmd,
-      colabUrl: nb.colabUrl,
-      kaggleUrl: nb.kaggleUrl,
-      rawUrl: nb.rawUrl,
-    }))
-  );
+  // Fallback only if zero remote manifests loaded
+  if (!thinkpadPages.length) {
+    const fastest = benchmarks.reduce((a, b) => (b.genTokSecOptimal > a.genTokSecOptimal ? b : a), benchmarks[0]);
+    thinkpadPages.push({
+      id: 'phase1-bench',
+      kicker: 'THINKPAD E430 // i5-2520M CPU-ONLY',
+      title: 'PHASE-1 EDGE LLM BENCHMARK',
+      lines: [
+        `> FAST GEN : ${fastest.name} @ ${fastest.genTokSecOptimal} t/s`,
+        '> TOP TEXT : Gemma 4 E2B (170/190)',
+        '> VISION   : Qwen3.5-2B (9.0/10)',
+        '> GUARD    : 13/13 (100%) L1 SAFETY',
+      ],
+      accentHex: '#27E084',
+      workSlug: 'edge-llm-thinkpad-benchmark',
+    });
+  }
+  if (!oscModes.length) {
+    oscModes.push({
+      id: 'idle',
+      label: '0 MB IDLE PROXY',
+      stat: '100% L1 SAFE | ~1.5s WAKE',
+      shape: 'square',
+      color: '#6EFFA8',
+      workSlug: 'pi-tek-edge-agent',
+    });
+  }
+
+  // Deduplicate identical notebooks (e.g., same train_pi_tek_colab_t4.ipynb mirrored across 2 repos)
+  const seenNbKeys = new Set<string>();
+  const notebooks: NotebookRecord[] = [];
+  for (const w of works) {
+    for (let idx = 0; idx < (w.notebooks || []).length; idx++) {
+      const nb = w.notebooks![idx];
+      const baseFile = nb.path.split('/').pop()?.toLowerCase() || nb.path.toLowerCase();
+      const dedupKey = `${baseFile}|${nb.runtime}|${nb.gpu || ''}`;
+      if (seenNbKeys.has(dedupKey)) continue;
+      seenNbKeys.add(dedupKey);
+      notebooks.push({
+        id: nb.id || `${w.slug}-nb-${idx + 1}`,
+        workSlug: w.slug,
+        repoFullName: nb.repoFullName || `maruwahalhendrick/${w.repoName || w.slug}`,
+        title: nb.title,
+        description: nb.description,
+        path: nb.path,
+        runtime: nb.runtime,
+        gpu: nb.gpu,
+        tunnel: nb.tunnel,
+        connectCmd: nb.connectCmd,
+        colabUrl: nb.colabUrl,
+        kaggleUrl: nb.kaggleUrl,
+        rawUrl: nb.rawUrl,
+      });
+    }
+  }
 
   return {
     tiers,
     allBooks,
-    fieldLogs: notes.map((n, i) => ({ id: n.id, code: `LOG-0${i + 1}`, date: n.date, tag: n.tag.toUpperCase(), title: n.title, body: n.body, relatedWorkSlug: n.relatedSlug })),
+    fieldLogs: notes.map((n, i) => ({
+      id: n.id,
+      code: `LOG-${String(i + 1).padStart(2, '0')}`,
+      date: n.date,
+      tag: n.tag.toUpperCase(),
+      title: n.title,
+      body: n.body,
+      relatedWorkSlug: n.relatedSlug,
+    })),
     thinkpadPages,
     oscModes,
     notebooks,

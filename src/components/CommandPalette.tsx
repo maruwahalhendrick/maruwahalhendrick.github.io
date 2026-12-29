@@ -2,7 +2,18 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type { ArtifactItem, Lang, WorkItem } from '../types/content';
 import { icons } from './Icons';
 
-type Entry = { type: string; id: string; title: string; subtitle?: string; path: string; external?: boolean };
+type Entry = {
+  type: 'work' | 'artifact' | 'station' | 'about' | 'rss';
+  id: string;
+  title: string;
+  subtitle?: string;
+  path: string;
+  external?: boolean;
+};
+
+function isNonFrameableUrl(url: string): boolean {
+  return /^https?:\/\/(github\.com|colab\.research\.google\.com|www\.kaggle\.com|kaggle\.com)\//i.test(url) || /\.pdf(\?|$)/i.test(url);
+}
 
 export default function CommandPalette({
   isOpen,
@@ -24,49 +35,126 @@ export default function CommandPalette({
   const [highlighted, setHighlighted] = useState(0);
   const [query, setQuery] = useState('');
 
-  const entries = useMemo<Entry[]>(() => [
-    ...works.flatMap((w) => [
-      { type: 'work', id: w.slug, title: w.title[lang], subtitle: w.summary[lang], path: `/work/${w.slug}` },
-      ...(w.hasInteractiveArtifact && w.artifactSlug
-        ? [{ type: 'artifact', id: `${w.artifactSlug}-w`, title: `${w.title[lang]} — Interactive`, subtitle: w.summary[lang], path: `/artifacts/${w.artifactSlug}` }]
-        : []),
-    ]),
-    ...artifacts.map((a) => ({ type: 'artifact', id: a.slug, title: a.title[lang], subtitle: a.description[lang], path: `/artifacts/${a.slug}` })),
-    { type: 'benchmark', id: 'benchmark', title: lang === 'id' ? 'Penjelajah Benchmark Edge LLM' : 'Edge LLM Benchmark Explorer', subtitle: 'ThinkPad E430 · llama.cpp b12606 · CPU-only', path: '/benchmark' },
-    { type: 'about', id: 'about', title: lang === 'id' ? 'Tentang Maruwahal Hendrick' : 'About Maruwahal Hendrick', subtitle: 'Independent Open R&D portal', path: '/about' },
-    { type: 'rss', id: 'rss', title: lang === 'id' ? 'Umpan RSS' : 'RSS feed', subtitle: './rss.xml', path: '/rss.xml', external: true },
-  ], [works, artifacts, lang]);
+  const entries = useMemo<Entry[]>(() => {
+    const workEntries: Entry[] = works.map((w) => ({
+      type: 'work',
+      id: `work:${w.slug}`,
+      title: w.title[lang],
+      subtitle: `${w.headlineStat} · ${w.summary[lang]}`,
+      path: `/work/${w.slug}`,
+    }));
+
+    const artifactEntries: Entry[] = artifacts.map((a) => {
+      const resolved = a.filePathByLang?.[lang] ?? a.filePath;
+      const directExternal = isNonFrameableUrl(resolved);
+      return {
+        type: 'artifact',
+        id: `artifact:${a.slug}`,
+        title: a.title[lang],
+        subtitle: a.description[lang],
+        path: directExternal ? resolved : `/artifacts/${a.slug}`,
+        external: directExternal,
+      };
+    });
+
+    const stationEntries: Entry[] = [
+      {
+        type: 'station',
+        id: 'station:benchmarks',
+        title: lang === 'id' ? 'Penjelajah Benchmark Edge LLM' : 'Edge LLM Benchmark Explorer',
+        subtitle: 'ThinkPad E430 · llama.cpp b12606 · CPU-only',
+        path: '#benchmarks',
+      },
+      {
+        type: 'station',
+        id: 'station:harness',
+        title: lang === 'id' ? 'Harness Agen & Engine Edge' : 'Agent Harnesses & Edge Engines',
+        subtitle: 'katsya C11 · pi-tek-edge-agent · voice-dictation',
+        path: '#harness',
+      },
+      {
+        type: 'station',
+        id: 'station:notebooks',
+        title: lang === 'id' ? 'Notebook Compute Colab & Kaggle' : 'Colab & Kaggle Compute Notebooks',
+        subtitle: lang === 'id' ? 'Blueprint .ipynb untuk training & inferensi' : 'Runnable .ipynb training & inference blueprints',
+        path: '#notebooks',
+      },
+      {
+        type: 'about',
+        id: 'about',
+        title: lang === 'id' ? 'Tentang Maruwahal Hendrick' : 'About Maruwahal Hendrick',
+        subtitle: lang === 'id' ? 'Portal Open R&D independen & daftar repo' : 'Independent Open R&D portal & synced repos',
+        path: '/about',
+      },
+      {
+        type: 'rss',
+        id: 'rss',
+        title: lang === 'id' ? 'Umpan RSS' : 'RSS Feed',
+        subtitle: './rss.xml',
+        path: './rss.xml',
+        external: true,
+      },
+    ];
+
+    return [...workEntries, ...artifactEntries, ...stationEntries];
+  }, [works, artifacts, lang]);
 
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase();
-    return q ? entries.filter((e) => e.title.toLowerCase().includes(q) || (e.subtitle || '').toLowerCase().includes(q) || e.type.includes(q)) : entries;
+    return q
+      ? entries.filter(
+          (e) =>
+            e.title.toLowerCase().includes(q) ||
+            (e.subtitle || '').toLowerCase().includes(q) ||
+            e.type.includes(q)
+        )
+      : entries;
   }, [entries, query]);
 
-  const openEntry = useCallback((entry: Entry) => {
-    if (entry.external) window.open(entry.path, '_blank');
-    else onNavigate(entry.path);
-    onClose();
-  }, [onClose, onNavigate]);
+  const openEntry = useCallback(
+    (entry: Entry) => {
+      if (entry.external) {
+        window.open(entry.path, '_blank', 'noopener,noreferrer');
+      } else {
+        onNavigate(entry.path);
+      }
+      onClose();
+    },
+    [onClose, onNavigate]
+  );
 
   useEffect(() => {
     if (isOpen) {
       setHighlighted(0);
       requestAnimationFrame(() => inputRef.current?.focus());
-    } else setQuery('');
+    } else {
+      setQuery('');
+    }
   }, [isOpen]);
 
-  useEffect(() => { setHighlighted(0); }, [query]);
+  useEffect(() => {
+    setHighlighted(0);
+  }, [query]);
 
   useEffect(() => {
     if (!isOpen) return;
     const onKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') onClose();
-      else if (e.key === 'ArrowDown' && filtered.length) { e.preventDefault(); setHighlighted((h) => (h + 1) % filtered.length); }
-      else if (e.key === 'ArrowUp' && filtered.length) { e.preventDefault(); setHighlighted((h) => (h - 1 + filtered.length) % filtered.length); }
-      else if (e.key === 'Enter' && filtered[highlighted]) { e.preventDefault(); openEntry(filtered[highlighted]); }
+      if (e.key === 'Escape') {
+        e.stopImmediatePropagation();
+        onClose();
+      } else if (e.key === 'ArrowDown' && filtered.length) {
+        e.preventDefault();
+        setHighlighted((h) => (h + 1) % filtered.length);
+      } else if (e.key === 'ArrowUp' && filtered.length) {
+        e.preventDefault();
+        setHighlighted((h) => (h - 1 + filtered.length) % filtered.length);
+      } else if (e.key === 'Enter' && filtered[highlighted]) {
+        e.preventDefault();
+        openEntry(filtered[highlighted]);
+      }
     };
-    window.addEventListener('keydown', onKey);
-    return () => window.removeEventListener('keydown', onKey);
+    window.addEventListener('keydown', onKey, true);
+    return () => window.removeEventListener('keydown', onKey, true);
   }, [isOpen, filtered, highlighted, onClose, openEntry]);
 
   useEffect(() => {
@@ -76,31 +164,59 @@ export default function CommandPalette({
   if (!isOpen) return null;
 
   return (
-    <div className="mh-palette-backdrop" onClick={onClose} role="dialog" aria-modal="true" aria-label={lang === 'id' ? 'Cari' : 'Search'}>
+    <div
+      className="mh-palette-backdrop"
+      onClick={onClose}
+      role="dialog"
+      aria-modal="true"
+      aria-label={lang === 'id' ? 'Palet Perintah' : 'Command Palette'}
+    >
       <div className="mh-palette-panel" onClick={(e) => e.stopPropagation()}>
-        <input
-          ref={inputRef}
-          className="mh-palette-search"
-          type="text"
-          value={query}
-          onChange={(e) => setQuery(e.target.value)}
-          placeholder={lang === 'id' ? 'Cari' : 'Search'}
-          autoComplete="off"
-          spellCheck="false"
-        />
+        <div className="mh-palette-search">
+          <span className="mh-palette-search-icon" aria-hidden="true">{icons.search}</span>
+          <input
+            ref={inputRef}
+            type="text"
+            value={query}
+            onChange={(e) => setQuery(e.target.value)}
+            placeholder={lang === 'id' ? 'Cari karya, artefak, benchmark, atau notebook…' : 'Search works, artifacts, benchmarks, or notebooks…'}
+            autoComplete="off"
+            spellCheck="false"
+          />
+        </div>
         <ul ref={listRef} className="mh-palette-list" role="listbox">
-          {filtered.map((entry, i) => (
-            <li key={entry.id} data-index={i} className={`mh-palette-item ${i === highlighted ? 'active' : ''}`} role="option" aria-selected={i === highlighted} onClick={() => openEntry(entry)}>
-              <div className="mh-palette-item-meta" style={{ display: 'flex', flexDirection: 'column', flex: 1, minWidth: 0 }}>
-                <span className="mh-palette-title" title={entry.title}>{entry.title}</span>
-                {entry.subtitle && <span className="mh-palette-sub" title={entry.subtitle}>{entry.subtitle}</span>}
-              </div>
-              {entry.external && <span style={{ color: 'var(--mh-ink-muted)', fontSize: 11, fontFamily: 'var(--mh-font-mono)' }}>{icons.external}</span>}
+          {filtered.length === 0 ? (
+            <li className="mh-palette-empty">
+              {lang === 'id' ? 'Tidak ditemukan hasil yang cocok.' : 'No matching results found.'}
             </li>
-          ))}
+          ) : (
+            filtered.map((entry, i) => (
+              <li
+                key={entry.id}
+                data-index={i}
+                className={`mh-palette-item ${i === highlighted ? 'highlighted' : ''}`}
+                role="option"
+                aria-selected={i === highlighted}
+                onMouseEnter={() => setHighlighted(i)}
+                onClick={() => openEntry(entry)}
+              >
+                <div className="mh-palette-item-row">
+                  <span className="mh-palette-title" title={entry.title}>{entry.title}</span>
+                  <span className="mh-palette-item-meta">
+                    {entry.type.toUpperCase()}
+                    {entry.external ? ' ↗' : ''}
+                  </span>
+                </div>
+                {entry.subtitle && (
+                  <span className="mh-palette-sub" title={entry.subtitle}>{entry.subtitle}</span>
+                )}
+              </li>
+            ))
+          )}
         </ul>
         <p className="mh-palette-hint">
-          ↑ ↓ {lang === 'id' ? 'Pilih' : 'Select'} · Enter {lang === 'id' ? 'Buka' : 'Open'} · Esc {lang === 'id' ? 'Tutup' : 'Close'}
+          <span>↑ ↓ {lang === 'id' ? 'Pilih' : 'Select'} · Enter {lang === 'id' ? 'Buka' : 'Open'}</span>
+          <span>Esc {lang === 'id' ? 'Tutup' : 'Close'}</span>
         </p>
       </div>
     </div>

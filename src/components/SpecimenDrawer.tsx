@@ -1,6 +1,6 @@
 import { useCallback, useEffect } from 'react';
 import type { Lang, WorkItem, SyncedRepo } from '../types/content';
-import { UI_COPY } from '../data/i18n';
+import { icons } from './Icons';
 
 type Props = {
   work: WorkItem | null;
@@ -11,16 +11,13 @@ type Props = {
   onOpenArtifact: (artifactSlug: string) => void;
 };
 
-import { icons } from './Icons';
-
 const drawerT = (lang: Lang, key: string) => {
   const dict: Record<string, { en: string; id: string }> = {
-    title: { en: 'Quick Inspect', id: 'Inspeksi Cepat' },
     summary: { en: 'Summary', id: 'Ringkasan' },
     readFull: { en: 'Read Full Publication', id: 'Baca Publikasi Lengkap' },
     openArtifact: { en: 'Open Interactive Artifact', id: 'Buka Artefak Interaktif' },
     githubSource: { en: 'GitHub Source', id: 'Sumber GitHub' },
-    stars: { en: 'Synced repo stars', id: 'Bintang repo sinkron' },
+    repoStatus: { en: 'Synced repository', id: 'Repositori tersinkron' },
   };
   return dict[key]?.[lang] || key;
 };
@@ -36,6 +33,7 @@ export default function SpecimenDrawer({
   const handleKey = useCallback(
     (e: KeyboardEvent) => {
       if (e.key === 'Escape') {
+        e.stopImmediatePropagation();
         onClose();
       }
     },
@@ -43,23 +41,28 @@ export default function SpecimenDrawer({
   );
 
   useEffect(() => {
-    window.addEventListener('keydown', handleKey);
-    return () => window.removeEventListener('keydown', handleKey);
-  }, [handleKey]);
-
-  const handleCloseClick = useCallback(() => {
-    onClose();
-  }, [onClose]);
+    if (!work) return;
+    window.addEventListener('keydown', handleKey, true);
+    return () => window.removeEventListener('keydown', handleKey, true);
+  }, [work, handleKey]);
 
   if (!work) return null;
 
-  const repo = syncedRepo;
-
   return (
     <>
-      <div className="mh-drawer-backdrop" onClick={handleCloseClick} />
-      <div className="mh-drawer">
-        <button type="button" className="mh-drawer-close" onClick={handleCloseClick} aria-label="Close drawer">
+      <div className="mh-drawer-backdrop" onClick={onClose} aria-hidden="true" />
+      <div
+        className="mh-drawer"
+        role="dialog"
+        aria-modal="true"
+        aria-label={work.title[lang]}
+      >
+        <button
+          type="button"
+          className="mh-drawer-close"
+          onClick={onClose}
+          aria-label={lang === 'id' ? 'Tutup pratinjau' : 'Close drawer'}
+        >
           {icons.close}
         </button>
         <div className="mh-drawer-body">
@@ -79,33 +82,32 @@ export default function SpecimenDrawer({
             <p className="mh-drawer-summary-text">{work.summary[lang]}</p>
           </div>
 
-          {repo && (
+          {syncedRepo && (
             <div className="mh-drawer-repo">
-              <span className="mh-drawer-repo-label">{drawerT(lang, 'stars')}</span>
-              <span className="mh-drawer-repo-value">{String(repo.stars ?? 0)}</span>
+              <span className="mh-drawer-repo-label">{drawerT(lang, 'repoStatus')}</span>
+              <span className="mh-drawer-repo-value">
+                {syncedRepo.language || 'Open R&D'} · {syncedRepo.updatedAt.slice(0, 10)}
+              </span>
             </div>
           )}
 
           <div className="mh-drawer-actions">
-            <a
-              href={work.repoUrl || '#'}
-              target="_blank"
-              rel="noopener noreferrer"
+            <button
+              type="button"
               className="mh-drawer-btn mh-drawer-btn-primary"
               onClick={() => {
                 onOpenWork(work.slug);
                 onClose();
               }}
             >
-              {drawerT(lang, 'readFull')} {icons.external}
-            </a>
+              {drawerT(lang, 'readFull')} {icons.jump}
+            </button>
             {work.hasInteractiveArtifact && work.artifactSlug && (
               <button
                 type="button"
                 className="mh-drawer-btn mh-drawer-btn-secondary"
                 onClick={() => {
-                  const slug = work.artifactSlug!;
-                  onOpenArtifact(slug);
+                  onOpenArtifact(work.artifactSlug!);
                   onClose();
                 }}
               >

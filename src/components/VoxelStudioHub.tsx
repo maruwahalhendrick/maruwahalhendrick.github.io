@@ -137,12 +137,37 @@ export default function VoxelStudioHub(props: Props) {
         onSelectZone: (z) => { setFreeOrbit(false); setCameraFocus(z); if (z !== 'archive') setSelectedBookId(null); },
         onSelectBook: (b) => { setFreeOrbit(false); setCameraFocus('archive'); setTierFilter(b.tier); setSelectedBookId(b.id); },
         onAnchorsFrame: (pts) => {
-          for (const z of STATION_ORDER) {
-            const btn = calloutRefs.current[z];
+          const vw = el.clientWidth || window.innerWidth;
+          const vh = el.clientHeight || window.innerHeight;
+          const isNarrow = vw < 720;
+          const padX = isNarrow ? 64 : 76;
+          const placed: Array<{ z: StudioZoneId; x: number; y: number; visible: boolean }> = STATION_ORDER.map((z) => {
             const pt = pts[z];
-            if (!btn || !pt) continue;
-            btn.style.transform = `translate3d(${Math.round(pt.x)}px, ${Math.round(pt.y)}px, 0)`;
-            btn.style.opacity = pt.visible ? '1' : '0';
+            return {
+              z,
+              x: pt ? Math.max(padX, Math.min(vw - padX, pt.x)) : 0,
+              y: pt ? Math.max(44, Math.min(vh - 36, pt.y)) : 0,
+              visible: Boolean(pt?.visible),
+            };
+          });
+          // De-overlap vertically on narrow viewports where left-side stations project near the clamped edge
+          if (isNarrow) {
+            placed.sort((a, b) => a.y - b.y);
+            for (let i = 1; i < placed.length; i++) {
+              const cur = placed[i];
+              for (let j = 0; j < i; j++) {
+                const prev = placed[j];
+                if (Math.abs(cur.x - prev.x) < 116 && Math.abs(cur.y - prev.y) < 38) {
+                  cur.y = Math.min(vh - 32, prev.y + 40);
+                }
+              }
+            }
+          }
+          for (const item of placed) {
+            const btn = calloutRefs.current[item.z];
+            if (!btn) continue;
+            btn.style.transform = `translate3d(${Math.round(item.x)}px, ${Math.round(item.y)}px, 0)`;
+            btn.style.opacity = item.visible ? '1' : '0';
           }
         },
         onReady: () => setReady(true),
@@ -275,6 +300,21 @@ export default function VoxelStudioHub(props: Props) {
 
       <div className="mh-voxel-hud-top">
         <div className="mh-voxel-pill-group">
+          {cameraFocus === 'overview' && !freeOrbit && !activeZone && (
+            <div className="mh-atelier-plaque">
+              <span className="mh-atelier-plaque-kicker">
+                {lang === 'id' ? 'ATELIER R&D TERBUKA // SISTEM & EDGE AI' : 'OPEN R&D ATELIER // SYSTEMS & EDGE AI'}
+              </span>
+              <h1 className="mh-atelier-plaque-title mh-serif">
+                {lang === 'id' ? 'Riset Edge AI di Hardware Lawas' : 'Edge AI on Legacy Silicon'}
+              </h1>
+              <p className="mh-atelier-plaque-sub">
+                {lang === 'id'
+                  ? 'Engine C11 189 KB · agen idle 0 MB · 680 jejak audit ThinkPad E430'
+                  : '189 KB C11 engine · 0 MB idle agent · 680 audited ThinkPad E430 traces'}
+              </p>
+            </div>
+          )}
           {(cameraFocus !== 'overview' || freeOrbit) && (
             <button type="button" className="mh-voxel-ctrl-btn is-accent" onClick={() => focusStation('overview')}>
               {icons.back} <span>{lang === 'id' ? 'Ringkasan' : 'Overview'}</span> <kbd className="mh-voxel-kbd">ESC</kbd>
@@ -283,10 +323,10 @@ export default function VoxelStudioHub(props: Props) {
         </div>
 
         <div className="mh-voxel-pill-group">
-          <button type="button" className={`mh-voxel-ctrl-btn ${freeOrbit ? 'is-active' : ''}`} onClick={() => setFreeOrbit((v) => !v)} aria-pressed={freeOrbit}>{icons.orbit} <span>{freeOrbit ? 'ORBIT ON' : 'ORBIT'}</span></button>
-          <button type="button" className={`mh-voxel-ctrl-btn ${lampOn ? 'is-active' : ''}`} onClick={() => setLampOn((v) => !v)} aria-pressed={lampOn}>{icons.lamp} <span>{lampOn ? 'LAMP' : 'LAMP OFF'}</span></button>
+          <button type="button" className={`mh-voxel-ctrl-btn ${freeOrbit ? 'is-active' : ''}`} onClick={() => setFreeOrbit((v) => !v)} aria-pressed={freeOrbit}>{icons.orbit} <span>{freeOrbit ? (lang === 'id' ? 'ORBIT AKTIF' : 'ORBIT ON') : 'ORBIT'}</span></button>
+          <button type="button" className={`mh-voxel-ctrl-btn ${lampOn ? 'is-active' : ''}`} onClick={() => setLampOn((v) => !v)} aria-pressed={lampOn}>{icons.lamp} <span>{lampOn ? (lang === 'id' ? 'LAMPU' : 'LAMP') : (lang === 'id' ? 'LAMPU MATI' : 'LAMP OFF')}</span></button>
           <button type="button" className="mh-voxel-ctrl-btn" onClick={() => setFpsCap(FPS_CYCLE[(FPS_CYCLE.indexOf(fpsCap) + 1) % FPS_CYCLE.length])}><span className="mh-tabular">{fpsCap} FPS</span></button>
-          <button type="button" className={`mh-voxel-ctrl-btn ${motionOn ? 'is-active' : ''}`} onClick={() => setMotionOn((v) => !v)} aria-pressed={motionOn}><span>{motionOn ? 'MOTION ON' : 'STILL'}</span></button>
+          <button type="button" className={`mh-voxel-ctrl-btn ${motionOn ? 'is-active' : ''}`} onClick={() => setMotionOn((v) => !v)} aria-pressed={motionOn}><span>{motionOn ? (lang === 'id' ? 'GERAK' : 'MOTION ON') : (lang === 'id' ? 'DIAM' : 'STILL')}</span></button>
         </div>
       </div>
 
@@ -374,24 +414,54 @@ export default function VoxelStudioHub(props: Props) {
           {cameraFocus === 'notebooks' && (
             <>
               <div className="mh-station-card-head">
-                <span className="mh-station-kicker">{icons.layers} {lang === 'id' ? 'ENDPOINT COLAB & KAGGLE' : 'COLAB & KAGGLE ENDPOINTS'}</span>
+                <span className="mh-station-kicker">{icons.layers} {lang === 'id' ? 'DAFTAR NOTEBOOK COLAB & KAGGLE' : 'COLAB & KAGGLE NOTEBOOKS'}</span>
                 <span className="mh-station-badge">{manifest.notebooks.length} .IPYNB</span>
               </div>
               <h3 className="mh-station-title mh-serif">
-                {lang === 'id' ? 'Self-Hosted Compute → Harness Lokal' : 'Self-Hosted Compute → Local Harness'}
+                {lang === 'id' ? 'Blueprint Compute Siap Jalan' : 'Runnable Compute Blueprints'}
               </h3>
-              <p className="mh-station-body">
-                {manifest.notebooks.length > 0
-                  ? (lang === 'id'
-                      ? `${manifest.notebooks.length} notebook siap diimpor 1-klik ke Colab/Kaggle untuk menyalakan endpoint model ke harness lokal.`
-                      : `${manifest.notebooks.length} runnable notebooks ready for 1-click Colab/Kaggle import to expose a model endpoint to your local harness.`)
-                  : (lang === 'id'
-                      ? 'Slot protokol siap! Tambahkan notebooks[] di atelier.json repo mana saja untuk memunculkan tombol 1-klik Open in Colab & Kaggle di sini.'
-                      : 'Protocol slot ready! Declare notebooks[] in any repo atelier.json to auto-publish 1-click Open in Colab & Kaggle launchers here.')}
-              </p>
+              {manifest.notebooks.length > 0 ? (
+                <div className="mh-nb-station-list" role="list">
+                  {manifest.notebooks.map((nb) => (
+                    <div key={nb.id || nb.path} className="mh-nb-station-row" role="listitem">
+                      <div className="mh-nb-station-meta">
+                        <span className="mh-nb-runtime-pill">{nb.runtime.toUpperCase()}{nb.gpu ? ` · ${nb.gpu}` : ''}</span>
+                        <span className="mh-nb-repo-tag">{nb.workSlug}</span>
+                      </div>
+                      <strong className="mh-nb-station-name">{nb.title[lang]}</strong>
+                      <div className="mh-nb-station-links">
+                        {nb.colabUrl && (
+                          <a href={nb.colabUrl} target="_blank" rel="noopener noreferrer" className="mh-nb-mini-btn is-primary">
+                            Colab {icons.external}
+                          </a>
+                        )}
+                        {nb.kaggleUrl && (
+                          <a href={nb.kaggleUrl} target="_blank" rel="noopener noreferrer" className="mh-nb-mini-btn">
+                            Kaggle {icons.external}
+                          </a>
+                        )}
+                        {nb.rawUrl && (
+                          <a href={nb.rawUrl} target="_blank" rel="noopener noreferrer" className="mh-nb-mini-btn">
+                            .ipynb {icons.external}
+                          </a>
+                        )}
+                        <button type="button" className="mh-nb-mini-btn" onClick={() => onOpenWork(nb.workSlug)}>
+                          {lang === 'id' ? 'Studi' : 'Study'}
+                        </button>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              ) : (
+                <p className="mh-station-body">
+                  {lang === 'id'
+                    ? 'Slot protokol siap! Tambahkan notebooks[] di atelier.json repo mana saja untuk memunculkan tombol 1-klik Open in Colab & Kaggle di sini.'
+                    : 'Protocol slot ready! Declare notebooks[] in any repo atelier.json to auto-publish 1-click Open in Colab & Kaggle launchers here.'}
+                </p>
+              )}
               <div className="mh-station-actions">
                 <button type="button" className="mh-voxel-sm-btn is-primary" onClick={() => onChangeZone('notebooks')}>
-                  {lang === 'id' ? 'Buka Blueprint Notebooks' : 'Open Notebooks Blueprints'} {icons.external}
+                  {lang === 'id' ? 'Buka Semua Detail & Tunnel CLI' : 'Open Full Blueprints & CLI'} {icons.external}
                 </button>
               </div>
             </>

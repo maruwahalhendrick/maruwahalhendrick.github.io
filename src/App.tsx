@@ -8,7 +8,6 @@ import TopNav from './components/TopNav';
 import CommandPalette from './components/CommandPalette';
 import SpecimenDrawer from './components/SpecimenDrawer';
 import { TextureOverlay } from './components/TextureOverlay';
-import HomePage from './pages/HomePage';
 import { WORKS } from './data/works';
 import { ARTIFACTS } from './data/artifacts';
 import { BENCHMARK_MODELS } from './data/benchmarks';
@@ -19,6 +18,7 @@ import type { AtelierSyncPayload } from './protocol/types';
 import type { StudioZoneId } from './voxel/types';
 import type { WorkItem } from './types/content';
 
+const HomePage = lazy(() => import('./pages/HomePage'));
 const WorkDetailPage = lazy(() => import('./pages/WorkDetailPage'));
 const ArtifactViewerPage = lazy(() => import('./pages/ArtifactViewerPage'));
 const AboutPage = lazy(() => import('./pages/AboutPage'));
@@ -110,6 +110,16 @@ function AppShell() {
         setActiveStudioZone('thinkpad');
         return;
       }
+      if (path === '#harness') {
+        if (location.pathname !== '/') navigate('/');
+        setActiveStudioZone('harness');
+        return;
+      }
+      if (path === '#notebooks') {
+        if (location.pathname !== '/') navigate('/');
+        setActiveStudioZone('notebooks');
+        return;
+      }
       if (path.startsWith('#')) {
         if (location.pathname !== '/') navigate('/');
         setActiveStudioZone('papers');
@@ -175,6 +185,9 @@ function AppShell() {
               />
             }
           />
+          <Route path="/work/lfm3-pi-tek-study" element={<Navigate to="/work/edge-llm-thinkpad-benchmark" replace />} />
+          <Route path="/work/pi-tek-eli5-guide" element={<Navigate to="/artifacts/pi-tek-eli5-storybook" replace />} />
+          <Route path="/benchmark" element={<Navigate to="/work/edge-llm-thinkpad-benchmark" replace />} />
           <Route
             path="/work/:slug"
             element={

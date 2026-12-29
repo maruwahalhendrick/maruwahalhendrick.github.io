@@ -77,10 +77,12 @@ export function createThinkPadMug(
   kit.addBox(tp, 0.62, 0.04, 0.44, 0, 0.02, 0, palette.thinkpadBody, { shininess: 48 });
 
   // 36 physical voxel keys batched into 1 InstancedMesh draw call (36x fewer draw calls!)
-  const keyInst = new THREE.InstancedMesh(
-    kit.unitBox,
-    kit.getMaterial(palette.thinkpadKey, { shininess: 30 }),
-    36
+  const keyInst = kit.trackInstanced(
+    new THREE.InstancedMesh(
+      kit.unitBox,
+      kit.getMaterial(palette.thinkpadKey, { shininess: 30 }),
+      36
+    )
   );
   keyInst.userData.dynamic = true;
   keyInst.castShadow = true;
@@ -142,8 +144,8 @@ export function createThinkPadMug(
     emissiveIntensity: 0.9,
   });
 
-  // Live 12 Hz 3x HiDPI Vector Terminal Screen facing -Z (toward Warrior)
-  const screenTex = kit.createCanvasTexture(384, 240, 3);
+  // Live 12 Hz 2x HiDPI Dynamic Terminal Screen facing -Z (no mipmap regen!)
+  const screenTex = kit.createCanvasTexture(384, 240, 2, true);
   const screenGeo = kit.trackGeometry(new THREE.PlaneGeometry(0.55, 0.35));
   const screenMat = kit.trackMaterial(new THREE.MeshBasicMaterial({ map: screenTex.texture }));
   const scrPlane = new THREE.Mesh(screenGeo, screenMat);
@@ -168,10 +170,12 @@ export function createThinkPadMug(
   kit.addBox(mug, 0.028, 0.08, 0.032, 0.11, 0.09, 0, 0xe0dace);
   kit.addBox(mug, 0.05, 0.028, 0.032, 0.095, 0.05, 0, 0xe0dace);
 
-  const steamInst = new THREE.InstancedMesh(
-    kit.unitBox,
-    kit.getMaterial(0xf8f4ec, { emissive: 0xf8f4ec, emissiveIntensity: 0.35, opacity: 0.45, castShadow: false, receiveShadow: false }),
-    6
+  const steamInst = kit.trackInstanced(
+    new THREE.InstancedMesh(
+      kit.unitBox,
+      kit.getMaterial(0xf8f4ec, { emissive: 0xf8f4ec, emissiveIntensity: 0.35, opacity: 0.45, castShadow: false, receiveShadow: false }),
+      6
+    )
   );
   steamInst.userData.dynamic = true;
   steamInst.castShadow = false;
@@ -193,6 +197,7 @@ export function createThinkPadMug(
   }
 
   let lastPageIdx = 0;
+  let keysDirty = false;
 
   return {
     id: 'thinkpad-workstation',
@@ -218,24 +223,28 @@ export function createThinkPadMug(
     update(_dt: number, elapsed: number, ctx: EntityUpdateContext) {
       const pages = manifest.thinkpadPages;
       const pageIdx = pages.length > 0 ? ctx.thinkpadPageIndex % pages.length : 0;
-      if (pages[pageIdx] && (ctx.textureTick || pageIdx !== lastPageIdx)) {
+      const screenVisible = ctx.activeZone !== 'overview';
+      if (pages[pageIdx] && (pageIdx !== lastPageIdx || (ctx.textureTick && ctx.motionEnabled && screenVisible))) {
         lastPageIdx = pageIdx;
         drawThinkPadScreen(screenTex.ctx, 384, 240, pages[pageIdx], elapsed);
         screenTex.texture.needsUpdate = true;
       }
 
-      const activeKey = Math.floor(elapsed * 10.5) % keyMeta.length;
       const typingActive = ctx.motionEnabled && (ctx.activeZone === 'overview' || ctx.activeZone === 'thinkpad');
-      for (let i = 0; i < keyMeta.length; i++) {
-        const y =
-          typingActive && (i === activeKey || i === (activeKey + 7) % keyMeta.length)
-            ? 0.038
-            : 0.045;
-        tmpPos.set(keyMeta[i].x, y, keyMeta[i].z);
-        tmpMat.compose(tmpPos, tmpQuat, tmpScale);
-        keyInst.setMatrixAt(i, tmpMat);
+      if (typingActive || keysDirty) {
+        const activeKey = Math.floor(elapsed * 10.5) % keyMeta.length;
+        for (let i = 0; i < keyMeta.length; i++) {
+          const y =
+            typingActive && (i === activeKey || i === (activeKey + 7) % keyMeta.length)
+              ? 0.038
+              : 0.045;
+          tmpPos.set(keyMeta[i].x, y, keyMeta[i].z);
+          tmpMat.compose(tmpPos, tmpQuat, tmpScale);
+          keyInst.setMatrixAt(i, tmpMat);
+        }
+        keyInst.instanceMatrix.needsUpdate = true;
+        keysDirty = typingActive;
       }
-      keyInst.instanceMatrix.needsUpdate = true;
 
       if (ctx.motionEnabled) {
         for (let i = 0; i < 6; i++) {

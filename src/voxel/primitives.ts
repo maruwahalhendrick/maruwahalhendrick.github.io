@@ -41,6 +41,7 @@ export class VoxelKit {
   private readonly extraGeometries: THREE.BufferGeometry[] = [];
   private readonly extraMaterials: THREE.Material[] = [];
   private readonly textures: THREE.Texture[] = [];
+  private readonly instancedMeshes: THREE.InstancedMesh[] = [];
 
   public getMaterial(color: number, opts: BoxOptions = {}): THREE.Material {
     const metal = Boolean(opts.metal);
@@ -209,9 +210,15 @@ export class VoxelKit {
       inst.instanceMatrix.needsUpdate = true;
       if (inst.instanceColor) inst.instanceColor.needsUpdate = true;
       inst.computeBoundingSphere();
+      this.instancedMeshes.push(inst);
       root.add(inst);
       for (const m of b.meshes) m.parent?.remove(m);
     }
+  }
+
+  public trackInstanced<T extends THREE.InstancedMesh>(inst: T): T {
+    this.instancedMeshes.push(inst);
+    return inst;
   }
 
   public trackGeometry<T extends THREE.BufferGeometry>(geo: T): T {
@@ -224,7 +231,7 @@ export class VoxelKit {
     return mat;
   }
 
-  public createCanvasTexture(width: number, height: number, scale = 2) {
+  public createCanvasTexture(width: number, height: number, scale = 2, dynamic = false) {
     const canvas = document.createElement('canvas');
     canvas.width = Math.round(width * scale);
     canvas.height = Math.round(height * scale);
@@ -233,10 +240,10 @@ export class VoxelKit {
     ctx.imageSmoothingEnabled = true;
     const texture = new THREE.CanvasTexture(canvas);
     texture.colorSpace = THREE.SRGBColorSpace;
-    texture.generateMipmaps = true;
-    texture.minFilter = THREE.LinearMipmapLinearFilter;
+    texture.generateMipmaps = !dynamic;
+    texture.minFilter = dynamic ? THREE.LinearFilter : THREE.LinearMipmapLinearFilter;
     texture.magFilter = THREE.LinearFilter;
-    texture.anisotropy = this.maxAnisotropy;
+    texture.anisotropy = dynamic ? 1 : this.maxAnisotropy;
     this.textures.push(texture);
     return { canvas, ctx, texture };
   }
@@ -282,6 +289,8 @@ export class VoxelKit {
   }
 
   public dispose(): void {
+    this.instancedMeshes.forEach((inst) => inst.dispose());
+    this.instancedMeshes.length = 0;
     this.unitBox.dispose();
     this.materials.forEach((m) => m.dispose());
     this.materials.clear();

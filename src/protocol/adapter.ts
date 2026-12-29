@@ -13,6 +13,15 @@ import type {
   SyncedProtocolEntry,
 } from './types';
 
+// Priority ordering so the strongest empirical Open R&D hooks lead immediately!
+const WORK_PRIORITY: Record<string, number> = {
+  katsya: 1,
+  'edge-llm-thinkpad-benchmark': 2,
+  'pi-tek-edge-agent': 3,
+  'voice-dictation': 4,
+  'nemotron-gemini-compare': 5,
+};
+
 function mergeContributors(
   declared?: ProtocolContributor[],
   gh?: ProtocolContributor[]
@@ -40,7 +49,7 @@ function hydrateNotebooks(
   if (!notebooks?.length) return undefined;
   return notebooks.map((nb) => {
     const branch = nb.branch || defaultBranch;
-    const isAbs = /^https?:\/\//.test(nb.path);
+    const isAbs = /^https:\/\//.test(nb.path);
     const ghBlob = isAbs ? nb.path : `https://github.com/${repoFullName}/blob/${branch}/${nb.path}`;
     const rawUrl = isAbs ? nb.path : `https://raw.githubusercontent.com/${repoFullName}/${branch}/${nb.path}`;
     const colabUrl =
@@ -98,7 +107,7 @@ function mapManifestToWork(
     summary: manifest.summary,
     tags: manifest.tags,
     headlineStat: manifest.headlineStat,
-    hardwareTarget: manifest.hardwareTarget || 'Static Web / Open Source',
+    hardwareTarget: manifest.hardwareTarget || 'Linux / Open Source',
     repoName: repo.name,
     repoUrl: repo.htmlUrl,
     liveUrl: manifest.liveUrl || repo.homepage || undefined,
@@ -136,13 +145,6 @@ export interface HydratedAtelierData {
   source: string;
 }
 
-/**
- * Single deterministic bridge merging remote `atelier.json` manifests (from `atelier-sync.json`)
- * with baseline curated works/notes/artifacts.
- * - Any repo with a valid `atelier.json` automatically upgrades/adds its WorkItem,
- *   3D shelf book, interactive `<ProtocolVisualizer />` charts, Field Notes, and ThinkPad telemetry.
- * - Zero AI tokens required after adding `atelier.json` to any repo!
- */
 export function hydrateAtelierFromSync(input: {
   syncPayload: AtelierSyncPayload;
   baseWorks: WorkItem[];
@@ -155,20 +157,28 @@ export function hydrateAtelierFromSync(input: {
   const worksBySlug = new Map<string, WorkItem>();
   baseWorks.forEach((w) => worksBySlug.set(w.slug, w));
 
-  const notesById = new Map<string, LabNote>();
-  baseNotes.forEach((n) => notesById.set(n.id, n));
+  const notesByKey = new Map<string, LabNote>();
+  baseNotes.forEach((n) => notesByKey.set(n.id, n));
 
+  const artifactsByUrl = new Map<string, ArtifactItem>();
   const artifactsBySlug = new Map<string, ArtifactItem>();
-  baseArtifacts.forEach((a) => artifactsBySlug.set(a.slug, a));
+  const registerArtifact = (a: ArtifactItem) => {
+    const normUrl = a.filePath.replace(/\/+$/, '').toLowerCase();
+    // Avoid duplicating local standalone reports with remote GH Pages copies of the exact same ELI5/Forensic dossier
+    const isDupEli5 = normUrl.includes('eli5.html') && artifactsBySlug.has('pi-tek-eli5-storybook');
+    const isDupDossier = normUrl.endsWith('/pi-tek-lfm3') && artifactsBySlug.has('lfm3-forensic-report');
+    if (artifactsBySlug.has(a.slug) || artifactsByUrl.has(normUrl) || isDupEli5 || isDupDossier) return;
+    artifactsBySlug.set(a.slug, a);
+    artifactsByUrl.set(normUrl, a);
+  };
+  baseArtifacts.forEach(registerArtifact);
 
   let nextNum = baseWorks.length + 1;
   let protocolManifestCount = 0;
-
   const baseWorkRepoNames = new Set(baseWorks.map((w) => w.repoName).filter(Boolean));
 
   for (const entry of entries) {
     if (!entry.manifest || !entry.manifest.publish) {
-      // Attach auto-detected GitHub contributors to matching flagship works too
       if (entry.githubContributors?.length) {
         for (const [slug, w] of worksBySlug) {
           if (w.repoName === entry.repo.name) {
@@ -188,18 +198,21 @@ export function hydrateAtelierFromSync(input: {
       existing ? Number(existing.number) || nextNum : nextNum++
     );
 
-    // Merge cleanly: remote protocol manifest takes precedence while preserving local custom artifact routes if matched
-    worksBySlug.set(m.slug, {
+    // Preserve defined curated fields (e.g. bibtex, artifactSlug, liveUrl, installCmd) when remote omits them
+    const merged: WorkItem = {
       ...(existing ?? {}),
       ...converted,
-      artifactSlug: converted.artifactSlug ?? existing?.artifactSlug,
-      hasInteractiveArtifact:
-        converted.hasInteractiveArtifact || Boolean(existing?.hasInteractiveArtifact),
-    });
+      bibtex: converted.bibtex ?? existing?.bibtex,
+      installCmd: converted.installCmd ?? existing?.installCmd,
+      liveUrl: converted.liveUrl ?? existing?.liveUrl,
+      artifactSlug: existing?.artifactSlug ?? converted.artifactSlug,
+      hasInteractiveArtifact: Boolean(existing?.artifactSlug || converted.hasInteractiveArtifact),
+    };
+    worksBySlug.set(m.slug, merged);
 
     if (m.notes) {
       for (const note of m.notes) {
-        notesById.set(note.id, {
+        notesByKey.set(note.id, {
           id: note.id,
           date: note.date,
           tag: note.tag,
@@ -212,30 +225,32 @@ export function hydrateAtelierFromSync(input: {
 
     if (m.artifacts) {
       for (const art of m.artifacts) {
-        if (!artifactsBySlug.has(art.slug)) {
-          artifactsBySlug.set(art.slug, {
-            slug: art.slug,
-            title: art.title,
-            description: art.description ?? m.summary,
-            filePath: art.url,
-            fileSizeLabel: art.sizeLabel ?? 'Live HTML',
-            relatedWorkSlug: m.slug,
-            date: m.date,
-            formatLabel: art.format ?? 'Standalone HTML',
-          });
-        }
+        registerArtifact({
+          slug: art.slug,
+          title: art.title,
+          description: art.description ?? m.summary,
+          filePath: art.url,
+          fileSizeLabel: art.sizeLabel ?? 'External',
+          relatedWorkSlug: m.slug,
+          date: m.date,
+          formatLabel: art.format ?? 'HTML / Document',
+        });
       }
     }
   }
 
-  const works = Array.from(worksBySlug.values()).sort((a, b) =>
-    a.number.localeCompare(b.number)
-  );
-  const notes = Array.from(notesById.values()).sort((a, b) =>
-    b.date.localeCompare(a.date)
-  );
+  // Deterministic ranking: lead with strongest empirical Open R&D hooks, then renumber 01..NN cleanly
+  const works = Array.from(worksBySlug.values())
+    .sort((a, b) => {
+      const pa = WORK_PRIORITY[a.slug] ?? 99;
+      const pb = WORK_PRIORITY[b.slug] ?? 99;
+      if (pa !== pb) return pa - pb;
+      return b.date.localeCompare(a.date);
+    })
+    .map((w, idx) => ({ ...w, number: String(idx + 1).padStart(2, '0') }));
+
+  const notes = Array.from(notesByKey.values()).sort((a, b) => b.date.localeCompare(a.date));
   const artifacts = Array.from(artifactsBySlug.values());
-  // Strict opt-in filter: expose ONLY repos carrying a valid published atelier.json OR verified flagship Open R&D repos
   const repos = entries
     .filter((e) => (e.manifest && e.manifest.publish) || baseWorkRepoNames.has(e.repo.name))
     .map((e) => e.repo);

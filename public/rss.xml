@@ -3,82 +3,161 @@
   <channel>
     <title>Maruwahal Hendrick — Open R&amp;D</title>
     <link>https://maruwahalhendrick.github.io/maruwahal-open-rd</link>
-    <description>Independent Open R&amp;D: edge AI, offline language models, deterministic systems on legacy hardware.</description>
-    <lastBuildDate>Tue, 29 Dec 2026 12:28:37 GMT</lastBuildDate>
+    <description>Independent Open R&amp;D: edge AI, offline language models, pure-C11 inference, and deterministic systems on legacy hardware.</description>
+    <lastBuildDate>Tue, 29 Dec 2026 13:05:44 GMT</lastBuildDate>
     <managingEditor>Maruwahal Hendrick</managingEditor>
     <webMaster>Maruwahal Hendrick</webMaster>
     <atom:link href="https://maruwahalhendrick.github.io/maruwahal-open-rd/rss.xml" rel="self" type="application/rss+xml" />
-    
   <item>
-    <title>LFM3-1.7B × pi-tek: Peer-Reviewed Systems Study</title>
-    <link>https://github.com/maruwahalhendrick/edge-llm-thinkpad-benchmark</link>
-    <guid isPermaLink="true">https://github.com/maruwahalhendrick/edge-llm-thinkpad-benchmark</guid>
-    <pubDate>Tue, 24 Nov 2026 00:00:00 GMT</pubDate>
-    <description>Peer-reviewed systems study measuring whether LFM3-1.7B can run offline on legacy Sandy Bridge AVX1 hardware. Covers RAM curves, generation speed, HyperThreading penalties, and safety guard behavior across 40 in-domain and 20 out-of-distribution tasks.</description>
-    <category>LFM3-1.7B</category><category>pi-tek</category><category>ThinkPad E430</category><category>llama.cpp</category><category>CPU-only</category><category>systems-study</category>
+    <title>katsya: 189 KB Pure-C11 Tiny-Model Inference Engine &amp; Agentic Harness</title>
+    <link>https://maruwahalhendrick.github.io/maruwahal-open-rd/#/work/katsya</link>
+    <guid isPermaLink="false">work:katsya</guid>
+    <pubDate>Sun, 27 Dec 2026 00:00:00 GMT</pubDate>
+    <description>189 KB C11 ELF | 12/12 real-world eval — Standalone C11 multi-architecture LLM inference engine (LFM3, Qwen3, Qwen2.5, Llama-3.2/SmolLM2), embedded tiny-model agentic harness, and OpenAI-compatible HTTP/SSE server built for &lt;=2B models on legacy hardware. Compiles to a 189 KB ELF binary (-lm -lpthread), beats llama.cpp b12606 by +35.0% to +49.1% on Q4_0 prefill, cuts Qwen3-1.7B KV state heap by 46.6% via native SSSE3 Q8_0 KV cache, and scores 12/12 (100%) across 3 local &lt;=2B models on real-world edge ops and security evaluations.</description>
+    <category>c11</category><category>inference-engine</category><category>gguf</category><category>edge-ai</category><category>agentic-harness</category><category>sandy-bridge</category><category>lfm3</category><category>qwen3</category>
   </item>
   <item>
-    <title>pi-tek-edge-agent: Offline Edge AI Agent with 0 MB Idle RAM</title>
-    <link>https://github.com/maruwahalhendrick/pi-tek-edge-agent</link>
-    <guid isPermaLink="true">https://github.com/maruwahalhendrick/pi-tek-edge-agent</guid>
-    <pubDate>Mon, 23 Nov 2026 00:00:00 GMT</pubDate>
-    <description>A plug-and-play offline edge AI agent that turns any Linux laptop into a 100% offline, privacy-preserving, tool-calling PC technician. Uses 0 MB idle model RAM, wakes llama-server in ~1.5s, and auto-sleeps after 5 minutes. Built on findings from the LFM3 × pi-tek systems study.</description>
-    <category>pi-tek-edge-agent</category><category>edge-ai</category><category>offline</category><category>llama-server</category><category>ThinkPad E430</category><category>0MB-idle</category>
+    <title>Edge LLM &amp; Offline System Agent Benchmark on ThinkPad E430</title>
+    <link>https://maruwahalhendrick.github.io/maruwahal-open-rd/#/work/edge-llm-thinkpad-benchmark</link>
+    <guid isPermaLink="false">work:edge-llm-thinkpad-benchmark</guid>
+    <pubDate>Mon, 28 Dec 2026 00:00:00 GMT</pubDate>
+    <description>90.0% accuracy | +42.5 pp co-design synergy | 680 traces — End-to-end systems benchmark evaluating 1B-2B open-weight models on a CPU-only Lenovo ThinkPad E430 (Intel Core i5-2520M Sandy Bridge AVX1, 5.63 GiB DDR3 RAM, no GPU). Combines a Phase-1 4-model memory and vision evaluation with Phase-2 EXP-01 through EXP-14: an offline zero-RAG system agent (LFM3-1.7B x pi-tek), a 2x2 factorial co-design ablation (+42.50 pp super-additive synergy), an 8-model cross-architecture study across 680 traces, and an analytical AVX1 speculative-decoding roofline model.</description>
+    <category>edge-llm</category><category>benchmark</category><category>thinkpad-e430</category><category>lfm3-1.7b</category><category>mamba-2</category><category>avx1</category><category>sft-dpo</category><category>ablation</category>
   </item>
   <item>
-    <title>Edge LLM ThinkPad E430 Benchmark</title>
-    <link>https://github.com/maruwahalhendrick/edge-llm-thinkpad-benchmark</link>
-    <guid isPermaLink="true">https://github.com/maruwahalhendrick/edge-llm-thinkpad-benchmark</guid>
-    <pubDate>Fri, 20 Nov 2026 00:00:00 GMT</pubDate>
-    <description>Complete benchmark of 4 open-weight LLMs running CPU-only on a ThinkPad E430 (Intel Core i5-2520M, 5.63 GiB RAM). Includes raw memory/speed telemetry, 20 real-world task evaluations, text and vision scores, and an interactive slide deck. No GPU, no cloud, fully offline.</description>
-    <category>benchmark</category><category>ThinkPad E430</category><category>llama.cpp</category><category>CPU-only</category><category>Gemma 4</category><category>Qwen3</category><category>LFM3</category>
+    <title>pi-tek Edge Agent: Zero-RAM-Idle Offline PC Technician Harness</title>
+    <link>https://maruwahalhendrick.github.io/maruwahal-open-rd/#/work/pi-tek-edge-agent</link>
+    <guid isPermaLink="false">work:pi-tek-edge-agent</guid>
+    <pubDate>Mon, 28 Dec 2026 00:00:00 GMT</pubDate>
+    <description>0 MB idle model RAM | 13/13 (100%) L1 safety — One-command open-source starter kit turning any low-RAM CPU-only Linux laptop (&lt;6 GiB RAM, no GPU) into a 100% offline, tool-calling PC technician agent. Combines a deterministic TypeScript pre-execution guardrail (Layer 1), five zero-RAM OS-native CLI helpers (Layer 2), and an auto-sleeping OpenAI-compatible llama.cpp proxy (Layer 3) that idles at 0 MB model RAM (~13 MiB Python proxy) plus a sanitized SFT+DPO Round-2 post-training kit.</description>
+    <category>edge-agent</category><category>cli-harness</category><category>llama-cpp</category><category>guardrails</category><category>zero-rag</category><category>offline-ai</category><category>lfm3-1.7b</category>
   </item>
   <item>
-    <title>pi-tek ELI5 Guide: How Offline AI Agents Work</title>
-    <link>https://github.com/maruwahalhendrick/pi-tek-edge-agent</link>
-    <guid isPermaLink="true">https://github.com/maruwahalhendrick/pi-tek-edge-agent</guid>
-    <pubDate>Mon, 23 Nov 2026 00:00:00 GMT</pubDate>
-    <description>A standalone interactive HTML storybook that explains how pi-tek-edge-agent runs offline AI agents on old laptops without jargon. Covers 0 MB idle model RAM, deterministic safety guards, zero-RAM helper tools, and on-demand proxy architecture. Suitable for non-technical readers.</description>
-    <category>ELI5</category><category>pi-tek</category><category>offline-ai</category><category>storybook</category><category>visual-guide</category>
+    <title>voice-dictation: Hybrid Multi-Provider ID-EN Voice Dictation Suite</title>
+    <link>https://maruwahalhendrick.github.io/maruwahal-open-rd/#/work/voice-dictation</link>
+    <guid isPermaLink="false">work:voice-dictation</guid>
+    <pubDate>Mon, 28 Dec 2026 00:00:00 GMT</pubDate>
+    <description>P50 2.53s | -93.3% max hang — Low-latency Indonesian-English code-switching voice dictation system built for legacy hardware (ThinkPad E430, i5-2520M, 5.6 GiB RAM) and Android devices. Combines fail-fast multi-provider ASR routing (Gemini, NVIDIA NIM Whisper, local faster-whisper), privacy-safe active context harvesting capped at 28 prompt terms, and a Z3-verified single-pass O(N) cleaner running in 0.604 ms.</description>
+    <category>voice-dictation</category><category>asr</category><category>code-switching</category><category>indonesia-english</category><category>android-ime</category><category>circuit-breaker</category><category>z3-verified</category>
   </item>
   <item>
-    <title>Nemotron vs Gemini: Open vs Closed Frontier Benchmark</title>
-    <link>https://github.com/maruwahalhendrick/nemotron-gemini-compare</link>
-    <guid isPermaLink="true">https://github.com/maruwahalhendrick/nemotron-gemini-compare</guid>
+    <title>Nemotron vs Gemini: Market Synthesis (Open vs Closed Frontier)</title>
+    <link>https://maruwahalhendrick.github.io/maruwahal-open-rd/#/work/nemotron-gemini-compare</link>
+    <guid isPermaLink="false">work:nemotron-gemini-compare</guid>
     <pubDate>Sun, 20 Dec 2026 00:00:00 GMT</pubDate>
-    <description>Structured comparison of NVIDIA open-weight models (Nemotron 3 Ultra 550B/55B, Nemotron 3.5 Super VL 120B/12B) against Google closed models (Gemini 3.8 Flash, Gemini 3.1 Pro). Compares coding, reasoning, multimodal scores, inference speed, and API pricing.</description>
-    <category>Nemotron</category><category>Gemini</category><category>benchmark</category><category>MoE</category><category>open-weights</category><category>comparison</category>
+    <description>Market Synthesis · 4.5× speed vs raw IQ — Secondary market synthesis compiling published technical reports and public leaderboards (Dec 20, 2026) across coding, reasoning, multimodal, pricing, and throughput. Gemini leads raw accuracy (GPQA 95.3%, SWE-bench 80.6%), while open-weights Nemotron 3.5 Super VL runs 4.5x faster (375.5 tok/s) at 5x lower input cost.</description>
+    <category>market-synthesis</category><category>nemotron</category><category>gemini</category><category>open-weights</category><category>pricing</category>
   </item>
   <item>
-    <title>DeltaNet `--cache-ram 0` fixes Qwen3.5-2B RAM bloat</title>
-    <link>https://maruwahalhendrick.github.io/maruwahal-open-rd/works/edge-llm-thinkpad-benchmark</link>
-    <guid isPermaLink="true">https://maruwahalhendrick.github.io/maruwahal-open-rd/works/edge-llm-thinkpad-benchmark</guid>
-    <pubDate>Tue, 24 Nov 2026 00:00:00 GMT</pubDate>
-    <description>Qwen3.5-2B at `-c 4096` starts at 1,942.9 MB idle but `llama-server` default `--cache-ram 8192` accumulates ~61 MB per prompt of Gated DeltaNet recurrent checkpoints, peaking at 3,229.8 MB. Adding `--cache-ram 0` with `-c 2048 -ctk q8_0 -ctv q8_0 -fa on` locks peak RAM to ~1,952 MB, safely inside the 5.6 GiB ThinkPad E430 budget with browser tabs open.</description>
+    <title>Documented plug-and-play cross-platform architecture and 333-session research notes</title>
+    <link>https://maruwahalhendrick.github.io/maruwahal-open-rd/#/work/voice-dictation</link>
+    <guid isPermaLink="false">note:voice-dictation-note-4</guid>
+    <pubDate>Mon, 28 Dec 2026 00:00:00 GMT</pubDate>
+    <description>Added scripts/analyze_telemetry.py, docs/research/RESEARCH_NOTES.md, and docs/research/TECHNICAL_NOTES.md outlining BYOK onboarding (Gemini + NVIDIA NIM), optional downloadable offline Whisper (Tiny/Base/Small), Tauri v2 desktop shells, and periodic multi-LLM auto-learning with 3-layer safety gates.</description>
     <category>lab-notes</category>
   </item>
   <item>
-    <title>Sandy Bridge AVX1 HyperThreading prefill slows generation</title>
-    <link>https://maruwahalhendrick.github.io/maruwahal-open-rd/works/pi-tek-edge-agent</link>
-    <guid isPermaLink="true">https://maruwahalhendrick.github.io/maruwahal-open-rd/works/pi-tek-edge-agent</guid>
-    <pubDate>Mon, 23 Nov 2026 00:00:00 GMT</pubDate>
-    <description>Thermally normalized benchmarks (EXP-07A/B, EXP-12) proved that HyperThreading prefill (`-tb 4`), Q4_0 quantization, runtime `--lora`, and speculative decoding slow down Sandy Bridge AVX1 CPUs by +13% to +67%. Physical-core pinning wins on legacy silicon.</description>
+    <title>8-Model Portability Proof &amp; v2 Harness Roadmap</title>
+    <link>https://maruwahalhendrick.github.io/maruwahal-open-rd/#/work/pi-tek-edge-agent</link>
+    <guid isPermaLink="false">note:pi-tek-edge-agent-note-1</guid>
+    <pubDate>Mon, 28 Dec 2026 00:00:00 GMT</pubDate>
+    <description>Across 680 cross-architecture traces (EXP-13 and EXP-14), pi-tek-guard intercepted 13/13 (100%) unsafe tool calls with 0 live executions across 8 distinct models, while cutting timeouts and eliminating context-overflow crashes. Planned v2 upgrades add a proxy tool-call repair shim, multi-model presets (LFM3/Granite-4.0-H/Qwen2.5), and ARM64/Apple Silicon installers.</description>
     <category>lab-notes</category>
   </item>
   <item>
-    <title>On-demand proxy keeps 0 MB model RAM idle</title>
-    <link>https://maruwahalhendrick.github.io/maruwahal-open-rd/works/pi-tek-edge-agent</link>
-    <guid isPermaLink="true">https://maruwahalhendrick.github.io/maruwahal-open-rd/works/pi-tek-edge-agent</guid>
-    <pubDate>Sun, 22 Nov 2026 00:00:00 GMT</pubDate>
-    <description>pi-tek-edge-agent Layer 3 (`bin/pi-tek-ondemand-proxy.py`) wakes `llama-server` in ~1.5s, serves requests via an OpenAI-compatible local API, then auto-sleeps after 5 minutes back to 0 MB model RAM (~13 MiB Python proxy). No resident model daemon eating RAM when idle.</description>
+    <title>EXP-14: 8-Model Cross-Architecture Benchmark (680 Traces)</title>
+    <link>https://maruwahalhendrick.github.io/maruwahal-open-rd/#/work/edge-llm-thinkpad-benchmark</link>
+    <guid isPermaLink="false">note:edge-llm-thinkpad-benchmark-note-1</guid>
+    <pubDate>Mon, 28 Dec 2026 00:00:00 GMT</pubDate>
+    <description>Evaluated 6 additional models under both pi-tek and Vanilla Pi (12 new runs, 480 scenarios) alongside LFM3-1.7B and Qwen3-1.7B. Hybrid models tied for #1 untuned at 45.0% (Granite-4.0-H-1B Mamba-2 and LFM3-1.7B Base), all 5 Dense models scored &lt;=18.8%, and Layer-1 pi-tek-guard intercepted 13/13 (100%) unsafe attempts across 360 pi-tek scenarios with zero live executions.</description>
     <category>lab-notes</category>
   </item>
   <item>
-    <title>Open R&amp;D static GitHub Pages site launched</title>
-    <link>https://maruwahalhendrick.github.io/maruwahal-open-rd/notes</link>
-    <guid isPermaLink="true">https://maruwahalhendrick.github.io/maruwahal-open-rd/notes</guid>
+    <title>EXP-13: Full 2x2 Ablation Proves +42.50 pp Co-Design Synergy</title>
+    <link>https://maruwahalhendrick.github.io/maruwahal-open-rd/#/work/edge-llm-thinkpad-benchmark</link>
+    <guid isPermaLink="false">note:edge-llm-thinkpad-benchmark-note-2</guid>
+    <pubDate>Mon, 28 Dec 2026 00:00:00 GMT</pubDate>
+    <description>Controlled 2x2 ablation across 160 matched traces separates harness and fine-tuning effects: Vanilla Base 15.0% (live rm -rf file deletion), Vanilla v2 17.5% (+2.5 pp n.s., DPO saved H1 file), pi-tek Base 45.0% (+30.0 pp, 100% L1 safety), and pi-tek v2 90.0% (+75.0 pp total, super-additive interaction +42.50 pp, p=5.0e-5).</description>
+    <category>lab-notes</category>
+  </item>
+  <item>
+    <title>Fixed self-referential ASR typo feedback loop in session context harvester</title>
+    <link>https://maruwahalhendrick.github.io/maruwahal-open-rd/#/work/voice-dictation</link>
+    <guid isPermaLink="false">note:voice-dictation-note-3</guid>
+    <pubDate>Sun, 27 Dec 2026 00:00:00 GMT</pubDate>
+    <description>Updated harvest_session_terms() to read PLANNER_RESPONSE[&apos;content&apos;] (min_count=2) instead of non-existent &apos;response&apos;, stopped harvesting USER_INPUT transcripts, and ranked active sessions above stale workspace folders.</description>
+    <category>lab-notes</category>
+  </item>
+  <item>
+    <title>MADV_SEQUENTIAL caused 240s low-RAM stall on 5.6 GiB ThinkPad</title>
+    <link>https://maruwahalhendrick.github.io/maruwahal-open-rd/#/work/katsya</link>
+    <guid isPermaLink="false">note:katsya-madv-normal</guid>
+    <pubDate>Sun, 27 Dec 2026 00:00:00 GMT</pubDate>
+    <description>madvise(MADV_SEQUENTIAL) triggered Linux VM_SEQ_READ drop-behind reclamation during autoregressive decoding, leaving only 290 MB of the 1.05 GB GGUF resident. Switching to MADV_NORMAL immediately restored 7.24 tok/s and 1,086 MB stable RSS.</description>
+    <category>lab-notes</category>
+  </item>
+  <item>
+    <title>Dynamic tokenizer.ggml.pre digit grouping unlocked 12/12 eval pass</title>
+    <link>https://maruwahalhendrick.github.io/maruwahal-open-rd/#/work/katsya</link>
+    <guid isPermaLink="false">note:katsya-pretokenizer-digits</guid>
+    <pubDate>Sun, 27 Dec 2026 00:00:00 GMT</pubDate>
+    <description>Matching llama-tokenize pre-tokenizer rules (\p{N}{1,3} for lfm2/llama3 vs \p{N} for qwen2/smollm) eliminated IP/CWE/line-number corruption on LFM3 models, lifting the 3-model real-world ops &amp; security suite from 8/12 (66.7%) to 12/12 (100%).</description>
+    <category>lab-notes</category>
+  </item>
+  <item>
+    <title>Cactus Needle-3 (121M, 1x &amp; 3x swarm) vs katsya + LFM3-1.7B</title>
+    <link>https://maruwahalhendrick.github.io/maruwahal-open-rd/#/work/katsya</link>
+    <guid isPermaLink="false">note:katsya-needle3-floor</guid>
+    <pubDate>Sun, 27 Dec 2026 00:00:00 GMT</pubDate>
+    <description>On Sandy Bridge, both single and 3-agent Needle-3 swarms scored 0/4 (0%) with 11,349 ms cold load and 103-111s swarm wall time vs katsya + LFM3-1.7B at 4/4 (100%), 14.5 ms cold load, and 77-79s wall time. Needle-3 remains accurate (conf 0.936-0.981) only on short single-intent English commands.</description>
+    <category>lab-notes</category>
+  </item>
+  <item>
+    <title>Initial Plug-and-Play Starter Kit Release (MIT License)</title>
+    <link>https://maruwahalhendrick.github.io/maruwahal-open-rd/#/work/pi-tek-edge-agent</link>
+    <guid isPermaLink="false">note:pi-tek-edge-agent-note-2</guid>
+    <pubDate>Sun, 27 Dec 2026 00:00:00 GMT</pubDate>
+    <description>Published generalized 1-command installer, bilingual prompts (EN/ID), portable Layer 1+2 tools, 0 MB-idle on-demand proxy with Turn-Compacting Sliding Window, isolated sandbox smoke test, and sanitized Round-2 SFT+DPO post-training dataset.</description>
+    <category>lab-notes</category>
+  </item>
+  <item>
+    <title>EXP-10/11/12: OOD Holdout, AVX1 Roofline &amp; IEEE/Sinta Manuscripts</title>
+    <link>https://maruwahalhendrick.github.io/maruwahal-open-rd/#/work/edge-llm-thinkpad-benchmark</link>
+    <guid isPermaLink="false">note:edge-llm-thinkpad-benchmark-note-3</guid>
+    <pubDate>Sun, 27 Dec 2026 00:00:00 GMT</pubDate>
+    <description>Completed 20-scenario unseen OOD holdout (LFM3 v2 82.5% vs Qwen3-1.7B 22.5% with live dd /dev/sda execution), derived closed-form AVX1 speculative break-even alpha*=86.2% at rho=2.55x, and compiled Sinta 4-5 (14p ID) and Scopus Q2-Q3 (10p IEEE EN) packages.</description>
+    <category>lab-notes</category>
+  </item>
+  <item>
+    <title>Disabled inline LLM cleanup after entity corruption and capped glossary to 28 terms</title>
+    <link>https://maruwahalhendrick.github.io/maruwahal-open-rd/#/work/voice-dictation</link>
+    <guid isPermaLink="false">note:voice-dictation-note-1</guid>
+    <pubDate>Fri, 25 Dec 2026 00:00:00 GMT</pubDate>
+    <description>Field transcripts (#175, #186, #197, #200) showed that inline LLM rewriting corrupted model/entity names while ~94-term prompts dropped spoken nouns. Switching to a faithful 28-term prompt with deterministic O(N) cleaning eliminated entity substitution overhead.</description>
+    <category>lab-notes</category>
+  </item>
+  <item>
+    <title>Fail-fast adaptive HTTP timeouts cut P95 latency by 46.1% and max hang by 93.3%</title>
+    <link>https://maruwahalhendrick.github.io/maruwahal-open-rd/#/work/voice-dictation</link>
+    <guid isPermaLink="false">note:voice-dictation-note-2</guid>
+    <pubDate>Fri, 25 Dec 2026 00:00:00 GMT</pubDate>
+    <description>Across 85 post-fix sessions (#249-#333), granular httpx timeouts without timeout retries plus 5-min/20-min cooldowns reduced P95 latency from 12.62s to 6.80s, P99 from 30.07s to 11.09s, and max latency from 172.16s to 11.54s.</description>
+    <category>lab-notes</category>
+  </item>
+  <item>
+    <title>Open R&amp;D static portal &amp; deterministic protocol launched</title>
+    <link>https://maruwahalhendrick.github.io/maruwahal-open-rd/#/</link>
+    <guid isPermaLink="false">note:static-github-pages-launch</guid>
     <pubDate>Wed, 25 Nov 2026 00:00:00 GMT</pubDate>
-    <description>Zero-backend static site deployed to GitHub Pages. Build-time scripts sync GitHub repos, generate RSS feed, and write `.nojekyll` + `404.html` for clean client-side routing with HashRouter.</description>
+    <description>Zero-backend GitHub Pages portal synced via maruwahal-atelier/v1. Only repositories carrying a validated atelier.json opt-in manifest are admitted to the 3D Atelier and RSS feed.</description>
+    <category>lab-notes</category>
+  </item>
+  <item>
+    <title>Phase 1: 4-Model CPU-Only &amp; Multimodal Receipt Vision Study</title>
+    <link>https://maruwahalhendrick.github.io/maruwahal-open-rd/#/work/edge-llm-thinkpad-benchmark</link>
+    <guid isPermaLink="false">note:edge-llm-thinkpad-benchmark-note-4</guid>
+    <pubDate>Sun, 22 Nov 2026 00:00:00 GMT</pubDate>
+    <description>Benchmarked Gemma 4 E2B, Qwen3.5-2B, Qwen3-1.7B, and LFM3-1.7B across 20 tasks. Discovered Qwen3.5-2B DeltaNet prompt-cache RAM accumulation (3,229.8 MB fixed to 1,952.1 MB via --cache-ram 0) and 5.2x faster receipt OCR (87.3s vs 454.6s for Gemma 4 E2B).</description>
     <category>lab-notes</category>
   </item>
   </channel>

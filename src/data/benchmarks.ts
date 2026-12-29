@@ -14,8 +14,8 @@ export const BENCHMARK_MODELS: BenchmarkModelRow[] = [
     textScore190: 170.0,
     visionScore10: 6.5,
     note: {
-      en: 'ThinkPad E430 CPU-only (Intel Core i5-2520M, 5.63 GiB RAM, llama.cpp b12606). Best text score and fastest prompt processing, but highest peak RAM at default context.',
-      id: 'ThinkPad E430 CPU-only (Intel Core i5-2520M, 5.63 GiB RAM, llama.cpp b12606). Skor teks tertinggi dan pemrosesan prompt tercepat, tapi peak RAM paling tinggi pada konteks default.'
+      en: 'ThinkPad E430 CPU-only (llama.cpp b12606). Best text score (170/190), but highest RAM; optimal 3,850.5 MB required -c 1024.',
+      id: 'ThinkPad E430 CPU-only (llama.cpp b12606). Skor teks tertinggi (170/190), tapi RAM tertinggi; optimal 3.850,5 MB butuh -c 1024.'
     }
   },
   {
@@ -65,8 +65,8 @@ export const BENCHMARK_MODELS: BenchmarkModelRow[] = [
     textScore190: 109.0,
     visionScore10: null,
     note: {
-      en: 'ThinkPad E430 CPU-only (Intel Core i5-2520M, 5.63 GiB RAM, llama.cpp b12606). Smallest GGUF at 1,001 MB and lowest peak RAM at 2,184.4 MB. No vision capability tested.',
-      id: 'ThinkPad E430 CPU-only (Intel Core i5-2520M, 5.63 GiB RAM, llama.cpp b12606). GGUF terkecil 1,001 MB dan peak RAM terendah 2,184.4 MB. Tidak ada kemampuan vision yang diuji.'
+      en: 'Phase-1 untuned QAD-Q4_0 (1,001 MB GGUF): 2,184.4 MB at -c 4096 (7.02 t/s physical E430 calibration). Phase-2 pi-tek Q4_K_M runs at 1,257 MiB VmRSS.',
+      id: 'Fase-1 untuned QAD-Q4_0 (GGUF 1.001 MB): 2.184,4 MB pada -c 4096 (kalibrasi fisik E430 7,02 t/s). Fase-2 pi-tek Q4_K_M berjalan di 1.257 MiB VmRSS.'
     }
   }
 ];

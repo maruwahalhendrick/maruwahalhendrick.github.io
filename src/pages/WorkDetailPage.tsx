@@ -73,12 +73,14 @@ export default function WorkDetailPage({
 
   return (
     <div className="mh-work-shell">
-      <ReadingScrubber
-        sections={work.sections.map((s) => ({ id: s.id, label: s.heading[lang] }))}
-        activeSectionId={activeSectionId}
-        progress={progress}
-        onJump={(id) => document.getElementById(`section-${id}`)?.scrollIntoView({ behavior: 'smooth' })}
-      />
+      {work.sections.length > 1 && (
+        <ReadingScrubber
+          sections={work.sections.map((s) => ({ id: s.id, label: s.heading[lang] }))}
+          activeSectionId={activeSectionId}
+          progress={progress}
+          onJump={(id) => document.getElementById(`section-${id}`)?.scrollIntoView({ behavior: 'smooth' })}
+        />
+      )}
 
       <header className="mh-work-title-strip">
         <span className="mh-work-number">{work.number} · {work.date}</span>
@@ -167,7 +169,7 @@ export default function WorkDetailPage({
           />
         )}
 
-        {(work.slug === 'edge-llm-thinkpad-benchmark' || work.slug === 'lfm3-pi-tek-study') && (
+        {work.slug === 'edge-llm-thinkpad-benchmark' && (
           <BenchmarkExplorer models={benchmarks} lang={lang} />
         )}
         {work.slug === 'nemotron-gemini-compare' && <NemotronCompareExplorer lang={lang} />}

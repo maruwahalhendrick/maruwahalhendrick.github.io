@@ -1,6 +1,6 @@
 {
   "protocol": "maruwahal-atelier/v1",
-  "syncedAt": "2026-12-29T12:28:36.857Z",
+  "syncedAt": "2026-12-29T13:05:43.893Z",
   "username": "maruwahalhendrick",
   "source": "github-api",
   "entries": [
@@ -1643,6 +1643,7 @@
       },
       "manifest": null,
       "manifestSource": "flagship-builtin",
+      "branch": "main",
       "githubContributors": [
         {
           "name": "abel-TI23",

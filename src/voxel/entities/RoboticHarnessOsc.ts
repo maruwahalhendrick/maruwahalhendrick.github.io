@@ -169,9 +169,9 @@ export function createRoboticHarnessOsc(kit: VoxelKit, manifest: AtelierManifest
   kit.addBox(osc, 0.025, 0.025, 0.02, 0.24, 0.16, 0.225, 0x56ff98, { emissive: 0x40f88e, emissiveIntensity: 1.5 });
   kit.addBox(osc, 0.025, 0.025, 0.02, 0.24, 0.11, 0.225, 0x56ff98, { emissive: 0x40f88e, emissiveIntensity: 1.2 });
 
-  // Bezel & Live 3x HiDPI Vector CRT Screen
+  // Bezel & Live 2x HiDPI Dynamic CRT Screen (no mipmap regen!)
   kit.addBox(osc, 0.32, 0.28, 0.02, -0.11, 0.22, 0.212, palette.crtBezel);
-  const oscTex = kit.createCanvasTexture(192, 160, 3);
+  const oscTex = kit.createCanvasTexture(192, 160, 2, true);
   const oscGeo = kit.trackGeometry(new THREE.PlaneGeometry(0.28, 0.24));
   const oscMat = kit.trackMaterial(new THREE.MeshBasicMaterial({ map: oscTex.texture }));
   const crtPlane = new THREE.Mesh(oscGeo, oscMat);
@@ -226,7 +226,7 @@ export function createRoboticHarnessOsc(kit: VoxelKit, manifest: AtelierManifest
         clawR.rotation.z = -grip;
       }
 
-      if (ctx.textureTick || ctx.oscModeIndex !== lastOscMode) {
+      if (ctx.oscModeIndex !== lastOscMode || (ctx.textureTick && ctx.motionEnabled)) {
         lastOscMode = ctx.oscModeIndex;
         drawOscilloscopeScreen(oscTex.ctx, 192, 160, modes, ctx.oscModeIndex, elapsed);
         oscTex.texture.needsUpdate = true;
