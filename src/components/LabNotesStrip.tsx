@@ -1,4 +1,4 @@
-import { LabNote, Lang } from '../types/content';
+import type { LabNote, Lang } from '../types/content';
 import { RoughAnnotation } from './RoughAnnotation';
 
 function formatSyncDate(raw: string): string {
@@ -8,9 +8,9 @@ function formatSyncDate(raw: string): string {
 
 const t = (lang: Lang, key: string) => {
   const dict: Record<string, { en: string; id: string }> = {
-    rss: { en: 'RSS feed', id: 'Umpan RSS' },
-    synced: { en: 'Build sync', id: 'Sinkronisasi build' },
-    notes: { en: 'Living Lab Notes', id: 'Catatan Lab Hidup' },
+    rss: { en: 'RSS 2.0', id: 'RSS 2.0' },
+    synced: { en: 'Synced', id: 'Sinkron' },
+    notes: { en: 'Field Logbook', id: 'Catatan Lapangan' },
     readRss: { en: 'Read RSS feed', id: 'Baca umpan RSS' },
   };
   return dict[key]?.[lang] || key;
@@ -26,16 +26,16 @@ type Props = {
 
 export default function LabNotesStrip({ notes, lang, syncedAt, repoSource, onOpenWork }: Props) {
   return (
-    <section className="mh-lab-notes">
+    <section className="mh-lab-notes" aria-label={t(lang, 'notes')}>
       <div className="mh-lab-notes-header">
         <h2 className="mh-lab-notes-title mh-serif">
           <RoughAnnotation color="var(--mh-brass)">{t(lang, 'notes')}</RoughAnnotation>
         </h2>
         <div className="mh-lab-notes-meta">
-          <span>{t(lang, 'synced')}: {formatSyncDate(syncedAt)}</span>
-          <span>·</span>
+          <span>{t(lang, 'synced')} {formatSyncDate(syncedAt)}</span>
+          <span aria-hidden="true">·</span>
           <span>{repoSource}</span>
-          <span>·</span>
+          <span aria-hidden="true">·</span>
           <a
             href="./rss.xml"
             target="_blank"
@@ -43,57 +43,47 @@ export default function LabNotesStrip({ notes, lang, syncedAt, repoSource, onOpe
             className="mh-lab-link"
             aria-label={t(lang, 'readRss')}
           >
-            {t(lang, 'rss')}
+            {t(lang, 'rss')} ↗
           </a>
         </div>
       </div>
-      <div className="mh-lab-notes-list">
+
+      <ol className="mh-lab-ledger">
         {notes.map((note) => {
           const related = note.relatedSlug;
           return (
-            <div
-              key={note.id}
-              className="mh-lab-note"
-              onClick={() => {
-                if (related) {
-                  onOpenWork(related);
-                }
-              }}
-              role="button"
-              tabIndex={0}
-            >
-              <span className="mh-lab-date">{note.date}</span>
+            <li key={note.id} className="mh-lab-ledger-row">
+              <span className="mh-lab-date mh-tabular">{note.date}</span>
               <span className="mh-lab-tag">{note.tag}</span>
-              <div style={{ flex: 1, minWidth: 0 }}>
-                <span className="mh-lab-title">{note.title[lang]}</span>
-                <span className="mh-lab-body">{note.body[lang]}</span>
+              <div className="mh-lab-entry">
+                <strong className="mh-lab-title">{note.title[lang]}</strong>
+                <p className="mh-lab-body">{note.body[lang]}</p>
               </div>
-              {related && (
+              {related ? (
                 <button
                   type="button"
                   className="mh-lab-link"
-                  onClick={(e) => {
-                    e.stopPropagation();
-                    onOpenWork(related);
-                  }}
+                  onClick={() => onOpenWork(related)}
                 >
-                  {lang === 'id' ? 'Buka studi →' : 'Open study →'}
+                  {lang === 'id' ? 'Baca →' : 'Read →'}
                 </button>
+              ) : (
+                <span className="mh-lab-dash" aria-hidden="true">—</span>
               )}
-            </div>
+            </li>
           );
         })}
         {notes.length === 0 && (
-          <div className="mh-lab-note">
+          <li className="mh-lab-ledger-row">
             <span className="mh-lab-date">—</span>
             <span className="mh-lab-tag">—</span>
-            <div style={{ flex: 1, minWidth: 0 }}>
-              <span className="mh-lab-title">{lang === 'id' ? 'Belum ada catatan lab.' : 'No lab notes yet.'}</span>
-              <span className="mh-lab-body">{lang === 'id' ? 'Catatan akan muncul di sini setelah sinkronisasi build.' : 'Notes will appear here after build sync.'}</span>
+            <div className="mh-lab-entry">
+              <strong className="mh-lab-title">{lang === 'id' ? 'Belum ada catatan lapangan.' : 'No field notes yet.'}</strong>
+              <p className="mh-lab-body">{lang === 'id' ? 'Catatan muncul setelah sinkronisasi build.' : 'Entries appear after build synchronization.'}</p>
             </div>
-          </div>
+          </li>
         )}
-      </div>
+      </ol>
     </section>
   );
 }

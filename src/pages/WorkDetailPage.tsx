@@ -73,17 +73,8 @@ export default function WorkDetailPage({
 
   return (
     <div className="mh-work-shell">
-      {work.sections.length > 1 && (
-        <ReadingScrubber
-          sections={work.sections.map((s) => ({ id: s.id, label: s.heading[lang] }))}
-          activeSectionId={activeSectionId}
-          progress={progress}
-          onJump={(id) => document.getElementById(`section-${id}`)?.scrollIntoView({ behavior: 'smooth' })}
-        />
-      )}
-
       <header className="mh-work-title-strip">
-        <span className="mh-work-number">{work.number} · {work.date}</span>
+        <span className="mh-work-number">No. {work.number} · {work.date} · {work.hardwareTarget}</span>
         <h1 className="mh-work-title">{work.title[lang]}</h1>
         <p className="mh-work-subtitle">{work.subtitle[lang]}</p>
         {work.contributors && work.contributors.length > 0 && (
@@ -116,15 +107,25 @@ export default function WorkDetailPage({
         </div>
       </header>
 
-      <div className="mh-depth-toggle-shell">
-        <span className="mh-depth-label">DEPTH</span>
-        <div className="mh-depth-toggle" role="group" aria-label="Reading depth">
-          <button type="button" className={`mh-depth-btn ${depth === 'eli5' ? 'active' : ''}`} onClick={() => setDepth('eli5')}>
-            ELI5
-          </button>
-          <button type="button" className={`mh-depth-btn ${depth === 'forensic' ? 'active' : ''}`} onClick={() => setDepth('forensic')}>
-            {LABELS.forensic[lang]}
-          </button>
+      <div className="mh-work-controls-bar">
+        {work.sections.length > 1 && (
+          <ReadingScrubber
+            sections={work.sections.map((s) => ({ id: s.id, label: s.heading[lang] }))}
+            activeSectionId={activeSectionId}
+            progress={progress}
+            onJump={(id) => document.getElementById(`section-${id}`)?.scrollIntoView({ behavior: 'smooth' })}
+          />
+        )}
+        <div className="mh-depth-toggle-shell">
+          <span className="mh-depth-label">{lang === 'id' ? 'Kedalaman' : 'Depth'}</span>
+          <div className="mh-depth-toggle" role="group" aria-label="Reading depth">
+            <button type="button" className={`mh-depth-btn ${depth === 'eli5' ? 'active' : ''}`} onClick={() => setDepth('eli5')}>
+              ELI5
+            </button>
+            <button type="button" className={`mh-depth-btn ${depth === 'forensic' ? 'active' : ''}`} onClick={() => setDepth('forensic')}>
+              {LABELS.forensic[lang]}
+            </button>
+          </div>
         </div>
       </div>
 
@@ -176,7 +177,7 @@ export default function WorkDetailPage({
 
         {work.notebooks && work.notebooks.length > 0 && (
           <section className="mh-section mh-proto-extra">
-            <span className="mh-proto-kicker">COLAB &amp; KAGGLE ENDPOINTS</span>
+            <span className="mh-proto-kicker">{lang === 'id' ? 'Lampiran Komputasi' : 'Compute Appendix'}</span>
             <h2 className="mh-section-heading">{lang === 'id' ? 'Notebook Siap Jalan (.ipynb)' : 'Runnable Compute Notebooks (.ipynb)'}</h2>
             <div className="mh-nb-list">
               {work.notebooks.map((nb) => (
@@ -207,13 +208,15 @@ export default function WorkDetailPage({
 
         {work.futureWork && work.futureWork.length > 0 && (
           <section className="mh-section mh-proto-extra">
-            <span className="mh-proto-kicker">OPEN RESEARCH DIRECTIONS</span>
+            <span className="mh-proto-kicker">{lang === 'id' ? 'Agenda Riset Lanjutan' : 'Open Research Directions'}</span>
             <h2 className="mh-section-heading">{lang === 'id' ? 'Pengembangan Lanjutan (Future Work)' : 'Future Work & Open Directions'}</h2>
             <div className="mh-future-list">
               {work.futureWork.map((fw, idx) => (
                 <article key={fw.id || idx} className="mh-future-card">
                   <div className="mh-nb-head">
-                    <h3 className="mh-serif">{fw.title[lang]}</h3>
+                    <h3 className="mh-serif">
+                      <span className="mh-folio-num">{String(idx + 1).padStart(2, '0')}</span> {fw.title[lang]}
+                    </h3>
                     <span className="mh-nb-meta">
                       {(fw.scope || 'exploratory').toUpperCase()}
                       {fw.openForContributors ? (lang === 'id' ? ' · TERBUKA UNTUK KONTRIBUTOR' : ' · OPEN FOR CONTRIBUTORS') : ''}

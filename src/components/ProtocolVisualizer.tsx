@@ -6,11 +6,15 @@ const TONE_HEX: Record<ProtocolTone, string> = {
   emerald: '#086B3E',
   forest: '#0E2B1A',
   brass: '#8A6229',
-  terracotta: '#A65032',
-  slate: '#334155',
+  terracotta: '#9E472A',
+  slate: '#3F4E44',
 };
 
-function MatrixPlate({ viz, lang }: { viz: Extract<ProtocolVisualization, { type: 'metric-matrix' }>; lang: Lang }) {
+function fmtPlate(idx: number): string {
+  return String(idx + 1).padStart(2, '0');
+}
+
+function MatrixPlate({ viz, lang, idx }: { viz: Extract<ProtocolVisualization, { type: 'metric-matrix' }>; lang: Lang; idx: number }) {
   const [sortKey, setSortKey] = useState<string | null>(null);
   const rows = [...viz.rows].sort((a, b) => {
     if (!sortKey) return 0;
@@ -27,8 +31,10 @@ function MatrixPlate({ viz, lang }: { viz: Extract<ProtocolVisualization, { type
   }
   return (
     <div className="mh-proto-plate">
-      <div>
-        <span className="mh-proto-kicker">METRIC MATRIX · INTERACTIVE SORT</span>
+      <div className="mh-plate-head">
+        <span className="mh-proto-kicker">
+          {lang === 'id' ? `Tabel ${fmtPlate(idx)} · Matriks Pengukuran` : `Table ${fmtPlate(idx)} · Measured Matrix`}
+        </span>
         <h3 className="mh-proto-title mh-serif">{viz.title[lang]}</h3>
         {viz.subtitle && <p className="mh-proto-sub">{viz.subtitle[lang]}</p>}
       </div>
@@ -63,12 +69,17 @@ function MatrixPlate({ viz, lang }: { viz: Extract<ProtocolVisualization, { type
   );
 }
 
-function CalloutPlate({ viz, lang }: { viz: Extract<ProtocolVisualization, { type: 'callout-cards' }>; lang: Lang }) {
+function CalloutPlate({ viz, lang, idx }: { viz: Extract<ProtocolVisualization, { type: 'callout-cards' }>; lang: Lang; idx: number }) {
   const [mode, setMode] = useState<'eli5' | 'forensic'>('eli5');
   return (
     <div className="mh-proto-plate">
       <div className="mh-proto-head-row">
-        <div><span className="mh-proto-kicker">TECHNICAL NOTES · DUAL DEPTH</span><h3 className="mh-proto-title mh-serif">{viz.title[lang]}</h3></div>
+        <div>
+          <span className="mh-proto-kicker">
+            {lang === 'id' ? `Catatan ${fmtPlate(idx)} · Dua Kedalaman` : `Notes ${fmtPlate(idx)} · Dual Depth`}
+          </span>
+          <h3 className="mh-proto-title mh-serif">{viz.title[lang]}</h3>
+        </div>
         <div className="mh-proto-depth-toggle">
           <button type="button" className={mode === 'eli5' ? 'active' : ''} onClick={() => setMode('eli5')}>ELI5</button>
           <button type="button" className={mode === 'forensic' ? 'active' : ''} onClick={() => setMode('forensic')}>{lang === 'id' ? 'Forensik' : 'Forensic'}</button>
@@ -93,13 +104,20 @@ export default function ProtocolVisualizer({ visualizations, lang }: { visualiza
     <div className="mh-proto-stack">
       {visualizations.map((viz, idx) => {
         const key = viz.id ?? `${viz.type}-${idx}`;
-        if (viz.type === 'metric-matrix') return <MatrixPlate key={key} viz={viz} lang={lang} />;
-        if (viz.type === 'callout-cards') return <CalloutPlate key={key} viz={viz} lang={lang} />;
+        if (viz.type === 'metric-matrix') return <MatrixPlate key={key} viz={viz} lang={lang} idx={idx} />;
+        if (viz.type === 'callout-cards') return <CalloutPlate key={key} viz={viz} lang={lang} idx={idx} />;
         if (viz.type === 'bar-comparison') {
           const maxV = Math.max(viz.ceiling?.value ?? 0, ...viz.items.map((i) => i.value), 1);
           return (
             <div key={key} className="mh-proto-plate">
-              <div><span className="mh-proto-kicker">BAR COMPARISON · {viz.unit || 'VALUE'}</span><h3 className="mh-proto-title mh-serif">{viz.title[lang]}</h3>{viz.subtitle && <p className="mh-proto-sub">{viz.subtitle[lang]}</p>}</div>
+              <div className="mh-plate-head">
+                <span className="mh-proto-kicker">
+                  {lang === 'id' ? `Pelat ${fmtPlate(idx)} · Komparasi` : `Plate ${fmtPlate(idx)} · Comparative Telemetry`}
+                  {viz.unit ? ` (${viz.unit})` : ''}
+                </span>
+                <h3 className="mh-proto-title mh-serif">{viz.title[lang]}</h3>
+                {viz.subtitle && <p className="mh-proto-sub">{viz.subtitle[lang]}</p>}
+              </div>
               <div className="mh-proto-bars">
                 {viz.items.map((it) => (
                   <div key={it.label} className="mh-proto-bar-row">
@@ -121,8 +139,14 @@ export default function ProtocolVisualizer({ visualizations, lang }: { visualiza
         if (viz.type === 'architecture-layers') {
           return (
             <div key={key} className="mh-proto-plate">
-              <div><span className="mh-proto-kicker">SYSTEM ARCHITECTURE · {viz.layers.length} LAYERS</span><h3 className="mh-proto-title mh-serif">{viz.title[lang]}</h3>{viz.subtitle && <p className="mh-proto-sub">{viz.subtitle[lang]}</p>}</div>
-              <div className="mh-proto-layers">
+              <div className="mh-plate-head">
+                <span className="mh-proto-kicker">
+                  {lang === 'id' ? `Skema ${fmtPlate(idx)} · ${viz.layers.length} Lapisan` : `Schematic ${fmtPlate(idx)} · ${viz.layers.length}-Layer System`}
+                </span>
+                <h3 className="mh-proto-title mh-serif">{viz.title[lang]}</h3>
+                {viz.subtitle && <p className="mh-proto-sub">{viz.subtitle[lang]}</p>}
+              </div>
+              <div className={`mh-proto-layers ${viz.layers.length === 4 ? 'is-even-4' : ''}`}>
                 {viz.layers.map((l) => (
                   <div key={l.tag} className={`mh-proto-layer-card tone-${l.tone ?? 'emerald'}`}>
                     <span className="mh-proto-layer-tag">{l.tag}</span><strong>{l.title[lang]}</strong><p>{l.desc[lang]}</p>
@@ -140,7 +164,9 @@ export default function ProtocolVisualizer({ visualizations, lang }: { visualiza
             <div key={key} className="mh-proto-plate">
               <div className="mh-proto-head-row">
                 <div>
-                  <span className="mh-proto-kicker">INTERACTIVE REPO VISUALIZATION · SANDBOXED HTML</span>
+                  <span className="mh-proto-kicker">
+                    {lang === 'id' ? `Pelat ${fmtPlate(idx)} · Dossier Interaktif` : `Plate ${fmtPlate(idx)} · Interactive Dossier`}
+                  </span>
                   <h3 className="mh-proto-title mh-serif">{viz.title[lang]}</h3>
                   {viz.subtitle && <p className="mh-proto-sub">{viz.subtitle[lang]}</p>}
                 </div>
@@ -176,8 +202,10 @@ export default function ProtocolVisualizer({ visualizations, lang }: { visualiza
         if (viz.type === 'figure-media') {
           return (
             <div key={key} className="mh-proto-plate">
-              <div>
-                <span className="mh-proto-kicker">REPO FIGURE · SVG / MEDIA</span>
+              <div className="mh-plate-head">
+                <span className="mh-proto-kicker">
+                  {lang === 'id' ? `Gambar ${fmtPlate(idx)} · Arsip Visual` : `Figure ${fmtPlate(idx)} · Archival Plate`}
+                </span>
                 <h3 className="mh-proto-title mh-serif">{viz.title[lang]}</h3>
                 {viz.subtitle && <p className="mh-proto-sub">{viz.subtitle[lang]}</p>}
               </div>
@@ -197,15 +225,21 @@ export default function ProtocolVisualizer({ visualizations, lang }: { visualiza
         const xs = viz.series[0]?.points.map((p) => String(p.x)) ?? [];
         return (
           <div key={key} className="mh-proto-plate">
-            <div><span className="mh-proto-kicker">LINE CURVE · {viz.xLabel} vs {viz.yLabel}</span><h3 className="mh-proto-title mh-serif">{viz.title[lang]}</h3>{viz.subtitle && <p className="mh-proto-sub">{viz.subtitle[lang]}</p>}</div>
+            <div className="mh-plate-head">
+              <span className="mh-proto-kicker">
+                {lang === 'id' ? `Grafik ${fmtPlate(idx)}` : `Figure ${fmtPlate(idx)}`} · {viz.xLabel} vs {viz.yLabel}
+              </span>
+              <h3 className="mh-proto-title mh-serif">{viz.title[lang]}</h3>
+              {viz.subtitle && <p className="mh-proto-sub">{viz.subtitle[lang]}</p>}
+            </div>
             <svg width="100%" viewBox={`0 0 ${W} ${H}`} role="img" aria-label={viz.title[lang]}>
-              <rect width={W} height={H} fill="#FFFFFF" rx="3" />
-              {[0, 0.5, 1].map((f) => { const v = minY + (maxY - minY) * f, py = toY(v); return <g key={f}><line x1={padL} y1={py} x2={W - padR} y2={py} stroke="#E5E2D9" /><text x={padL - 8} y={py + 4} fontFamily="JetBrains Mono, monospace" fontSize="10" fill="#475569" textAnchor="end">{Math.round(v)}{viz.yUnit ? ` ${viz.yUnit}` : ''}</text></g>; })}
-              <line x1={padL} y1={padT} x2={padL} y2={H - padB} stroke="#0A180F" strokeWidth="1.3" />
-              <line x1={padL} y1={H - padB} x2={W - padR} y2={H - padB} stroke="#0A180F" strokeWidth="1.3" />
-              {viz.ceiling && <g><line x1={padL} y1={toY(viz.ceiling.value)} x2={W - padR} y2={toY(viz.ceiling.value)} stroke="#A65032" strokeWidth="1.6" strokeDasharray="5 4" /><text x={W - padR} y={toY(viz.ceiling.value) - 6} fontFamily="JetBrains Mono, monospace" fontSize="10" fontWeight="700" fill="#A65032" textAnchor="end">{viz.ceiling.label}</text></g>}
-              {viz.series.map((s) => { const col = TONE_HEX[s.tone ?? 'emerald']; return <g key={s.label}><path d={s.points.map((p, i) => `${i ? 'L' : 'M'} ${toX(i, s.points.length)} ${toY(p.y)}`).join(' ')} fill="none" stroke={col} strokeWidth="2.6" />{s.points.map((p, i) => <circle key={i} cx={toX(i, s.points.length)} cy={toY(p.y)} r="4" fill={col} />)}</g>; })}
-              {xs.map((l, i) => <text key={`${l}-${i}`} x={toX(i, xs.length)} y={H - padB + 18} fontFamily="JetBrains Mono, monospace" fontSize="10" fill="#475569" textAnchor={xs.length >= 2 && i === 0 ? 'start' : xs.length >= 2 && i === xs.length - 1 ? 'end' : 'middle'}>{l}</text>)}
+              <rect width={W} height={H} fill="#FCF9F2" />
+              {[0, 0.5, 1].map((f) => { const v = minY + (maxY - minY) * f, py = toY(v); return <g key={f}><line x1={padL} y1={py} x2={W - padR} y2={py} stroke="#DFD8C6" /><text x={padL - 8} y={py + 4} fontFamily="JetBrains Mono, monospace" fontSize="10" fill="#4A5A4E" textAnchor="end">{Math.round(v)}{viz.yUnit ? ` ${viz.yUnit}` : ''}</text></g>; })}
+              <line x1={padL} y1={padT} x2={padL} y2={H - padB} stroke="#0B1910" strokeWidth="1.3" />
+              <line x1={padL} y1={H - padB} x2={W - padR} y2={H - padB} stroke="#0B1910" strokeWidth="1.3" />
+              {viz.ceiling && <g><line x1={padL} y1={toY(viz.ceiling.value)} x2={W - padR} y2={toY(viz.ceiling.value)} stroke="#9E472A" strokeWidth="1.6" strokeDasharray="5 4" /><text x={W - padR} y={toY(viz.ceiling.value) - 6} fontFamily="JetBrains Mono, monospace" fontSize="10" fontWeight="700" fill="#9E472A" textAnchor="end">{viz.ceiling.label}</text></g>}
+              {viz.series.map((s) => { const col = TONE_HEX[s.tone ?? 'emerald']; return <g key={s.label}><path d={s.points.map((p, i) => `${i ? 'L' : 'M'} ${toX(i, s.points.length)} ${toY(p.y)}`).join(' ')} fill="none" stroke={col} strokeWidth="2.4" />{s.points.map((p, i) => <circle key={i} cx={toX(i, s.points.length)} cy={toY(p.y)} r="3.8" fill={col} />)}</g>; })}
+              {xs.map((l, i) => <text key={`${l}-${i}`} x={toX(i, xs.length)} y={H - padB + 18} fontFamily="JetBrains Mono, monospace" fontSize="10" fill="#4A5A4E" textAnchor={xs.length >= 2 && i === 0 ? 'start' : xs.length >= 2 && i === xs.length - 1 ? 'end' : 'middle'}>{l}</text>)}
             </svg>
             <div className="mh-proto-legend">{viz.series.map((s) => <span key={s.label} className="mh-proto-legend-item"><i style={{ backgroundColor: TONE_HEX[s.tone ?? 'emerald'] }} />{s.label}</span>)}</div>
           </div>

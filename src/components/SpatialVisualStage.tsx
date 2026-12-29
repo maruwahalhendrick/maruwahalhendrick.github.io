@@ -39,7 +39,7 @@ export default function SpatialVisualStage({
         </div>
 
         <div className="mh-visual-diagram">
-          <WorkDiagram kind={work.visualKind} lang={lang} />
+          <WorkDiagram kind={work.visualKind} slug={work.slug} lang={lang} />
         </div>
 
         <div className="mh-metrics-strip">

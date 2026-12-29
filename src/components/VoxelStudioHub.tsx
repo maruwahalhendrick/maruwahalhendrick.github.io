@@ -303,7 +303,7 @@ export default function VoxelStudioHub(props: Props) {
           {cameraFocus === 'overview' && !freeOrbit && !activeZone && (
             <div className="mh-atelier-plaque">
               <span className="mh-atelier-plaque-kicker">
-                {lang === 'id' ? 'ATELIER R&D TERBUKA // SISTEM & EDGE AI' : 'OPEN R&D ATELIER // SYSTEMS & EDGE AI'}
+                {lang === 'id' ? 'Maruwahal Hendrick · Riset Terbuka' : 'Maruwahal Hendrick · Open R&D'}
               </span>
               <h1 className="mh-atelier-plaque-title mh-serif">
                 {lang === 'id' ? 'Riset Edge AI di Hardware Lawas' : 'Edge AI on Legacy Silicon'}

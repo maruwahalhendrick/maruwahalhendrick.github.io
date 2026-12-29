@@ -176,7 +176,9 @@ export default function StudioSectionModal({
       <div ref={scrollRef} className="mh-modal-scroll">
         <div className="mh-modal-inner">
           <div className="mh-modal-header">
-            <span className="mh-modal-kicker">STATION {meta.num} // MARUWAHAL HENDRICK OPEN R&amp;D</span>
+            <span className="mh-modal-kicker">
+              {lang === 'id' ? `Bagian ${meta.num} — ${meta.short.id}` : `Section ${meta.num} — ${meta.short.en}`}
+            </span>
             <h2 className="mh-modal-title mh-serif">{meta.title[lang]}</h2>
             <p className="mh-modal-sub">{meta.sub[lang]}</p>
           </div>
@@ -215,7 +217,7 @@ export default function StudioSectionModal({
               </div>
               <div className="mh-subpanel-box">
                 <span className="mh-subpanel-kicker">
-                  {lang === 'id' ? 'ARTEFAK HTML MANDIRI & DOKUMEN REPO' : 'STANDALONE HTML ARTIFACTS & REPO DOCUMENTS'}
+                  {lang === 'id' ? 'Dossier HTML Mandiri & Dokumen Arsip' : 'Standalone HTML Dossiers & Archival Documents'}
                 </span>
                 <div className="mh-artifact-cards-row">
                   {artifacts.map((a) => {
@@ -288,7 +290,9 @@ export default function StudioSectionModal({
                 </>
               ) : activeBenchWork ? (
                 <div className="mh-harness-hero-card">
-                  <span className="mh-subpanel-kicker">ATELIER/V1 PROTOCOL BENCHMARK · {activeBenchWork.date}</span>
+                  <span className="mh-subpanel-kicker">
+                    {lang === 'id' ? `Monograf Telemetri · ${activeBenchWork.date}` : `Telemetry Monograph · ${activeBenchWork.date}`}
+                  </span>
                   <h3 className="mh-editorial-title mh-serif">{activeBenchWork.title[lang]}</h3>
                   <p className="mh-editorial-desc">{activeBenchWork.summary[lang]}</p>
                   <ProtocolVisualizer
@@ -330,7 +334,9 @@ export default function StudioSectionModal({
                 </div>
               )}
               <div className="mh-harness-hero-card">
-                <span className="mh-subpanel-kicker">{(activeHarness.repoName || activeHarness.slug).toUpperCase()} // {activeHarness.hardwareTarget}</span>
+                <span className="mh-subpanel-kicker">
+                  {(activeHarness.repoName || activeHarness.slug)} · {activeHarness.hardwareTarget}
+                </span>
                 <h3 className="mh-editorial-title mh-serif">{activeHarness.title[lang]}</h3>
                 <p className="mh-editorial-desc">{activeHarness.summary[lang]}</p>
                 {activeHarness.keyMetrics.length > 0 && (
@@ -391,11 +397,15 @@ export default function StudioSectionModal({
               <div className="mh-subpanel-box">
                 <div className="mh-archive-repo-head">
                   <div>
-                    <span className="mh-subpanel-kicker">PROTOCOL GATE: MARUWAHAL-ATELIER/V1 · {repos.length} VERIFIED OPEN R&amp;D REPOS</span>
+                    <span className="mh-subpanel-kicker">
+                      {lang === 'id'
+                        ? `Indeks Repositori Terverifikasi · ${repos.length} Repo`
+                        : `Verified Repository Ledger · ${repos.length} Repositories`}
+                    </span>
                     <p className="mh-archive-repo-sub">
                       {lang === 'id'
-                        ? `Opt-in ketat (portal: "maruwahal-open-rd", publish: true) · Sinkron: ${syncedAt.slice(0, 10)} UTC`
-                        : `Strict opt-in (portal: "maruwahal-open-rd", publish: true) · Synced: ${syncedAt.slice(0, 10)} UTC`}
+                        ? `Protokol opt-in maruwahal-atelier/v1 · Terakhir sinkron ${syncedAt.slice(0, 10)} UTC`
+                        : `Opt-in protocol maruwahal-atelier/v1 · Last synced ${syncedAt.slice(0, 10)} UTC`}
                     </p>
                   </div>
                   <div className="mh-editorial-actions">
