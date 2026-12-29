@@ -27,29 +27,309 @@ export type BoxSpec = [
   opts?: BoxOptions
 ];
 
+export type PbrKind =
+  | 'steel'
+  | 'steelDark'
+  | 'steelHi'
+  | 'chainmail'
+  | 'leather'
+  | 'brass'
+  | 'woodWalnut'
+  | 'ceramic';
+
+function makeSeeded(seed: number): () => number {
+  let s = seed >>> 0;
+  return () => {
+    s = (s + 0x6d2b79f5) >>> 0;
+    let t = Math.imul(s ^ (s >>> 15), 1 | s);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+
 /**
- * High-performance Voxel Primitive & InstancedMesh Static Batcher.
- * - Uses shared unitBox + cached Phong/Lambert materials.
- * - `bakeStatic(root)` merges hundreds of static voxel meshes into 1 InstancedMesh per material,
- *   slashing WebGL draw calls by >10x on Intel HD 3000 with pixel-identical shadows & shading.
+ * High-performance Procedural Geometry, PBR Texture, Glow Sprite & InstancedMesh Batcher.
+ * - Zero external textures or .glb models: generates weathered steel, chainmail, leather,
+ *   walnut wood-grain PBR maps, soft contact-AO decals, and additive glow sprites in-memory.
+ * - `bakeStatic(root)` merges static voxel meshes + baked shadow decals into minimal InstancedMeshes.
  */
 export class VoxelKit {
   public readonly unitBox = new THREE.BoxGeometry(1, 1, 1);
   public maxAnisotropy = 4;
   private readonly materials = new Map<string, THREE.Material>();
   private readonly instMaterials = new Map<string, THREE.Material>();
+  private readonly pbrMaterials = new Map<PbrKind, THREE.MeshStandardMaterial>();
   private readonly extraGeometries: THREE.BufferGeometry[] = [];
   private readonly extraMaterials: THREE.Material[] = [];
   private readonly textures: THREE.Texture[] = [];
   private readonly instancedMeshes: THREE.InstancedMesh[] = [];
   private shadowPlaneGeo: THREE.PlaneGeometry | null = null;
   private shadowTex: THREE.CanvasTexture | null = null;
+  private glowTex: THREE.CanvasTexture | null = null;
+  private envRT: THREE.WebGLRenderTarget | null = null;
+
+  /**
+   * Builds a lightweight procedural Golden-Hour Studio PMREM environment map
+   * so PBR weathered steel armor & brass gears reflect warm window light + walnut floor bounce
+   * without downloading any external HDRI!
+   */
+  public initGoldenHourEnvironment(scene: THREE.Scene, renderer: THREE.WebGLRenderer): void {
+    const pmrem = new THREE.PMREMGenerator(renderer);
+    pmrem.compileEquirectangularShader();
+    const envScene = new THREE.Scene();
+    envScene.background = new THREE.Color(0x524436);
+
+    // Warm golden sunlit window bright panel (-Z / +X side)
+    const winGeo = new THREE.PlaneGeometry(10, 8);
+    const winMat = new THREE.MeshBasicMaterial({ color: 0xfff0cc, side: THREE.DoubleSide });
+    const winPanel = new THREE.Mesh(winGeo, winMat);
+    winPanel.position.set(4, 3.5, -6);
+    winPanel.lookAt(0, 0, 0);
+    envScene.add(winPanel);
+
+    // Cool sky fill panel
+    const skyMat = new THREE.MeshBasicMaterial({ color: 0x9ec4dc, side: THREE.DoubleSide });
+    const skyPanel = new THREE.Mesh(winGeo, skyMat);
+    skyPanel.position.set(-5, 6, -4);
+    skyPanel.lookAt(0, 0, 0);
+    envScene.add(skyPanel);
+
+    // Warm desk lamp & walnut floor bounce
+    const bounceMat = new THREE.MeshBasicMaterial({ color: 0xb88648, side: THREE.DoubleSide });
+    const bouncePanel = new THREE.Mesh(winGeo, bounceMat);
+    bouncePanel.position.set(-4, -3, 5);
+    bouncePanel.lookAt(0, 0, 0);
+    envScene.add(bouncePanel);
+
+    // Soft neutral-sage studio bounce on right (avoid casting green spots onto steel armor)
+    const crtMat = new THREE.MeshBasicMaterial({ color: 0x6c7568, side: THREE.DoubleSide });
+    const crtPanel = new THREE.Mesh(new THREE.PlaneGeometry(5, 5), crtMat);
+    crtPanel.position.set(6, -1, 4);
+    crtPanel.lookAt(0, 0, 0);
+    envScene.add(crtPanel);
+
+    this.envRT = pmrem.fromScene(envScene, 0.04);
+    scene.environment = this.envRT.texture;
+    winGeo.dispose();
+    winMat.dispose();
+    skyMat.dispose();
+    bounceMat.dispose();
+    crtMat.dispose();
+    crtPanel.geometry.dispose();
+    pmrem.dispose();
+  }
+
+  /**
+   * Procedural PBR materials with in-memory brushed-steel, chainmail, leather, walnut & ceramic maps.
+   */
+  public getPbrMaterial(kind: PbrKind): THREE.MeshStandardMaterial {
+    const cached = this.pbrMaterials.get(kind);
+    if (cached) return cached;
+
+    const makeTex = (draw: (ctx: CanvasRenderingContext2D, s: number) => void, size = 128, srgb = true, repeat = 1) => {
+      const c = document.createElement('canvas');
+      c.width = size;
+      c.height = size;
+      const ctx = c.getContext('2d')!;
+      draw(ctx, size);
+      const t = new THREE.CanvasTexture(c);
+      t.wrapS = THREE.RepeatWrapping;
+      t.wrapT = THREE.RepeatWrapping;
+      if (repeat !== 1) t.repeat.set(repeat, repeat);
+      if (srgb) t.colorSpace = THREE.SRGBColorSpace;
+      t.anisotropy = Math.min(4, this.maxAnisotropy);
+      this.textures.push(t);
+      return t;
+    };
+
+    const rng = makeSeeded(kind.length * 9187 + 1337);
+    let mat: THREE.MeshStandardMaterial;
+
+    if (kind === 'steel' || kind === 'steelDark' || kind === 'steelHi') {
+      const base = kind === 'steelHi' ? '#b8bbb5' : kind === 'steelDark' ? '#5c605f' : '#8d918d';
+      const patina = kind === 'steelDark' ? 'rgba(66,46,30,0.16)' : 'rgba(96,70,46,0.13)';
+      const map = makeTex((ctx, s) => {
+        ctx.fillStyle = base;
+        ctx.fillRect(0, 0, s, s);
+        // Fine painterly hammered/stippled steel grain (no bold full-width stripes that band on spheres!)
+        for (let i = 0; i < 240; i++) {
+          ctx.fillStyle = rng() > 0.5 ? 'rgba(255,255,252,0.032)' : 'rgba(18,20,18,0.038)';
+          ctx.beginPath();
+          ctx.arc(rng() * s, rng() * s, 2 + rng() * 6, 0, Math.PI * 2);
+          ctx.fill();
+        }
+        // Subtle warm oxidation patina flecks matching the character sheet
+        for (let i = 0; i < 36; i++) {
+          ctx.fillStyle = patina;
+          ctx.beginPath();
+          ctx.arc(rng() * s, rng() * s, 2.5 + rng() * 7.5, 0, Math.PI * 2);
+          ctx.fill();
+        }
+        ctx.strokeStyle = 'rgba(240,244,238,0.11)';
+        ctx.lineWidth = 0.7;
+        for (let i = 0; i < 24; i++) {
+          const x = rng() * s, y = rng() * s;
+          ctx.beginPath();
+          ctx.moveTo(x, y);
+          ctx.lineTo(x + (rng() - 0.5) * 18, y + (rng() - 0.5) * 12);
+          ctx.stroke();
+        }
+      }, 128, true);
+
+      const rough = makeTex((ctx, s) => {
+        ctx.fillStyle = kind === 'steelHi' ? '#686868' : kind === 'steelDark' ? '#9e9e9e' : '#848484';
+        ctx.fillRect(0, 0, s, s);
+        for (let i = 0; i < 140; i++) {
+          const v = 96 + Math.floor(rng() * 58);
+          ctx.fillStyle = `rgb(${v},${v},${v})`;
+          ctx.beginPath();
+          ctx.arc(rng() * s, rng() * s, 3 + rng() * 9, 0, Math.PI * 2);
+          ctx.fill();
+        }
+      }, 128, false);
+
+      mat = new THREE.MeshStandardMaterial({
+        map,
+        roughnessMap: rough,
+        bumpMap: rough,
+        bumpScale: 0.004,
+        metalness: kind === 'steelHi' ? 0.78 : kind === 'steelDark' ? 0.66 : 0.72,
+        roughness: kind === 'steelHi' ? 0.40 : kind === 'steelDark' ? 0.60 : 0.50,
+        envMapIntensity: 0.88,
+      });
+    } else if (kind === 'chainmail') {
+      const map = makeTex((ctx, s) => {
+        ctx.fillStyle = '#242728';
+        ctx.fillRect(0, 0, s, s);
+        const step = 10;
+        ctx.lineWidth = 2.1;
+        for (let row = 0; row <= s / step + 1; row++) {
+          for (let col = 0; col <= s / step + 1; col++) {
+            const cx = col * step + (row % 2 ? step * 0.5 : 0);
+            const cy = row * step;
+            ctx.strokeStyle = row % 2 ? '#767b7a' : '#5e6362';
+            ctx.beginPath();
+            ctx.arc(cx, cy, 4.1, 0, Math.PI * 2);
+            ctx.stroke();
+          }
+        }
+      }, 128, true, 3);
+      mat = new THREE.MeshStandardMaterial({
+        map,
+        bumpMap: map,
+        bumpScale: 0.018,
+        metalness: 0.68,
+        roughness: 0.56,
+        envMapIntensity: 0.85,
+      });
+    } else if (kind === 'leather') {
+      const map = makeTex((ctx, s) => {
+        ctx.fillStyle = '#5a3622';
+        ctx.fillRect(0, 0, s, s);
+        for (let i = 0; i < 240; i++) {
+          ctx.fillStyle = rng() > 0.5 ? 'rgba(130,82,48,0.14)' : 'rgba(26,14,8,0.18)';
+          ctx.fillRect(rng() * s, rng() * s, 3 + rng() * 6, 2 + rng() * 4);
+        }
+      }, 128, true);
+      mat = new THREE.MeshStandardMaterial({
+        map,
+        bumpMap: map,
+        bumpScale: 0.008,
+        metalness: 0.06,
+        roughness: 0.78,
+      });
+    } else if (kind === 'brass') {
+      mat = new THREE.MeshStandardMaterial({
+        color: 0xd4a644,
+        metalness: 0.86,
+        roughness: 0.30,
+        envMapIntensity: 1.15,
+      });
+    } else if (kind === 'woodWalnut') {
+      const map = makeTex((ctx, s) => {
+        ctx.fillStyle = '#84522e';
+        ctx.fillRect(0, 0, s, s);
+        for (let y = 0; y < s; y += 2) {
+          const wave = Math.sin(y * 0.14) * 14;
+          ctx.fillStyle = y % 6 === 0 ? 'rgba(42,22,10,0.22)' : 'rgba(166,110,64,0.12)';
+          ctx.fillRect(0, y, s, 1.5);
+          ctx.fillStyle = 'rgba(52,28,14,0.10)';
+          ctx.fillRect((y * 7 + wave) % s, y, 28, 2);
+        }
+      }, 128, true, 2);
+      mat = new THREE.MeshStandardMaterial({
+        map,
+        bumpMap: map,
+        bumpScale: 0.006,
+        metalness: 0.04,
+        roughness: 0.62,
+        envMapIntensity: 0.55,
+      });
+    } else {
+      mat = new THREE.MeshStandardMaterial({
+        color: 0xeeeae0,
+        metalness: 0.05,
+        roughness: 0.20,
+        envMapIntensity: 0.85,
+      });
+    }
+
+    this.pbrMaterials.set(kind, mat);
+    return mat;
+  }
+
+  /**
+   * Fake Bloom: ultra-lightweight additive radial glow sprite (zero full-screen post-processing pass!).
+   */
+  public addGlowSprite(
+    parent: THREE.Object3D,
+    colorHex: number,
+    scale: number,
+    x: number,
+    y: number,
+    z: number,
+    opacity = 0.45
+  ): THREE.Sprite {
+    if (!this.glowTex) {
+      const s = 64;
+      const c = document.createElement('canvas');
+      c.width = s;
+      c.height = s;
+      const ctx = c.getContext('2d')!;
+      const g = ctx.createRadialGradient(s / 2, s / 2, 0, s / 2, s / 2, s / 2);
+      g.addColorStop(0, 'rgba(255,255,255,1)');
+      g.addColorStop(0.28, 'rgba(255,255,255,0.55)');
+      g.addColorStop(0.65, 'rgba(255,255,255,0.12)');
+      g.addColorStop(1, 'rgba(255,255,255,0)');
+      ctx.fillStyle = g;
+      ctx.fillRect(0, 0, s, s);
+      const tex = new THREE.CanvasTexture(c);
+      tex.generateMipmaps = false;
+      tex.minFilter = THREE.LinearFilter;
+      this.textures.push(tex);
+      this.glowTex = tex;
+    }
+    const mat = this.trackMaterial(
+      new THREE.SpriteMaterial({
+        map: this.glowTex,
+        color: colorHex,
+        transparent: true,
+        opacity,
+        blending: THREE.AdditiveBlending,
+        depthWrite: false,
+      })
+    );
+    const sp = new THREE.Sprite(mat);
+    sp.position.set(x, y, z);
+    sp.scale.set(scale, scale, 1);
+    sp.userData.dynamic = true;
+    parent.add(sp);
+    return sp;
+  }
 
   public getMaterial(color: number, opts: BoxOptions = {}): THREE.Material {
     const metal = Boolean(opts.metal);
     const rawShine = opts.shininess ?? (metal ? 78 : 12);
-    // Quantize specular shininess into 3 clean physical tiers (45 satin, 80 steel, 120 chrome/glass)
-    // so InstancedMesh batching merges materials across the whole scene (>14x fewer draw calls!).
     const shininess = rawShine <= 20 ? 12 : rawShine < 62 ? 45 : rawShine < 105 ? 80 : 120;
     const emissive = opts.emissive ?? 0x000000;
     const emissiveIntensity = opts.emissiveIntensity ?? (emissive ? 0.85 : 0);
@@ -114,11 +394,6 @@ export class VoxelKit {
     return mesh;
   }
 
-  /**
-   * Places a lightweight baked soft-shadow / contact-AO decal under any static object.
-   * All decals across the entire scene are automatically merged into 1-2 InstancedMeshes
-   * during `bakeStatic(scene)` — zero dynamic shadow-map pass, zero shadow acne!
-   */
   public addBakedShadow(
     parent: THREE.Object3D,
     w: number,
@@ -151,22 +426,19 @@ export class VoxelKit {
       canvas.width = size;
       canvas.height = size;
       const ctx = canvas.getContext('2d')!;
-      ctx.clearRect(0, 0, size, size);
-      // Warm umber soft rounded-rectangle contact AO gradient (no harsh square edges!)
       const img = ctx.createImageData(size, size);
       const data = img.data;
       for (let py = 0; py < size; py++) {
         const ny = (py / (size - 1)) * 2 - 1;
         for (let px = 0; px < size; px++) {
           const nx = (px / (size - 1)) * 2 - 1;
-          // Superellipse (p = 3.2) distance gives natural soft rectangular furniture shadow
           const dist = Math.pow(Math.pow(Math.abs(nx), 3.2) + Math.pow(Math.abs(ny), 3.2), 1 / 3.2);
           const falloff = Math.max(0, 1 - dist);
           const alpha = falloff * falloff * (3 - 2 * falloff);
           const idx = (py * size + px) * 4;
-          data[idx] = 24;      // warm deep umber R
-          data[idx + 1] = 16;  // G
-          data[idx + 2] = 10;  // B
+          data[idx] = 24;
+          data[idx + 1] = 16;
+          data[idx + 2] = 10;
           data[idx + 3] = Math.round(alpha * 255);
         }
       }
@@ -187,12 +459,6 @@ export class VoxelKit {
     }
   }
 
-  /**
-   * Batches all static `unitBox` meshes under `root` into `InstancedMesh`es grouped by
-   * shading class (Lambert/Phong, shininess, specular, emissive, opacity, shadow flags)
-   * using per-instance vertex color (`setColorAt`). Collapses hundreds of colored voxels
-   * into 1-3 GPU draw calls (>15x fewer draw calls!) with identical lighting & shadows.
-   */
   public bakeStatic(root: THREE.Object3D): void {
     root.updateMatrixWorld(true);
     const invRoot = new THREE.Matrix4().copy(root.matrixWorld).invert();
@@ -200,8 +466,6 @@ export class VoxelKit {
       string,
       {
         baseMat: THREE.Material;
-        cast: boolean;
-        recv: boolean;
         matrices: THREE.Matrix4[];
         colors: THREE.Color[];
         meshes: THREE.Mesh[];
@@ -262,11 +526,10 @@ export class VoxelKit {
         if (obj.userData?.hitType) return;
         const info = getInstBaseMat(obj.material);
         if (!info) return;
-        // Live shadow maps disabled -> merge ALL same-material static voxels into 1 InstancedMesh!
         const key = info.key;
         let bucket = buckets.get(key);
         if (!bucket) {
-          bucket = { baseMat: info.mat, cast: false, recv: false, matrices: [], colors: [], meshes: [] };
+          bucket = { baseMat: info.mat, matrices: [], colors: [], meshes: [] };
           buckets.set(key, bucket);
         }
         bucket.matrices.push(new THREE.Matrix4().multiplyMatrices(invRoot, obj.matrixWorld));
@@ -296,7 +559,6 @@ export class VoxelKit {
       for (const m of b.meshes) m.parent?.remove(m);
     }
 
-    // Merge all baked contact AO / soft shadow decals into 1-2 ultra-light InstancedMeshes!
     for (const [tier, opacity] of [['soft', 0.24], ['contact', 0.42]] as const) {
       const sb = shadowBuckets[tier];
       if (!sb.matrices.length) continue;
@@ -403,9 +665,13 @@ export class VoxelKit {
     this.materials.clear();
     this.instMaterials.forEach((m) => m.dispose());
     this.instMaterials.clear();
+    this.pbrMaterials.forEach((m) => m.dispose());
+    this.pbrMaterials.clear();
     this.extraGeometries.forEach((g) => g.dispose());
     this.extraMaterials.forEach((m) => m.dispose());
     this.textures.forEach((t) => t.dispose());
+    this.envRT?.dispose();
+    this.envRT = null;
     this.extraGeometries.length = 0;
     this.extraMaterials.length = 0;
     this.textures.length = 0;

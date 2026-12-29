@@ -9,6 +9,7 @@ import { createFieldLogbookLamp, type FieldLogbookEntity } from './entities/Fiel
 import { createThinkPadMug } from './entities/ThinkPadMug';
 import { createRoboticHarnessOsc } from './entities/RoboticHarnessOsc';
 import { createBlueprintNotebooksBin } from './entities/BlueprintNotebooksBin';
+import { AtelierAudioSynth } from './AudioSynth';
 import type { AtelierManifest, BookRecord, CameraAnchor, CameraFocusId, FpsCap, StudioZoneId, VoxelEntity } from './types';
 import type { Lang } from '../types/content';
 
@@ -61,6 +62,7 @@ export class VoxelAtelierEngine {
   private readonly allHitMeshes: THREE.Object3D[] = [];
   private readonly raycaster = new THREE.Raycaster();
   private readonly ndc = new THREE.Vector2();
+  private readonly audio = new AtelierAudioSynth();
 
   private state: VoxelEngineState;
   private disposed = false;
@@ -117,8 +119,8 @@ export class VoxelAtelierEngine {
     };
 
     this.scene.background = new THREE.Color(ATELIER_PARAMS.palette.sky);
-    this.scene.fog = new THREE.Fog(ATELIER_PARAMS.palette.fog, 8.5, 19.5);
-    this.camera = new THREE.PerspectiveCamera(ATELIER_PARAMS.camera.overview.fov, Math.max(1, container.clientWidth) / Math.max(1, container.clientHeight), 0.1, 40);
+    this.scene.fog = new THREE.Fog(ATELIER_PARAMS.palette.fog, 9.6, 22.5);
+    this.camera = new THREE.PerspectiveCamera(ATELIER_PARAMS.camera.overview.fov, Math.max(1, container.clientWidth) / Math.max(1, container.clientHeight), 0.1, 45);
 
     this.renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'default' });
     this.kit.maxAnisotropy = Math.min(8, this.renderer.capabilities.getMaxAnisotropy());
@@ -126,10 +128,13 @@ export class VoxelAtelierEngine {
     this.renderer.shadowMap.enabled = false;
     this.renderer.outputColorSpace = THREE.SRGBColorSpace;
     this.renderer.toneMapping = THREE.ACESFilmicToneMapping;
-    this.renderer.toneMappingExposure = 1.08;
+    this.renderer.toneMappingExposure = 1.06;
     this.renderer.domElement.className = 'mh-voxel-canvas';
     this.renderer.domElement.setAttribute('aria-label', 'Interactive 3D Open R&D Atelier');
     container.appendChild(this.renderer.domElement);
+
+    // Procedural Golden-Hour Studio PMREM Environment for PBR weathered steel & brass highlights
+    this.kit.initGoldenHourEnvironment(this.scene, this.renderer);
 
     // Sunlit Warm Atelier Lighting (zero dynamic shadow depth pass -> ~4x fewer GPU draw calls!)
     this.scene.add(new THREE.HemisphereLight(0xfff3dc, 0x6e4e34, 0.78));
@@ -210,13 +215,22 @@ export class VoxelAtelierEngine {
     } else if (patch.activeZone !== undefined && patch.activeZone !== prev.activeZone) {
       this.state.freeOrbit = false;
       this.transitionTo(this.getAnchor(patch.activeZone), patch.activeZone === 'thinkpad' || prev.activeZone === 'thinkpad' ? 0.55 : 0.25);
+      this.audio.playStationFocus();
     }
-    if (patch.logIndex !== undefined && patch.logIndex !== prev.logIndex) this.fieldLogbook.triggerPageFlip();
+    if (patch.logIndex !== undefined && patch.logIndex !== prev.logIndex) {
+      this.fieldLogbook.triggerPageFlip();
+      this.audio.playPageFlip();
+    }
+  }
+
+  public setAudioEnabled(on: boolean): void {
+    this.audio.setEnabled(on);
   }
 
   public flipActiveBookPage(): void {
     this.stillFrames = 12;
     this.archiveShelf.flipActiveBookPage();
+    this.audio.playPageFlip();
   }
 
   private enterOrbitSmoothly(): void {
@@ -411,6 +425,10 @@ export class VoxelAtelierEngine {
 
     const ctx = { ...this.state, textureTick };
     for (const ent of this.entities) ent.update?.(dt, this.elapsed, ctx);
+    this.audio.tickTyping(
+      this.elapsed,
+      this.state.motionEnabled && (this.state.activeZone === 'overview' || this.state.activeZone === 'thinkpad')
+    );
     this.renderer.render(this.scene, this.camera);
 
     if (this.callbacks.onAnchorsFrame && this.state.activeZone === 'overview' && !this.state.freeOrbit) {
@@ -472,6 +490,7 @@ export class VoxelAtelierEngine {
     dom.removeEventListener('wheel', this.onWheel);
     dom.removeEventListener('webglcontextlost', this.onContextLost);
     dom.removeEventListener('webglcontextrestored', this.onContextRestored);
+    this.audio.dispose();
     this.entities.forEach((e) => e.dispose());
     this.kit.dispose();
     this.renderer.dispose();

@@ -106,6 +106,7 @@ export default function VoxelStudioHub(props: Props) {
   const [oscMode, setOscMode] = useState(0);
   const [lampOn, setLampOn] = useState(ATELIER_PARAMS.defaults.lampOn);
   const [motionOn, setMotionOn] = useState(ATELIER_PARAMS.defaults.motionEnabled);
+  const [audioOn, setAudioOn] = useState(false);
   const [freeOrbit, setFreeOrbit] = useState(false);
   const [fpsCap, setFpsCap] = useState<FpsCap>(ATELIER_PARAMS.defaults.fpsCap);
   const [ready, setReady] = useState(false);
@@ -218,6 +219,10 @@ export default function VoxelStudioHub(props: Props) {
       engineRef.current = null;
     };
   }, [manifest]);
+
+  useEffect(() => {
+    engineRef.current?.setAudioEnabled(audioOn);
+  }, [audioOn]);
 
   useEffect(() => {
     engineRef.current?.syncState({
@@ -355,6 +360,9 @@ export default function VoxelStudioHub(props: Props) {
           <button type="button" className={`mh-voxel-ctrl-btn ${lampOn ? 'is-active' : ''}`} onClick={() => setLampOn((v) => !v)} aria-pressed={lampOn}>{icons.lamp} <span>{lampOn ? (lang === 'id' ? 'LAMPU' : 'LAMP') : (lang === 'id' ? 'LAMPU MATI' : 'LAMP OFF')}</span></button>
           <button type="button" className="mh-voxel-ctrl-btn" onClick={() => setFpsCap(FPS_CYCLE[(FPS_CYCLE.indexOf(fpsCap) + 1) % FPS_CYCLE.length])}><span className="mh-tabular">{fpsCap} FPS</span></button>
           <button type="button" className={`mh-voxel-ctrl-btn ${motionOn ? 'is-active' : ''}`} onClick={() => setMotionOn((v) => !v)} aria-pressed={motionOn}><span>{motionOn ? (lang === 'id' ? 'GERAK' : 'MOTION ON') : (lang === 'id' ? 'DIAM' : 'STILL')}</span></button>
+          <button type="button" className={`mh-voxel-ctrl-btn ${audioOn ? 'is-active' : ''}`} onClick={() => setAudioOn((v) => !v)} aria-pressed={audioOn} title={lang === 'id' ? 'Sintesis audio Web Audio (opsional)' : 'Procedural Web Audio synth (optional)'}>
+            {audioOn ? icons.audioOn : icons.audioOff} <span>{audioOn ? (lang === 'id' ? 'SUARA' : 'SFX ON') : 'SFX'}</span>
+          </button>
           <button type="button" className="mh-voxel-ctrl-btn" onClick={toggleCleanMode} aria-pressed={cleanMode} title={lang === 'id' ? 'Mode bersih tanpa overlay (C)' : 'Clean idle view without overlays (C)'}>
             {icons.clean} <span>{lang === 'id' ? 'BERSIH' : 'CLEAN'}</span>
           </button>

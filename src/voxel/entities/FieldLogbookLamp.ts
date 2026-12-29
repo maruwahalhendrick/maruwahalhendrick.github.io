@@ -118,35 +118,49 @@ export function createFieldLogbookLamp(kit: VoxelKit, manifest: AtelierManifest)
   logbook.add(flipRoot);
   group.add(logbook);
 
-  // Articulated Yellow Drafting Lamp
+  // Articulated Sculpted Brass/Yellow Architect Drafting Lamp + Lathe Shade + Fake-Bloom Glow
   const lamp = new THREE.Group();
   lamp.position.set(stations.lampDeskLocal[0] - stations.logbookDeskLocal[0], 0, stations.lampDeskLocal[2] - stations.logbookDeskLocal[2]);
   lamp.rotation.y = 0.28;
-  const metal = { metal: true };
-  kit.addBoxes(lamp, [
-    [0.24, 0.05, 0.24, 0, 0.025, 0, 0xac801c, metal],
-    [0.18, 0.04, 0.18, 0, 0.06, 0, palette.lampYellow, metal],
-    [0.075, 0.075, 0.075, -0.14, 0.56, 0, 0x484c50, metal],
-  ]);
+  const lampYellowMat = kit.trackMaterial(new THREE.MeshStandardMaterial({ color: palette.lampYellow, metalness: 0.45, roughness: 0.34, envMapIntensity: 0.9 }));
+  const lampDarkMat = kit.getPbrMaterial('steelDark');
+  const lampBase = new THREE.Mesh(kit.trackGeometry(new THREE.CylinderGeometry(0.11, 0.135, 0.048, 16)), lampYellowMat);
+  lampBase.position.y = 0.024;
+  const lampBaseTop = new THREE.Mesh(kit.trackGeometry(new THREE.CylinderGeometry(0.06, 0.095, 0.035, 14)), lampYellowMat);
+  lampBaseTop.position.y = 0.062;
+  const jointMesh = new THREE.Mesh(kit.trackGeometry(new THREE.CylinderGeometry(0.034, 0.034, 0.055, 10)), lampDarkMat);
+  jointMesh.position.set(-0.14, 0.56, 0);
+  jointMesh.rotation.x = Math.PI * 0.5;
+  lamp.add(lampBase, lampBaseTop, jointMesh);
   kit.addBakedShadow(lamp, 0.38, 0.38, -0.01, 0.005, 0.02, 'contact');
   const arm1 = new THREE.Group(); arm1.position.set(0, 0.08, 0); arm1.rotation.z = 0.28;
-  kit.addBox(arm1, 0.045, 0.52, 0.045, 0, 0.26, 0, palette.lampYellow, metal);
+  const rod1 = new THREE.Mesh(kit.trackGeometry(new THREE.CylinderGeometry(0.018, 0.020, 0.52, 8)), lampYellowMat);
+  rod1.position.y = 0.26;
+  arm1.add(rod1);
   lamp.add(arm1);
   const arm2 = new THREE.Group(); arm2.position.set(-0.14, 0.56, 0); arm2.rotation.z = -1.05;
-  kit.addBox(arm2, 0.042, 0.44, 0.042, 0, 0.22, 0, palette.lampYellowHi, metal);
+  const rod2 = new THREE.Mesh(kit.trackGeometry(new THREE.CylinderGeometry(0.016, 0.018, 0.44, 8)), lampYellowMat);
+  rod2.position.y = 0.22;
+  arm2.add(rod2);
   lamp.add(arm2);
   const shade = new THREE.Group(); shade.position.set(0.24, 0.72, 0); shade.rotation.z = -0.68;
-  kit.addBoxes(shade, [
-    [0.1, 0.08, 0.1, 0, 0.06, 0, 0x484c50, metal],
-    [0.18, 0.09, 0.18, 0, -0.02, 0, palette.lampYellow, metal],
-    [0.26, 0.09, 0.26, 0, -0.1, 0, 0xf0c23c, metal],
-  ]);
+  const shadePts = [
+    new THREE.Vector2(0.048, 0.095),
+    new THREE.Vector2(0.056, 0.05),
+    new THREE.Vector2(0.105, -0.02),
+    new THREE.Vector2(0.145, -0.115),
+    new THREE.Vector2(0.132, -0.115),
+  ];
+  const shadeCap = new THREE.Mesh(kit.trackGeometry(new THREE.CylinderGeometry(0.046, 0.048, 0.06, 12)), lampDarkMat);
+  shadeCap.position.y = 0.075;
+  const shadeMesh = new THREE.Mesh(kit.trackGeometry(new THREE.LatheGeometry(shadePts, 16)), lampYellowMat);
+  shade.add(shadeCap, shadeMesh);
   const bulbMat = kit.trackMaterial(new THREE.MeshBasicMaterial({ color: 0xfffce8 }));
-  const bulb = new THREE.Mesh(kit.unitBox, bulbMat);
+  const bulb = new THREE.Mesh(kit.trackGeometry(new THREE.SphereGeometry(0.052, 10, 8)), bulbMat);
   bulb.userData.dynamic = true;
-  bulb.scale.set(0.12, 0.08, 0.12);
-  bulb.position.set(0, -0.12, 0);
+  bulb.position.set(0, -0.095, 0);
   shade.add(bulb);
+  const lampGlow = kit.addGlowSprite(shade, 0xffe28a, 0.62, 0, -0.12, 0, 0.48);
   lamp.add(shade);
 
   const lampLight = new THREE.PointLight(0xffd572, 1.25, 3.4, 1.5);
@@ -188,6 +202,7 @@ export function createFieldLogbookLamp(kit: VoxelKit, manifest: AtelierManifest)
       restingPencil.visible = ctx.activeZone !== 'papers';
       lampLight.intensity = THREE.MathUtils.lerp(lampLight.intensity, ctx.lampOn ? 1.25 + (ctx.motionEnabled ? Math.sin(elapsed * 5) * 0.04 : 0) : 0, Math.min(1, dt * 10));
       bulbMat.color.setHex(ctx.lampOn ? 0xfffce8 : 0x5c584e);
+      (lampGlow.material as THREE.SpriteMaterial).opacity = ctx.lampOn ? 0.48 : 0.0;
       if (flipping) {
         flipP += dt * (ctx.motionEnabled ? 2.4 : 12);
         if (flipP >= 1) { flipping = false; flipP = 0; flipRoot.visible = false; }

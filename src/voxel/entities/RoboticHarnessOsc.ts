@@ -164,14 +164,18 @@ export function createRoboticHarnessOsc(kit: VoxelKit, manifest: AtelierManifest
   kit.addBox(osc, 0.60, 0.02, 0.40, 0, 0.41, 0, palette.crtTop);
   kit.addBox(osc, 0.03, 0.18, 0.04, -0.32, 0.22, 0.02, 0x4c5256, { metal: true });
   kit.addBox(osc, 0.22, 0.32, 0.015, 0.18, 0.22, 0.212, palette.crtPanel);
-  // Rotary control knobs + twin green LEDs
-  kit.addBox(osc, 0.06, 0.06, 0.04, 0.13, 0.24, 0.23, 0x363c40, { metal: true });
-  kit.addBox(osc, 0.06, 0.06, 0.04, 0.23, 0.24, 0.23, 0x363c40, { metal: true });
-  kit.addBox(osc, 0.045, 0.045, 0.03, 0.13, 0.14, 0.23, 0x444a4e, { metal: true });
+  // Cylindrical rotary control knobs + twin green LEDs
+  const dialMat = kit.getPbrMaterial('steelDark');
+  for (const [kx, ky, kr] of [[0.13, 0.24, 0.028], [0.23, 0.24, 0.028], [0.13, 0.14, 0.022]]) {
+    const knob = new THREE.Mesh(kit.trackGeometry(new THREE.CylinderGeometry(kr, kr, 0.036, 12)), dialMat);
+    knob.rotation.x = Math.PI * 0.5;
+    knob.position.set(kx, ky, 0.228);
+    osc.add(knob);
+  }
   kit.addBox(osc, 0.025, 0.025, 0.02, 0.24, 0.16, 0.225, 0x56ff98, { emissive: 0x40f88e, emissiveIntensity: 1.5 });
   kit.addBox(osc, 0.025, 0.025, 0.02, 0.24, 0.11, 0.225, 0x56ff98, { emissive: 0x40f88e, emissiveIntensity: 1.2 });
 
-  // Bezel & Live 2x HiDPI Dynamic CRT Screen (no mipmap regen!)
+  // Bezel & Live 2x HiDPI Dynamic CRT Screen + Subtle Fake-Bloom Aura
   kit.addBox(osc, 0.32, 0.28, 0.02, -0.11, 0.22, 0.212, palette.crtBezel);
   const oscTex = kit.createCanvasTexture(192, 160, 2, true);
   const oscGeo = kit.trackGeometry(new THREE.PlaneGeometry(0.28, 0.24));
@@ -179,14 +183,19 @@ export function createRoboticHarnessOsc(kit: VoxelKit, manifest: AtelierManifest
   const crtPlane = new THREE.Mesh(oscGeo, oscMat);
   crtPlane.position.set(-0.11, 0.22, 0.224);
   osc.add(crtPlane);
+  kit.addGlowSprite(osc, 0x42f592, 0.52, -0.11, 0.22, 0.26, 0.22);
 
-  // 2 Voxel Probe Cables
-  for (let i = 0; i < 6; i++) {
-    kit.addBox(osc, 0.026, 0.026, 0.026, 0.12 + i * 0.03, 0.06 - i * 0.025, 0.23 + i * 0.03, 0x22262a);
-    kit.addBox(osc, 0.026, 0.026, 0.026, 0.22 + i * 0.035, 0.06 - i * 0.025, 0.23 + i * 0.025, 0x22262a);
+  // 2 Smooth Curved Oscilloscope Probe Cables (TubeGeometry!)
+  const probeMat = kit.trackMaterial(new THREE.MeshStandardMaterial({ color: 0x202428, roughness: 0.72, metalness: 0.15 }));
+  for (const pts of [
+    [new THREE.Vector3(0.12, 0.08, 0.215), new THREE.Vector3(0.16, 0.03, 0.29), new THREE.Vector3(0.25, -0.02, 0.38)],
+    [new THREE.Vector3(0.22, 0.08, 0.215), new THREE.Vector3(0.28, 0.02, 0.28), new THREE.Vector3(0.38, -0.04, 0.34)],
+  ]) {
+    const tube = new THREE.Mesh(kit.trackGeometry(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), 10, 0.011, 6, false)), probeMat);
+    osc.add(tube);
   }
 
-  const oscLight = new THREE.PointLight(0x42f592, 0.58, 1.9, 1.8);
+  const oscLight = new THREE.PointLight(0x42f592, 0.32, 1.35, 1.9);
   oscLight.position.set(-0.11, 0.22, 0.36);
   osc.add(oscLight);
 

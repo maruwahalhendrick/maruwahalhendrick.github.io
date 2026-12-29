@@ -139,11 +139,12 @@ export function createThinkPadMug(
   lidBadge.receiveShadow = false;
   lid.add(lidBadge);
 
-  // Glowing red ThinkPad LED dot on the back of the lid (visible in Overview!)
+  // Glowing red ThinkPad LED dot + subtle fake-bloom sprite on the back of the lid (visible in Overview!)
   kit.addBox(lid, 0.028, 0.028, 0.008, 0.22, 0.34, 0.032, 0xee3333, {
     emissive: 0xee3333,
     emissiveIntensity: 0.9,
   });
+  kit.addGlowSprite(lid, 0xff3b3b, 0.12, 0.22, 0.34, 0.04, 0.55);
 
   // Live 12 Hz 2x HiDPI Dynamic Terminal Screen facing -Z (no mipmap regen!)
   const screenTex = kit.createCanvasTexture(384, 240, 2, true);
@@ -158,19 +159,40 @@ export function createThinkPadMug(
   screenLight.position.set(0, 0.21, -0.18);
   lid.add(screenLight);
 
-  // 2. White Ceramic Coffee Mug + 6 Rising Voxel Steam Cubes
+  // 2. Lathe-Turned Round Ceramic Coffee Mug + Curved Handle + 6 Rising Steam Cubes
   const mugOffX = stations.mugDeskLocal[0] - stations.thinkpadDeskLocal[0];
   const mugOffZ = stations.mugDeskLocal[2] - stations.thinkpadDeskLocal[2];
   const mug = new THREE.Group();
   mug.position.set(mugOffX, 0, mugOffZ);
   group.add(mug);
 
-  kit.addBox(mug, 0.15, 0.18, 0.15, 0, 0.09, 0, palette.ceramicMug, { shininess: 80 });
+  const mugPts = [
+    new THREE.Vector2(0.0, 0.0),
+    new THREE.Vector2(0.068, 0.0),
+    new THREE.Vector2(0.076, 0.03),
+    new THREE.Vector2(0.078, 0.165),
+    new THREE.Vector2(0.072, 0.185),
+    new THREE.Vector2(0.064, 0.185),
+    new THREE.Vector2(0.062, 0.15),
+  ];
+  const mugMesh = new THREE.Mesh(kit.trackGeometry(new THREE.LatheGeometry(mugPts, 16)), kit.getPbrMaterial('ceramic'));
+  mug.add(mugMesh);
+  const coffeeMesh = new THREE.Mesh(
+    kit.trackGeometry(new THREE.CircleGeometry(0.062, 14)),
+    kit.trackMaterial(new THREE.MeshStandardMaterial({ color: palette.coffee, roughness: 0.12, metalness: 0.08 }))
+  );
+  coffeeMesh.rotation.x = -Math.PI * 0.5;
+  coffeeMesh.position.y = 0.162;
+  mug.add(coffeeMesh);
+  const handleCurve = new THREE.CatmullRomCurve3([
+    new THREE.Vector3(0.072, 0.145, 0),
+    new THREE.Vector3(0.118, 0.132, 0),
+    new THREE.Vector3(0.118, 0.056, 0),
+    new THREE.Vector3(0.072, 0.044, 0),
+  ]);
+  const mugHandle = new THREE.Mesh(kit.trackGeometry(new THREE.TubeGeometry(handleCurve, 10, 0.013, 6, false)), kit.getPbrMaterial('ceramic'));
+  mug.add(mugHandle);
   kit.addBakedShadow(mug, 0.26, 0.26, -0.01, 0.015, 0.02, 'contact');
-  kit.addBox(mug, 0.11, 0.01, 0.11, 0, 0.182, 0, palette.coffee, { shininess: 100 });
-  kit.addBox(mug, 0.05, 0.028, 0.032, 0.095, 0.13, 0, 0xe0dace);
-  kit.addBox(mug, 0.028, 0.08, 0.032, 0.11, 0.09, 0, 0xe0dace);
-  kit.addBox(mug, 0.05, 0.028, 0.032, 0.095, 0.05, 0, 0xe0dace);
 
   const steamInst = kit.trackInstanced(
     new THREE.InstancedMesh(

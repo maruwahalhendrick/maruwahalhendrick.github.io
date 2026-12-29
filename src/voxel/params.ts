@@ -198,9 +198,10 @@ export const ATELIER_PARAMS = {
 
   camera: {
     overview: {
-      pos: [0.45, 2.25, 3.85] as [number, number, number],
+      // Telephoto studio compression (31 deg FOV pulled back along exact sightline -> zero wide-angle distortion!)
+      pos: [0.54, 2.46, 4.84] as [number, number, number],
       look: [0.05, 1.32, -0.45] as [number, number, number],
-      fov: 38,
+      fov: 31,
     },
     transitionDuration: 0.82,
     parallaxX: 0.13,

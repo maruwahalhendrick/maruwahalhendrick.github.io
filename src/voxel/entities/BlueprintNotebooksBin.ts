@@ -27,7 +27,9 @@ export function createBlueprintNotebooksBin(
     [0.032, 0.032, 0.018, 0.11, 0.46, 0.218, 0x42f592, { emissive: 0x42f592, emissiveIntensity: 1.1, castShadow: false }],
   ]);
 
-  // 5 Blueprint Scrolls (each represents runnable Colab / Kaggle endpoint notebooks!)
+  // 5 Cylindrical Rolled Blueprint Scrolls (representing runnable Colab / Kaggle .ipynb blueprints!)
+  const paperMat = kit.trackMaterial(new THREE.MeshStandardMaterial({ color: 0xebe3d0, roughness: 0.85, metalness: 0.0 }));
+  const coreMat = kit.trackMaterial(new THREE.MeshBasicMaterial({ color: 0x4a4236 }));
   const rolls: [number, number, number, number, number, number][] = [
     [-0.11, 0.78, -0.07, 0.50, 0.09, palette.emerald],
     [0.01, 0.86, -0.02, 0.62, -0.05, palette.brassHi],
@@ -39,11 +41,16 @@ export function createBlueprintNotebooksBin(
     const rg = new THREE.Group();
     rg.position.set(rx, ry, rz);
     rg.rotation.z = tilt;
-    kit.addBoxes(rg, [
-      [0.096, rh, 0.096, 0, 0, 0, 0xebe3d0],
-      [0.048, 0.012, 0.048, 0, rh * 0.5 + 0.005, 0, 0x5c5448, { castShadow: false }],
-      [0.106, 0.034, 0.106, 0, 0.06, 0, ribbonCol],
-    ]);
+    const tube = new THREE.Mesh(kit.trackGeometry(new THREE.CylinderGeometry(0.048, 0.048, rh, 12)), paperMat);
+    const core = new THREE.Mesh(kit.trackGeometry(new THREE.CircleGeometry(0.024, 10)), coreMat);
+    core.rotation.x = -Math.PI * 0.5;
+    core.position.y = rh * 0.5 + 0.002;
+    const band = new THREE.Mesh(
+      kit.trackGeometry(new THREE.CylinderGeometry(0.052, 0.052, 0.036, 12)),
+      kit.trackMaterial(new THREE.MeshStandardMaterial({ color: ribbonCol, roughness: 0.55, metalness: 0.15 }))
+    );
+    band.position.y = 0.06;
+    rg.add(tube, core, band);
     group.add(rg);
   }
 

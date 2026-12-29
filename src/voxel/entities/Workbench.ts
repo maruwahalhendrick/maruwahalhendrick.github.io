@@ -10,8 +10,15 @@ export function createWorkbench(kit: VoxelKit): VoxelEntity {
   group.position.set(...desk.pos);
   group.rotation.y = desk.rotY;
 
+  // Walnut Wood-Grain PBR Tabletop (catches warm golden-hour sheen!)
+  const deskTop = new THREE.Mesh(
+    kit.trackGeometry(new THREE.BoxGeometry(desk.width, desk.topThickness, desk.depth)),
+    kit.getPbrMaterial('woodWalnut')
+  );
+  deskTop.position.set(0, 0.82, 0);
+  group.add(deskTop);
+
   const boxes: BoxSpec[] = [
-    [desk.width, desk.topThickness, desk.depth, 0, 0.82, 0, palette.woodOak],
     [desk.width - 0.03, 0.006, 0.015, 0, 0.866, -0.22, 0x603a20, { castShadow: false }],
     [desk.width - 0.03, 0.006, 0.015, 0, 0.866, 0.22, 0x603a20, { castShadow: false }],
     [0.42, 0.78, 1.16, -1.25, 0.39, 0, palette.woodDark],
