@@ -159,11 +159,14 @@ export function createFieldLogbookLamp(
   kit.addBox(seg3, segW, 0.004, 0.34, segW / 2, 0, 0, 0xf2ecdd, { castShadow: false });
   seg2.add(seg3);
 
-  // Brass Fountain Pen & Glass Inkwell beside logbook
-  kit.addBox(bookGroup, 0.22, 0.016, 0.018, 0.34, 0.012, 0.04, palette.brass, { ry: 0.48 });
-  kit.addBox(bookGroup, 0.04, 0.014, 0.014, 0.25, 0.012, 0.085, palette.ink, { ry: 0.48 });
-  kit.addBox(bookGroup, 0.075, 0.07, 0.075, 0.34, 0.035, -0.14, palette.forest);
-  kit.addBox(bookGroup, 0.045, 0.028, 0.045, 0.34, 0.082, -0.14, palette.brassHi);
+  // Brass Fountain Pen (rests on desk when not held by Warrior) & Glass Inkwell
+  const restingPen = new THREE.Group();
+  kit.addBox(restingPen, 0.22, 0.016, 0.018, 0.32, 0.012, 0.06, palette.brass, { ry: 0.48 });
+  kit.addBox(restingPen, 0.04, 0.014, 0.014, 0.23, 0.012, 0.105, palette.ink, { ry: 0.48 });
+  bookGroup.add(restingPen);
+
+  kit.addBox(bookGroup, 0.075, 0.07, 0.075, 0.28, 0.035, -0.15, palette.forest);
+  kit.addBox(bookGroup, 0.045, 0.028, 0.045, 0.28, 0.082, -0.15, palette.brassHi);
 
   // ---------------------------------------------------------------------------
   // 2. ARTICULATED BRASS & EMERALD BANKER'S LAMP (RELATIVE TO LOGBOOK STATION)
@@ -235,9 +238,9 @@ export function createFieldLogbookLamp(
       group.updateMatrixWorld(true);
       const anchorOrigin = new THREE.Vector3(0.02, 0.06, 0.02).applyMatrix4(group.matrixWorld);
       return {
-        pos: anchorOrigin.clone().add(new THREE.Vector3(-0.22, 0.72, 0.88)),
-        look: anchorOrigin.clone().add(new THREE.Vector3(0.02, 0.02, -0.04)),
-        fov: 38,
+        pos: anchorOrigin.clone().add(new THREE.Vector3(-0.34, 0.78, 0.96)),
+        look: anchorOrigin.clone().add(new THREE.Vector3(0.04, 0.03, -0.02)),
+        fov: 40,
       };
     },
     triggerPageFlip() {
@@ -247,6 +250,9 @@ export function createFieldLogbookLamp(
     },
     update(dt: number, elapsed: number, ctx: EntityUpdateContext) {
       redrawIfNeeded(ctx.logIndex, ctx.lang);
+
+      // Hide resting pen while Warrior picks it up to write in Field Notes!
+      restingPen.visible = ctx.activeZone !== 'papers';
 
       // Lamp toggle
       const targetIntensity = ctx.lampOn

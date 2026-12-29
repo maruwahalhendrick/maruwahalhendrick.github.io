@@ -105,13 +105,13 @@ export const ATELIER_PARAMS = {
   } as Record<number, number[]>,
 
   room: {
-    width: 6.4,
-    depth: 5.4,
+    width: 6.6,
+    depth: 6.4,
     height: 3.45,
     floorY: 0,
     backWallZ: -1.85,
-    leftWallX: -3.2,
-    rightWallX: 3.2,
+    leftWallX: -3.3,
+    rightWallX: 3.3,
     windowCenterX: -0.22,
     windowSillY: 1.02,
     windowWidth: 2.04,
@@ -119,7 +119,7 @@ export const ATELIER_PARAMS = {
   },
 
   shelf: {
-    pos: [-2.28, 0, -0.62] as [number, number, number],
+    pos: [-2.32, 0, -0.62] as [number, number, number],
     rotY: Math.PI / 5.6,
     width: 1.62,
     innerWidth: 1.44,
@@ -144,8 +144,8 @@ export const ATELIER_PARAMS = {
   },
 
   chair: {
-    // World position derived from desk center
-    offsetFromDesk: [0.02, 0, 0.78] as [number, number, number],
+    // World position derived from desk center — ergonomic seated distance
+    offsetFromDesk: [0.02, 0, 0.68] as [number, number, number],
     seatY: 0.45,
     seatWidth: 0.56,
     seatDepth: 0.48,
@@ -156,25 +156,25 @@ export const ATELIER_PARAMS = {
   warrior: {
     hipSpreadX: 0.125,
     pelvisY: 0.535, // sits flush on chair seat cushion (0.45 + 0.045)
-    thighLength: 0.37,
+    thighLength: 0.35,
     shinLength: 0.36,
     bootHeight: 0.10,
     bootLength: 0.25,
-    footRestZOffset: -0.34, // slightly forward under the desk
+    footRestZOffset: -0.30, // comfortably tucked under the desk
     torsoHeight: 0.49,
     shoulderY: 0.99,
     shoulderSpreadX: 0.245,
-    upperArmLen: 0.31,
-    forearmLen: 0.30,
+    upperArmLen: 0.35,
+    forearmLen: 0.34,
     headY: 1.16,
   },
 
   // Independent stations positioned relative to desk top surface
   stations: {
-    logbookOffset: [-0.82, 0, 0.12] as [number, number, number],
+    logbookOffset: [-0.66, 0, 0.14] as [number, number, number],
     lampOffset: [-1.02, 0, -0.34] as [number, number, number],
     thinkpadOffset: [0.02, 0, -0.04] as [number, number, number],
-    mugOffset: [-0.44, 0, -0.24] as [number, number, number],
+    mugOffset: [-0.36, 0, -0.30] as [number, number, number],
     robotArmOffset: [0.74, 0, -0.18] as [number, number, number],
     oscilloscopeOffset: [1.02, 0, -0.26] as [number, number, number],
   },

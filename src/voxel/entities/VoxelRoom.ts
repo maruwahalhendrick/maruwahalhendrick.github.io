@@ -25,11 +25,12 @@ export function createVoxelRoom(kit: VoxelKit): VoxelEntity {
   const clouds: DriftingCloud[] = [];
 
   // 1. Warm Oak Plank Floor (y = 0 top surface)
-  kit.addBox(group, room.width, 0.14, room.depth, 0, -0.07, 0.45, palette.woodFloor, {
+  const roomCenterZ = room.backWallZ + room.depth / 2;
+  kit.addBox(group, room.width, 0.14, room.depth, 0, -0.07, roomCenterZ, palette.woodFloor, {
     castShadow: false,
     receiveShadow: true,
   });
-  for (let i = -8; i <= 8; i++) {
+  for (let i = -9; i <= 9; i++) {
     kit.addBox(
       group,
       room.width,
@@ -37,7 +38,7 @@ export function createVoxelRoom(kit: VoxelKit): VoxelEntity {
       0.02,
       0,
       0.004,
-      0.45 + i * 0.31,
+      roomCenterZ + i * 0.31,
       palette.woodFloorPlank,
       { castShadow: false, receiveShadow: true }
     );
@@ -62,17 +63,17 @@ export function createVoxelRoom(kit: VoxelKit): VoxelEntity {
   });
 
   // 2. Left Wall (warm plaster + wainscot trim)
-  kit.addBox(group, 0.18, room.height, room.depth, room.leftWallX, room.height / 2, 0.45, palette.wallCream, {
+  kit.addBox(group, 0.18, room.height, room.depth, room.leftWallX, room.height / 2, roomCenterZ, palette.wallCream, {
     castShadow: false,
   });
-  kit.addBox(group, 0.22, 0.14, room.depth, room.leftWallX + 0.03, 0.07, 0.45, palette.woodDark);
-  kit.addBox(group, 0.21, 0.08, room.depth, room.leftWallX + 0.02, 1.05, 0.45, palette.wallTrim);
+  kit.addBox(group, 0.22, 0.14, room.depth, room.leftWallX + 0.03, 0.07, roomCenterZ, palette.woodDark);
+  kit.addBox(group, 0.21, 0.08, room.depth, room.leftWallX + 0.02, 1.05, roomCenterZ, palette.wallTrim);
 
   // 3. Right Wall
-  kit.addBox(group, 0.18, room.height, room.depth, room.rightWallX, room.height / 2, 0.45, palette.wallCream, {
+  kit.addBox(group, 0.18, room.height, room.depth, room.rightWallX, room.height / 2, roomCenterZ, palette.wallCream, {
     castShadow: false,
   });
-  kit.addBox(group, 0.22, 0.14, room.depth, room.rightWallX - 0.03, 0.07, 0.45, palette.woodDark);
+  kit.addBox(group, 0.22, 0.14, room.depth, room.rightWallX - 0.03, 0.07, roomCenterZ, palette.woodDark);
 
   // 4. Back Wall with Open Arched Window Aperture
   const winLeft = room.windowCenterX - room.windowWidth / 2;
