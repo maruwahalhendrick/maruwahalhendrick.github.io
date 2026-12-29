@@ -9,7 +9,7 @@ import { hydrateAtelierFromSync } from '../src/protocol/adapter.ts';
 const PUBLIC_DIR = join(process.cwd(), 'public');
 const OUT_PATH = join(PUBLIC_DIR, 'rss.xml');
 const SYNC_PATH = join(process.cwd(), 'src/generated/atelier-sync.json');
-const SITE_URL = 'https://maruwahalhendrick.github.io/maruwahal-open-rd';
+const SITE_URL = 'https://maruwahalhendrick.github.io';
 const SITE_TITLE = 'Maruwahal Hendrick — Open R&D';
 const SITE_DESC = 'Independent Open R&D: edge AI, offline language models, pure-C11 inference, and deterministic systems on legacy hardware.';
 const AUTHOR = 'Maruwahal Hendrick';
