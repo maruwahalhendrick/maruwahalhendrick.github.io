@@ -1,5 +1,5 @@
 import { ATELIER_PARAMS, fnv1a32 } from './params';
-import type { ArchiveTierId, AtelierManifest, BilingualText, BookRecord, OscWaveformMode, ThinkPadScreenPage } from './types';
+import type { ArchiveTierId, AtelierManifest, BilingualText, BookRecord, NotebookRecord, OscWaveformMode, ThinkPadScreenPage } from './types';
 import type { ArtifactItem, BenchmarkModelRow, LabNote, SyncedRepo, WorkItem } from '../types/content';
 import type { SyncedProtocolEntry } from '../protocol/types';
 
@@ -73,6 +73,7 @@ export function buildAtelierManifest(input: {
       repoUrl: w.repoUrl || 'https://github.com/maruwahalhendrick',
       liveUrl: w.liveUrl,
       metrics: w.keyMetrics.slice(0, 4).map((m) => ({ label: m.label, value: m.value })),
+      contributors: w.contributors,
     });
   }
 
@@ -169,12 +170,31 @@ export function buildAtelierManifest(input: {
     summary: { en: 'Open-weights 120B/12B MoE throughput (375.5 tok/s) compared against Gemini 3.8 Flash and 3.1 Pro.', id: 'Perbandingan throughput open-weights 120B/12B MoE (375,5 tok/s) terhadap Gemini 3.8 Flash dan 3.1 Pro.' },
   });
 
+  const notebooks: NotebookRecord[] = works.flatMap((w) =>
+    (w.notebooks || []).map((nb, idx) => ({
+      id: nb.id || `${w.slug}-nb-${idx + 1}`,
+      workSlug: w.slug,
+      repoFullName: nb.repoFullName || `maruwahalhendrick/${w.repoName || w.slug}`,
+      title: nb.title,
+      description: nb.description,
+      path: nb.path,
+      runtime: nb.runtime,
+      gpu: nb.gpu,
+      tunnel: nb.tunnel,
+      connectCmd: nb.connectCmd,
+      colabUrl: nb.colabUrl,
+      kaggleUrl: nb.kaggleUrl,
+      rawUrl: nb.rawUrl,
+    }))
+  );
+
   return {
     tiers,
     allBooks,
     fieldLogs: notes.map((n, i) => ({ id: n.id, code: `LOG-0${i + 1}`, date: n.date, tag: n.tag.toUpperCase(), title: n.title, body: n.body, relatedWorkSlug: n.relatedSlug })),
     thinkpadPages,
     oscModes,
+    notebooks,
     repoCount: repos.length,
     workCount: works.length,
     artifactCount: artifacts.length,

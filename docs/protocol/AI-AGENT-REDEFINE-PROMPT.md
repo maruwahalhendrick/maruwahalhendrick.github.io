@@ -37,10 +37,11 @@ Choose optional `station` (where live desk telemetry should also appear):
 - `"thinkpad"` for benchmarks & model evaluations
 - `"harness"` for agents, inference engines, CLI harnesses, or systems tooling
 - `"papers"` for studies, technical reports, or dated research notes
+- `"notebooks"` for Colab/Kaggle self-hosted model endpoint notebook repos
 - `"archive"` (default) for general Open R&D volumes
 
 ## VISUALIZATION PRIMITIVES (`visualizations[]`)
-Only include visualizations backed by REAL data in this repo. Supported `type` values:
+Only include visualizations backed by REAL data or REAL assets in this repo. Supported `type` values:
 1. `"bar-comparison"` — Ranked bars with optional `ceiling: { value, label }`.
    Fields: `{ type, title, subtitle?, unit, higherIsBetter?, ceiling?, items: [{ label, value (number!), tone: "emerald"|"forest"|"brass"|"terracotta"|"slate", note? }] }`
 2. `"metric-matrix"` — Multi-column comparison table (models, versions, configs).
@@ -50,6 +51,18 @@ Only include visualizations backed by REAL data in this repo. Supported `type` v
 4. `"architecture-layers"` — N-layer system architecture block diagram.
    Fields: `{ type, title, layers: [{ tag, title, desc, tone? }] }`
 5. `"callout-cards"` — Paired plain-language (`eli5`) + technical (`forensic`) breakdown cards, with optional `codeSnippet: { label, code }`.
+6. `"embed-html"` — Repo-owned bespoke interactive HTML visualization (rendered inline in a sandboxed iframe with 0 manual website updates!).
+   Fields: `{ type, title, subtitle?, url: "https://...", height?: 480, caption? }`
+7. `"figure-media"` — Repo-owned static `.svg` / `.webp` / `.png` architecture or benchmark diagram.
+   Fields: `{ type, title, subtitle?, src: "https://raw.githubusercontent.com/.../diagram.svg", alt, caption? }`
+
+## OPTIONAL OPEN R&D BLOCKS (INCLUDE WHEN PRESENT IN REPO)
+- **`notebooks[]`** — If this repo contains runnable `.ipynb` files (e.g. Colab/Kaggle model hosting + tunnel to local harness):
+  `[{ title: { en, id }, description?: { en, id }, path: "notebooks/serve.ipynb", runtime: "colab"|"kaggle"|"both", gpu?: "T4 16GB", tunnel?: "cloudflared", connectCmd?: "..." }]`
+- **`futureWork[]`** — Real open research directions / unsolved bottlenecks discovered during this study (NOT a marketing roadmap):
+  `[{ title: { en, id }, detail: { en, id }, scope: "exploratory"|"optimization"|"open-problem", openForContributors: true }]`
+- **`contributors[]`** — Named collaborators (GitHub committers are also auto-detected at sync time, so declare non-commit collaborators or explicit roles here, e.g., Wopal, Axel):
+  `[{ name: "Maruwahal Hendrick", github: "maruwahalhendrick", role: { en: "Lead Researcher", id: "Peneliti Utama" } }]`
 
 ## REQUIRED JSON TEMPLATE (`./atelier.json`)
 ```json

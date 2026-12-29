@@ -7,9 +7,55 @@ import type {
 } from '../types/content';
 import type {
   AtelierSyncPayload,
+  ProtocolContributor,
+  ProtocolNotebook,
   RepoAtelierManifest,
   SyncedProtocolEntry,
 } from './types';
+
+function mergeContributors(
+  declared?: ProtocolContributor[],
+  gh?: ProtocolContributor[]
+): ProtocolContributor[] | undefined {
+  const map = new Map<string, ProtocolContributor>();
+  for (const c of declared || []) {
+    const k = (c.github || c.name).toLowerCase();
+    map.set(k, { ...c, source: 'declared' });
+  }
+  for (const g of gh || []) {
+    const k = (g.github || g.name).toLowerCase();
+    const prev = map.get(k);
+    if (prev) map.set(k, { ...prev, commits: g.commits ?? prev.commits, url: prev.url || g.url });
+    else map.set(k, { ...g, source: 'github-api' });
+  }
+  const list = Array.from(map.values());
+  return list.length ? list : undefined;
+}
+
+function hydrateNotebooks(
+  notebooks: ProtocolNotebook[] | undefined,
+  repoFullName: string,
+  defaultBranch = 'main'
+) {
+  if (!notebooks?.length) return undefined;
+  return notebooks.map((nb) => {
+    const branch = nb.branch || defaultBranch;
+    const isAbs = /^https?:\/\//.test(nb.path);
+    const ghBlob = isAbs ? nb.path : `https://github.com/${repoFullName}/blob/${branch}/${nb.path}`;
+    const rawUrl = isAbs ? nb.path : `https://raw.githubusercontent.com/${repoFullName}/${branch}/${nb.path}`;
+    const colabUrl =
+      nb.runtime === 'kaggle'
+        ? undefined
+        : isAbs
+          ? nb.path
+          : `https://colab.research.google.com/github/${repoFullName}/blob/${branch}/${nb.path}`;
+    const kaggleUrl =
+      nb.runtime === 'colab'
+        ? undefined
+        : `https://www.kaggle.com/kernels/welcome?src=${encodeURIComponent(ghBlob)}`;
+    return { ...nb, branch, repoFullName, colabUrl, kaggleUrl, rawUrl };
+  });
+}
 
 function mapKindToCategory(kind: RepoAtelierManifest['kind']): WorkCategory {
   return kind;
@@ -17,9 +63,10 @@ function mapKindToCategory(kind: RepoAtelierManifest['kind']): WorkCategory {
 
 function mapManifestToWork(
   manifest: RepoAtelierManifest,
-  repo: SyncedRepo,
+  entry: SyncedProtocolEntry,
   indexNumber: number
 ): WorkItem {
+  const { repo } = entry;
   const calloutViz = manifest.visualizations.find((v) => v.type === 'callout-cards');
   const sections =
     calloutViz && calloutViz.type === 'callout-cards'
@@ -72,6 +119,9 @@ function mapManifestToWork(
     protocolVisualizations: manifest.visualizations,
     protocolShelfTier: manifest.shelfTier,
     protocolStation: manifest.station,
+    contributors: mergeContributors(manifest.contributors, entry.githubContributors),
+    futureWork: manifest.futureWork,
+    notebooks: hydrateNotebooks(manifest.notebooks, repo.fullName, entry.branch || 'main'),
   };
 }
 
@@ -117,14 +167,24 @@ export function hydrateAtelierFromSync(input: {
   const baseWorkRepoNames = new Set(baseWorks.map((w) => w.repoName).filter(Boolean));
 
   for (const entry of entries) {
-    if (!entry.manifest || !entry.manifest.publish) continue;
+    if (!entry.manifest || !entry.manifest.publish) {
+      // Attach auto-detected GitHub contributors to matching flagship works too
+      if (entry.githubContributors?.length) {
+        for (const [slug, w] of worksBySlug) {
+          if (w.repoName === entry.repo.name) {
+            worksBySlug.set(slug, { ...w, contributors: mergeContributors(w.contributors, entry.githubContributors) });
+          }
+        }
+      }
+      continue;
+    }
     protocolManifestCount += 1;
     const m = entry.manifest;
 
     const existing = worksBySlug.get(m.slug);
     const converted = mapManifestToWork(
       m,
-      entry.repo,
+      entry,
       existing ? Number(existing.number) || nextNum : nextNum++
     );
 

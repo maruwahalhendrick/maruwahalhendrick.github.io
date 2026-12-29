@@ -84,6 +84,25 @@ export default function WorkDetailPage({
         <span className="mh-work-number">{work.number} · {work.date}</span>
         <h1 className="mh-work-title">{work.title[lang]}</h1>
         <p className="mh-work-subtitle">{work.subtitle[lang]}</p>
+        {work.contributors && work.contributors.length > 0 && (
+          <div className="mh-contrib-strip" aria-label={lang === 'id' ? 'Kontributor' : 'Contributors'}>
+            <span className="mh-contrib-label">{lang === 'id' ? 'Kontributor' : 'Contributors'}:</span>
+            {work.contributors.map((c) =>
+              c.url ? (
+                <a key={c.github || c.name} href={c.url} target="_blank" rel="noopener noreferrer" className="mh-contrib-chip">
+                  <strong>{c.name}</strong>
+                  {c.role && <span>· {c.role[lang]}</span>}
+                  {c.commits ? <span>({c.commits})</span> : null}
+                </a>
+              ) : (
+                <span key={c.name} className="mh-contrib-chip">
+                  <strong>{c.name}</strong>
+                  {c.role && <span>· {c.role[lang]}</span>}
+                </span>
+              )
+            )}
+          </div>
+        )}
         <div className="mh-key-metrics">
           {work.keyMetrics.map((m) => (
             <div key={m.label.en} className="mh-key-metric">
@@ -149,6 +168,58 @@ export default function WorkDetailPage({
           <BenchmarkExplorer models={benchmarks} lang={lang} />
         )}
         {work.slug === 'nemotron-gemini-compare' && <NemotronCompareExplorer lang={lang} />}
+
+        {work.notebooks && work.notebooks.length > 0 && (
+          <section className="mh-section mh-proto-extra">
+            <span className="mh-proto-kicker">COLAB &amp; KAGGLE ENDPOINTS</span>
+            <h2 className="mh-section-heading">{lang === 'id' ? 'Notebook Siap Jalan (.ipynb)' : 'Runnable Compute Notebooks (.ipynb)'}</h2>
+            <div className="mh-nb-list">
+              {work.notebooks.map((nb) => (
+                <div key={nb.id || nb.path} className="mh-nb-card">
+                  <div className="mh-nb-head">
+                    <strong>{nb.title[lang]}</strong>
+                    <span className="mh-nb-meta">{nb.runtime.toUpperCase()}{nb.gpu ? ` · ${nb.gpu}` : ''}{nb.tunnel ? ` · ${nb.tunnel}` : ''}</span>
+                  </div>
+                  {nb.description && <p className="mh-section-body">{nb.description[lang]}</p>}
+                  {nb.connectCmd && (
+                    <div className="mh-code-label" style={{ marginTop: 8 }}>
+                      <code>{nb.connectCmd}</code>
+                      <button type="button" className="mh-copy-btn" onClick={() => copyText(nb.connectCmd!, nb.path)}>
+                        {copiedKey === nb.path ? icons.check : icons.copy} {copiedKey === nb.path ? LABELS.copied[lang] : LABELS.copyCli[lang]}
+                      </button>
+                    </div>
+                  )}
+                  <div className="mh-editorial-actions" style={{ marginTop: 10 }}>
+                    {nb.colabUrl && <a href={nb.colabUrl} target="_blank" rel="noopener noreferrer" className="mh-btn-primary">Open in Colab {icons.external}</a>}
+                    {nb.kaggleUrl && <a href={nb.kaggleUrl} target="_blank" rel="noopener noreferrer" className="mh-btn-secondary">Open in Kaggle {icons.external}</a>}
+                    {nb.rawUrl && <a href={nb.rawUrl} target="_blank" rel="noopener noreferrer" className="mh-btn-secondary">.ipynb {icons.external}</a>}
+                  </div>
+                </div>
+              ))}
+            </div>
+          </section>
+        )}
+
+        {work.futureWork && work.futureWork.length > 0 && (
+          <section className="mh-section mh-proto-extra">
+            <span className="mh-proto-kicker">OPEN RESEARCH DIRECTIONS</span>
+            <h2 className="mh-section-heading">{lang === 'id' ? 'Pengembangan Lanjutan (Future Work)' : 'Future Work & Open Directions'}</h2>
+            <div className="mh-future-list">
+              {work.futureWork.map((fw, idx) => (
+                <article key={fw.id || idx} className="mh-future-card">
+                  <div className="mh-nb-head">
+                    <h3 className="mh-serif">{fw.title[lang]}</h3>
+                    <span className="mh-nb-meta">
+                      {(fw.scope || 'exploratory').toUpperCase()}
+                      {fw.openForContributors ? (lang === 'id' ? ' · TERBUKA UNTUK KONTRIBUTOR' : ' · OPEN FOR CONTRIBUTORS') : ''}
+                    </span>
+                  </div>
+                  <p className="mh-section-body">{fw.detail[lang]}</p>
+                </article>
+              ))}
+            </div>
+          </section>
+        )}
       </div>
 
       <div className="mh-utility-bar">

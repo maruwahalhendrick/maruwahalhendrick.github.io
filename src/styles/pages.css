@@ -202,6 +202,20 @@
 .mh-proto-callouts { display: flex; flex-direction: column; gap: 12px; }
 .mh-proto-callout-card { background: #FAF9F6; border: 1px solid #E5E2D9; padding: 14px; border-radius: 2px; display: flex; flex-direction: column; gap: 6px; }
 .mh-proto-code { background: #141916; color: #E2F4EA; padding: 10px 12px; border-radius: 2px; font-size: 11.5px; overflow-x: auto; }
+.mh-proto-head-row { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; flex-wrap: wrap; }
+.mh-proto-embed-frame { width: 100%; border: 1px solid var(--mh-ink-border); border-radius: 3px; background: #FFFFFF; }
+.mh-proto-figure { margin: 0; display: flex; flex-direction: column; gap: 8px; }
+.mh-proto-figure img { max-width: 100%; height: auto; border: 1px solid #E5E2D9; border-radius: 3px; background: #FFFFFF; padding: 8px; }
+.mh-contrib-strip { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 12px; font-size: 11.5px; }
+.mh-contrib-label { font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em; color: var(--mh-brass-text); font-size: 10.5px; }
+.mh-contrib-chip { display: inline-flex; align-items: center; gap: 5px; padding: 3px 9px; background: #FFFFFF; border: 1px solid var(--mh-ink-border); border-radius: 2px; color: var(--mh-ink); text-decoration: none; }
+a.mh-contrib-chip:hover { border-color: var(--mh-emerald); color: var(--mh-emerald); }
+.mh-proto-extra { margin-top: 28px; padding-top: 20px; border-top: 1px solid var(--mh-ink-border); }
+.mh-nb-list, .mh-future-list { display: flex; flex-direction: column; gap: 12px; margin-top: 12px; }
+.mh-nb-card, .mh-future-card { background: #FFFFFF; border: 1px solid rgba(10, 24, 15, 0.16); border-left: 3px solid var(--mh-emerald); padding: 14px 16px; border-radius: 2px; }
+.mh-future-card { border-left-color: var(--mh-brass); }
+.mh-nb-head { display: flex; justify-content: space-between; align-items: baseline; flex-wrap: wrap; gap: 8px; margin-bottom: 6px; }
+.mh-nb-meta { font-size: 10px; font-weight: 700; letter-spacing: 0.08em; color: var(--mh-brass-text); text-transform: uppercase; }
 
 @media (max-width: 860px) {
   .mh-spatial-grid { grid-template-columns: 1fr; }

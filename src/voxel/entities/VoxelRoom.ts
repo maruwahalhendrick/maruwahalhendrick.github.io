@@ -114,7 +114,7 @@ export function createVoxelRoom(kit: VoxelKit): VoxelEntity {
   }
   kit.addBoxes(group, shell);
 
-  // 3. Static Left Pinboard + Blueprint Bin + Right Map + Cabinet
+  // 3. Static Left Pinboard + Right Map + Cabinet (Blueprint Bin is now independent Station 05!)
   const pb = new THREE.Group();
   pb.position.set(-2.83, 1.88, 0.95);
   pb.rotation.y = Math.PI * 0.5;
@@ -126,31 +126,6 @@ export function createVoxelRoom(kit: VoxelKit): VoxelEntity {
     [0.16, 0.16, 0.012, -0.1, -0.2, 0.045, 0xf0d884],
   ]);
   group.add(pb);
-
-  const bin = new THREE.Group();
-  bin.position.set(-2.22, 0, 0.92);
-  kit.addBoxes(bin, [
-    [0.44, 0.68, 0.44, 0, 0.34, 0, 0x8e9496, { shininess: 35 }],
-    [0.48, 0.06, 0.48, 0, 0.68, 0, 0xa4aaac, { shininess: 45 }],
-  ]);
-  for (const [rx, ry, rz, rh, tilt] of [
-    [-0.12, 0.82, -0.08, 0.52, 0.08],
-    [0.02, 0.9, -0.02, 0.64, -0.05],
-    [0.12, 0.8, 0.06, 0.48, 0.12],
-    [-0.08, 0.78, 0.1, 0.45, -0.09],
-    [0.08, 0.84, -0.1, 0.54, 0.06],
-  ]) {
-    const rg = new THREE.Group();
-    rg.position.set(rx, ry, rz);
-    rg.rotation.z = tilt;
-    kit.addBoxes(rg, [
-      [0.1, rh, 0.1, 0, 0, 0, 0xe4dcca],
-      [0.05, 0.01, 0.05, 0, rh * 0.5 + 0.005, 0, 0x625c52],
-      [0.11, 0.03, 0.11, 0, 0.04, 0, 0x705236],
-    ]);
-    bin.add(rg);
-  }
-  group.add(bin);
 
   const mapGrp = new THREE.Group();
   mapGrp.position.set(2.72, 2.02, -2.14);

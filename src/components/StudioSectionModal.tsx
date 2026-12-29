@@ -31,8 +31,9 @@ const META: Record<StudioZoneId, { num: string; title: { en: string; id: string 
   thinkpad: { num: '02', title: { en: 'Models & Benchmarks Explorer', id: 'Eksplorasi Model & Benchmark' }, sub: { en: 'Interactive ThinkPad E430 telemetry, frontier comparisons, and live protocol-synced benchmark suites.', id: 'Telemetri interaktif ThinkPad E430, perbandingan frontier, dan benchmark tersinkron protokol.' }, short: { en: 'Benchmarks', id: 'Benchmark' } },
   harness: { num: '03', title: { en: 'Agent Harnesses & Edge Engines', id: 'Harness Agen & Engine Edge' }, sub: { en: 'Deterministic offline agents, C11 inference engines, and local pipelines synced via maruwahal-atelier/v1.', id: 'Agen offline deterministik, engine inferensi C11, dan pipeline lokal tersinkron via maruwahal-atelier/v1.' }, short: { en: 'Harness', id: 'Harness' } },
   archive: { num: '04', title: { en: 'Full Works Index & Verified Archive', id: 'Indeks Karya & Arsip Terverifikasi' }, sub: { en: 'Protocol-verified Open R&D publications with interactive diagram stage and synced repositories.', id: 'Publikasi Open R&D terverifikasi protokol dengan panggung diagram interaktif dan repositori tersinkron.' }, short: { en: 'Archive', id: 'Arsip' } },
+  notebooks: { num: '05', title: { en: 'Colab & Kaggle Compute Notebooks', id: 'Notebook Compute Colab & Kaggle' }, sub: { en: 'Runnable .ipynb blueprints for hosting open models on Colab/Kaggle and tunneling endpoints directly into your local harness.', id: 'Blueprint .ipynb siap jalan untuk menghosting model terbuka di Colab/Kaggle dan menghubungkan endpoint-nya ke harness lokal.' }, short: { en: 'Notebooks', id: 'Notebook' } },
 };
-const ORDER: StudioZoneId[] = ['papers', 'thinkpad', 'harness', 'archive'];
+const ORDER: StudioZoneId[] = ['papers', 'thinkpad', 'harness', 'archive', 'notebooks'];
 const QUANT_TYPES = new Set(['bar-comparison', 'metric-matrix', 'line-curve']);
 
 export default function StudioSectionModal({ zone, lang, works, artifacts, benchmarks, notes, repos, syncedAt, repoSource, onClose, onSwitchZone, onOpenWork, onOpenArtifact, onQuickInspect }: Props) {
@@ -73,6 +74,10 @@ export default function StudioSectionModal({ zone, lang, works, artifacts, bench
   const activeHarness = harnessWorks.find((w) => w.slug === harnessSlug) ?? harnessWorks[0];
   const activeBenchWork = protoBenchWorks.find((w) => w.slug === benchTab);
   const eli5 = works.find((w) => w.slug === 'pi-tek-eli5-guide');
+  const allNotebooks = useMemo(
+    () => works.flatMap((w) => (w.notebooks || []).map((nb) => ({ ...nb, workSlug: w.slug, workTitle: w.title }))),
+    [works]
+  );
 
   useEffect(() => { if (scrollRef.current) scrollRef.current.scrollTop = 0; }, [zone]);
 
@@ -253,6 +258,52 @@ export default function StudioSectionModal({ zone, lang, works, artifacts, bench
                   </div>
                 </div>
               </div>
+            </div>
+          )}
+
+          {zone === 'notebooks' && (
+            <div className="mh-modal-stack">
+              {allNotebooks.length > 0 ? (
+                <div className="mh-card-grid-2">
+                  {allNotebooks.map((nb) => (
+                    <article key={nb.id || nb.path} className="mh-editorial-card">
+                      <div className="mh-editorial-card-top">
+                        <span className="mh-editorial-num">{nb.runtime.toUpperCase()}{nb.gpu ? ` · ${nb.gpu}` : ''}</span>
+                        <span className="mh-editorial-stat">{nb.tunnel || 'Tunnel Endpoint'}</span>
+                      </div>
+                      <h3 className="mh-editorial-title mh-serif">{nb.title[lang]}</h3>
+                      {nb.description && <p className="mh-editorial-desc">{nb.description[lang]}</p>}
+                      {nb.connectCmd && (
+                        <div className="mh-harness-cli">
+                          <code>{nb.connectCmd}</code>
+                          <button type="button" className="mh-copy-btn" onClick={() => copyInstall(nb.connectCmd)}>{copied ? icons.check : icons.copy} <span>{copied ? (lang === 'id' ? 'Tersalin' : 'Copied') : 'Copy'}</span></button>
+                        </div>
+                      )}
+                      <div className="mh-editorial-actions">
+                        {nb.colabUrl && <a href={nb.colabUrl} target="_blank" rel="noopener noreferrer" className="mh-btn-primary">Open in Colab {icons.external}</a>}
+                        {nb.kaggleUrl && <a href={nb.kaggleUrl} target="_blank" rel="noopener noreferrer" className="mh-btn-secondary">Open in Kaggle {icons.external}</a>}
+                        {nb.rawUrl && <a href={nb.rawUrl} target="_blank" rel="noopener noreferrer" className="mh-btn-secondary">.ipynb {icons.external}</a>}
+                        <button type="button" className="mh-btn-secondary" onClick={() => onOpenWork(nb.workSlug)}>{lang === 'id' ? 'Repo Terkait' : 'Related Study'}</button>
+                      </div>
+                    </article>
+                  ))}
+                </div>
+              ) : (
+                <div className="mh-harness-hero-card">
+                  <span className="mh-subpanel-kicker">COLAB / KAGGLE → LOCAL HARNESS TUNNEL · PROTOCOL READY</span>
+                  <h3 className="mh-editorial-title mh-serif">
+                    {lang === 'id' ? 'Siap Menerima Blueprint Jupyter Notebook (.ipynb)' : 'Ready for Self-Hosted Jupyter Notebook Blueprints (.ipynb)'}
+                  </h3>
+                  <p className="mh-editorial-desc">
+                    {lang === 'id'
+                      ? 'Setiap repo Open R&D yang menyertakan field notebooks[] di atelier.json (path .ipynb, runtime colab/kaggle, spesifikasi GPU, dan perintah tunnel ke harness lokal) akan otomatis muncul di sini lengkap dengan tombol 1-klik Open in Colab & Open in Kaggle.'
+                      : 'Any Open R&D repository declaring notebooks[] inside its atelier.json (.ipynb path, colab/kaggle runtime, GPU target, and local harness tunnel command) automatically appears here with 1-click Open in Colab & Open in Kaggle launchers.'}
+                  </p>
+                  <div className="mh-harness-cli">
+                    <code>{`"notebooks": [{ "title": { "en": "Host Model on Kaggle 2xT4", "id": "..." }, "path": "notebooks/serve.ipynb", "runtime": "both", "gpu": "2x T4 30GB", "tunnel": "cloudflared" }]`}</code>
+                  </div>
+                </div>
+              )}
             </div>
           )}
         </div>

@@ -1,4 +1,9 @@
-import type { ProtocolVisualization } from '../protocol/types';
+import type {
+  ProtocolContributor,
+  ProtocolFutureWorkItem,
+  ProtocolNotebook,
+  ProtocolVisualization,
+} from '../protocol/types';
 import type { ArchiveTierId, StudioZoneId } from '../voxel/types';
 
 export type Lang = 'en' | 'id';
@@ -66,6 +71,9 @@ export interface WorkItem {
   protocolVisualizations?: ProtocolVisualization[];
   protocolShelfTier?: ArchiveTierId;
   protocolStation?: StudioZoneId;
+  contributors?: ProtocolContributor[];
+  futureWork?: ProtocolFutureWorkItem[];
+  notebooks?: (ProtocolNotebook & { colabUrl?: string; kaggleUrl?: string; rawUrl?: string; repoFullName?: string })[];
 }
 
 export interface ArtifactItem {

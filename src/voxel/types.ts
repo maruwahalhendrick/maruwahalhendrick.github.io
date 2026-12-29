@@ -1,7 +1,7 @@
 import type * as THREE from 'three';
 import type { Lang } from '../types/content';
 
-export type StudioZoneId = 'archive' | 'papers' | 'thinkpad' | 'harness';
+export type StudioZoneId = 'archive' | 'papers' | 'thinkpad' | 'harness' | 'notebooks';
 export type CameraFocusId = 'overview' | StudioZoneId;
 export type FpsCap = 24 | 30 | 60;
 export type ArchiveTierId = 0 | 1;
@@ -40,6 +40,7 @@ export interface BookRecord {
   repoUrl: string;
   liveUrl?: string;
   metrics: BookMetric[];
+  contributors?: { name: string; github?: string; role?: BilingualText; commits?: number }[];
 }
 
 export interface FieldLogRecord {
@@ -72,6 +73,22 @@ export interface OscWaveformMode {
   summary?: BilingualText;
 }
 
+export interface NotebookRecord {
+  id: string;
+  workSlug: string;
+  repoFullName: string;
+  title: BilingualText;
+  description?: BilingualText;
+  path: string;
+  runtime: 'colab' | 'kaggle' | 'both';
+  gpu?: string;
+  tunnel?: string;
+  connectCmd?: string;
+  colabUrl?: string;
+  kaggleUrl?: string;
+  rawUrl?: string;
+}
+
 export interface AtelierManifest {
   tiers: {
     id: ArchiveTierId;
@@ -82,6 +99,7 @@ export interface AtelierManifest {
   fieldLogs: FieldLogRecord[];
   thinkpadPages: ThinkPadScreenPage[];
   oscModes: OscWaveformMode[];
+  notebooks: NotebookRecord[];
   repoCount: number;
   workCount: number;
   artifactCount: number;

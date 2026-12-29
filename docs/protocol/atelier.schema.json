@@ -47,7 +47,7 @@
     },
     "station": {
       "type": "string",
-      "enum": ["archive", "papers", "thinkpad", "harness"]
+      "enum": ["archive", "papers", "thinkpad", "harness", "notebooks"]
     },
     "date": {
       "type": "string",
@@ -252,6 +252,32 @@
                 }
               }
             }
+          },
+          {
+            "type": "object",
+            "required": ["type", "title", "url"],
+            "properties": {
+              "id": { "type": "string" },
+              "type": { "const": "embed-html" },
+              "title": { "$ref": "#/$defs/bilingual" },
+              "subtitle": { "$ref": "#/$defs/bilingual" },
+              "url": { "type": "string" },
+              "height": { "type": "integer", "minimum": 240, "maximum": 960 },
+              "caption": { "$ref": "#/$defs/bilingual" }
+            }
+          },
+          {
+            "type": "object",
+            "required": ["type", "title", "src"],
+            "properties": {
+              "id": { "type": "string" },
+              "type": { "const": "figure-media" },
+              "title": { "$ref": "#/$defs/bilingual" },
+              "subtitle": { "$ref": "#/$defs/bilingual" },
+              "src": { "type": "string" },
+              "alt": { "type": "string" },
+              "caption": { "$ref": "#/$defs/bilingual" }
+            }
           }
         ]
       }
@@ -301,6 +327,54 @@
           "url": { "type": "string" },
           "format": { "type": "string" },
           "sizeLabel": { "type": "string" }
+        }
+      }
+    },
+    "notebooks": {
+      "type": "array",
+      "description": "Runnable Jupyter notebooks (.ipynb) for self-hosting model endpoints on Colab/Kaggle connected to a local harness.",
+      "items": {
+        "type": "object",
+        "required": ["title", "path", "runtime"],
+        "properties": {
+          "id": { "type": "string" },
+          "title": { "$ref": "#/$defs/bilingual" },
+          "description": { "$ref": "#/$defs/bilingual" },
+          "path": { "type": "string" },
+          "branch": { "type": "string" },
+          "runtime": { "type": "string", "enum": ["colab", "kaggle", "both"] },
+          "gpu": { "type": "string" },
+          "tunnel": { "type": "string" },
+          "connectCmd": { "type": "string" }
+        }
+      }
+    },
+    "futureWork": {
+      "type": "array",
+      "description": "Open research directions, unsolved bottlenecks, and next experiments (not a commercial roadmap).",
+      "items": {
+        "type": "object",
+        "required": ["title", "detail"],
+        "properties": {
+          "id": { "type": "string" },
+          "title": { "$ref": "#/$defs/bilingual" },
+          "detail": { "$ref": "#/$defs/bilingual" },
+          "scope": { "type": "string", "enum": ["exploratory", "optimization", "open-problem"] },
+          "openForContributors": { "type": "boolean" }
+        }
+      }
+    },
+    "contributors": {
+      "type": "array",
+      "description": "Explicitly declared contributors (merged automatically with GitHub API commit contributors).",
+      "items": {
+        "type": "object",
+        "required": ["name"],
+        "properties": {
+          "name": { "type": "string" },
+          "github": { "type": "string" },
+          "url": { "type": "string" },
+          "role": { "$ref": "#/$defs/bilingual" }
         }
       }
     }

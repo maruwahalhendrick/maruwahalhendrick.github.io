@@ -110,12 +110,63 @@ export interface ProtocolCalloutCardsViz {
   }[];
 }
 
+export interface ProtocolEmbedHtmlViz {
+  id?: string;
+  type: 'embed-html';
+  title: ProtocolBilingual;
+  subtitle?: ProtocolBilingual;
+  url: string;
+  height?: number;
+  caption?: ProtocolBilingual;
+}
+
+export interface ProtocolFigureMediaViz {
+  id?: string;
+  type: 'figure-media';
+  title: ProtocolBilingual;
+  subtitle?: ProtocolBilingual;
+  src: string;
+  alt: string;
+  caption?: ProtocolBilingual;
+}
+
 export type ProtocolVisualization =
   | ProtocolBarComparisonViz
   | ProtocolMetricMatrixViz
   | ProtocolLineCurveViz
   | ProtocolArchitectureLayersViz
-  | ProtocolCalloutCardsViz;
+  | ProtocolCalloutCardsViz
+  | ProtocolEmbedHtmlViz
+  | ProtocolFigureMediaViz;
+
+export interface ProtocolNotebook {
+  id?: string;
+  title: ProtocolBilingual;
+  description?: ProtocolBilingual;
+  path: string;
+  branch?: string;
+  runtime: 'colab' | 'kaggle' | 'both';
+  gpu?: string;
+  tunnel?: string;
+  connectCmd?: string;
+}
+
+export interface ProtocolFutureWorkItem {
+  id?: string;
+  title: ProtocolBilingual;
+  detail: ProtocolBilingual;
+  scope?: 'exploratory' | 'optimization' | 'open-problem';
+  openForContributors?: boolean;
+}
+
+export interface ProtocolContributor {
+  name: string;
+  github?: string;
+  url?: string;
+  role?: ProtocolBilingual;
+  commits?: number;
+  source?: 'declared' | 'github-api';
+}
 
 export interface ProtocolTelemetry {
   thinkpadLines?: string[];
@@ -154,12 +205,17 @@ export interface RepoAtelierManifest {
   notes?: ProtocolNote[];
   telemetry?: ProtocolTelemetry;
   artifacts?: ProtocolArtifactLink[];
+  notebooks?: ProtocolNotebook[];
+  futureWork?: ProtocolFutureWorkItem[];
+  contributors?: ProtocolContributor[];
 }
 
 export interface SyncedProtocolEntry {
   repo: SyncedRepo;
   manifest: RepoAtelierManifest | null;
   manifestSource: 'remote-raw' | 'flagship-builtin';
+  branch?: string;
+  githubContributors?: ProtocolContributor[];
   validationErrors: string[];
 }
 

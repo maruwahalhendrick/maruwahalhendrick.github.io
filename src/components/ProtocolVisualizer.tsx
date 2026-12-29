@@ -132,6 +132,46 @@ export default function ProtocolVisualizer({ visualizations, lang }: { visualiza
             </div>
           );
         }
+        if (viz.type === 'embed-html') {
+          return (
+            <div key={key} className="mh-proto-plate">
+              <div className="mh-proto-head-row">
+                <div>
+                  <span className="mh-proto-kicker">INTERACTIVE REPO VISUALIZATION · SANDBOXED HTML</span>
+                  <h3 className="mh-proto-title mh-serif">{viz.title[lang]}</h3>
+                  {viz.subtitle && <p className="mh-proto-sub">{viz.subtitle[lang]}</p>}
+                </div>
+                <a href={viz.url} target="_blank" rel="noopener noreferrer" className="mh-btn-secondary">
+                  {lang === 'id' ? 'Buka Penuh' : 'Open Standalone'}
+                </a>
+              </div>
+              <iframe
+                src={viz.url}
+                title={viz.title[lang]}
+                className="mh-proto-embed-frame"
+                style={{ height: `${viz.height ?? 480}px` }}
+                sandbox="allow-scripts allow-same-origin"
+                loading="lazy"
+              />
+              {viz.caption && <div className="mh-proto-footnote">{viz.caption[lang]}</div>}
+            </div>
+          );
+        }
+        if (viz.type === 'figure-media') {
+          return (
+            <div key={key} className="mh-proto-plate">
+              <div>
+                <span className="mh-proto-kicker">REPO FIGURE · SVG / MEDIA</span>
+                <h3 className="mh-proto-title mh-serif">{viz.title[lang]}</h3>
+                {viz.subtitle && <p className="mh-proto-sub">{viz.subtitle[lang]}</p>}
+              </div>
+              <figure className="mh-proto-figure">
+                <img src={viz.src} alt={viz.alt} loading="lazy" />
+                {viz.caption && <figcaption className="mh-proto-footnote">{viz.caption[lang]}</figcaption>}
+              </figure>
+            </div>
+          );
+        }
         // line-curve
         const allY = [...viz.series.flatMap((s) => s.points.map((p) => p.y)), ...(viz.ceiling ? [viz.ceiling.value] : [])];
         const minY = Math.min(0, ...allY), maxY = Math.max(...allY, 1) * 1.1;

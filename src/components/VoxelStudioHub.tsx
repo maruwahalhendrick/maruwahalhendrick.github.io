@@ -64,8 +64,15 @@ const STATIONS: Record<
     short: { en: 'Harness', id: 'Harness' },
     cue: { en: 'Arm & CRT trace', id: 'Lengan & CRT' },
   },
+  notebooks: {
+    keyNum: '05',
+    tail: 'down',
+    label: { en: 'Colab & Kaggle Notebooks', id: 'Notebook Colab & Kaggle' },
+    short: { en: 'Notebooks', id: 'Notebook' },
+    cue: { en: 'Colab & Kaggle', id: 'Colab & Kaggle' },
+  },
 };
-const STATION_ORDER: StudioZoneId[] = ['archive', 'papers', 'thinkpad', 'harness'];
+const STATION_ORDER: StudioZoneId[] = ['archive', 'papers', 'thinkpad', 'harness', 'notebooks'];
 const FPS_CYCLE: FpsCap[] = [24, 30, 60];
 
 declare global {
@@ -196,6 +203,7 @@ export default function VoxelStudioHub(props: Props) {
       else if (k === '2') focusStation('papers');
       else if (k === '3') focusStation('thinkpad');
       else if (k === '4') focusStation('harness');
+      else if (k === '5') focusStation('notebooks');
       else if (k === 'o') setFreeOrbit((v) => !v);
       else if (k === 'l') setLampOn((v) => !v);
     };
@@ -363,6 +371,31 @@ export default function VoxelStudioHub(props: Props) {
               </div>
             </>
           )}
+          {cameraFocus === 'notebooks' && (
+            <>
+              <div className="mh-station-card-head">
+                <span className="mh-station-kicker">{icons.layers} {lang === 'id' ? 'ENDPOINT COLAB & KAGGLE' : 'COLAB & KAGGLE ENDPOINTS'}</span>
+                <span className="mh-station-badge">{manifest.notebooks.length} .IPYNB</span>
+              </div>
+              <h3 className="mh-station-title mh-serif">
+                {lang === 'id' ? 'Self-Hosted Compute → Harness Lokal' : 'Self-Hosted Compute → Local Harness'}
+              </h3>
+              <p className="mh-station-body">
+                {manifest.notebooks.length > 0
+                  ? (lang === 'id'
+                      ? `${manifest.notebooks.length} notebook siap diimpor 1-klik ke Colab/Kaggle untuk menyalakan endpoint model ke harness lokal.`
+                      : `${manifest.notebooks.length} runnable notebooks ready for 1-click Colab/Kaggle import to expose a model endpoint to your local harness.`)
+                  : (lang === 'id'
+                      ? 'Slot protokol siap! Tambahkan notebooks[] di atelier.json repo mana saja untuk memunculkan tombol 1-klik Open in Colab & Kaggle di sini.'
+                      : 'Protocol slot ready! Declare notebooks[] in any repo atelier.json to auto-publish 1-click Open in Colab & Kaggle launchers here.')}
+              </p>
+              <div className="mh-station-actions">
+                <button type="button" className="mh-voxel-sm-btn is-primary" onClick={() => onChangeZone('notebooks')}>
+                  {lang === 'id' ? 'Buka Blueprint Notebooks' : 'Open Notebooks Blueprints'} {icons.external}
+                </button>
+              </div>
+            </>
+          )}
         </aside>
       )}
 
@@ -382,6 +415,14 @@ export default function VoxelStudioHub(props: Props) {
               ))}
             </div>
             <div className="mh-book-tags">{selectedBook.tags.map((t) => <span key={t} className="mh-book-tag">{t}</span>)}</div>
+            {selectedBook.contributors && selectedBook.contributors.length > 0 && (
+              <div className="mh-book-tags">
+                <span className="mh-book-tag" style={{ background: '#0E2B1A', color: '#DFBA78' }}>{lang === 'id' ? 'KONTRIBUTOR' : 'CONTRIBUTORS'}</span>
+                {selectedBook.contributors.map((c) => (
+                  <span key={c.github || c.name} className="mh-book-tag">{c.name}{c.role ? ` (${c.role[lang]})` : ''}</span>
+                ))}
+              </div>
+            )}
           </div>
           <div className="mh-book-drawer-footer">
             <button type="button" className="mh-voxel-sm-btn" onClick={() => engineRef.current?.flipActiveBookPage()}>{icons.book} {lang === 'id' ? 'Balik Halaman 3D' : 'Flip 3D Page'}</button>

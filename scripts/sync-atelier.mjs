@@ -43,6 +43,32 @@ async function fetchRawAtelierJson(fullName, branches = ['main', 'master']) {
   return null;
 }
 
+async function fetchRepoContributors(fullName) {
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), TIMEOUT_MS);
+  try {
+    const headers = { 'User-Agent': 'maruwahal-open-rd-protocol/1.0', Accept: 'application/vnd.github+json' };
+    if (process.env.GITHUB_TOKEN) headers.Authorization = `Bearer ${process.env.GITHUB_TOKEN}`;
+    const res = await fetch(`https://api.github.com/repos/${fullName}/contributors?per_page=12`, { headers, signal: controller.signal });
+    if (!res.ok) return null;
+    const arr = await res.json();
+    if (!Array.isArray(arr)) return null;
+    return arr
+      .filter((c) => c && c.login && c.type !== 'Bot')
+      .map((c) => ({
+        name: c.login,
+        github: c.login,
+        url: c.html_url || `https://github.com/${c.login}`,
+        commits: typeof c.contributions === 'number' ? c.contributions : undefined,
+        source: 'github-api',
+      }));
+  } catch {
+    return null;
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
 async function mapWithConcurrency(items, limit, fn) {
   const results = new Array(items.length);
   let cursor = 0;
@@ -69,9 +95,7 @@ async function main() {
     try {
       const prev = JSON.parse(readFileSync(SYNC_OUT_PATH, 'utf8'));
       for (const e of prev?.entries || []) {
-        if (e?.repo?.fullName && e?.manifestSource === 'remote-raw' && e?.manifest) {
-          prevByFullName.set(e.repo.fullName, e.manifest);
-        }
+        if (e?.repo?.fullName) prevByFullName.set(e.repo.fullName, e);
       }
     } catch {
       // ignore corrupted cache
@@ -82,32 +106,42 @@ async function main() {
   const validationFailures = [];
 
   const scanned = await mapWithConcurrency(repos, CONCURRENCY, async (repo) => {
+    const prevEntry = prevByFullName.get(repo.fullName);
+    const resolveContribs = async () => {
+      if (skipNetwork) return prevEntry?.githubContributors || [];
+      const live = await fetchRepoContributors(repo.fullName);
+      return live && live.length ? live : (prevEntry?.githubContributors || []);
+    };
+
     if (!skipNetwork && repo.fullName) {
       const fetched = await fetchRawAtelierJson(repo.fullName);
       if (fetched) {
         const checked = validateAtelierManifest(fetched.raw);
         if (checked.valid && checked.manifest) {
           if (!checked.manifest.publish) return null; // explicit opt-out draft
-          return { repo, manifest: checked.manifest, manifestSource: 'remote-raw', validationErrors: [] };
+          return {
+            repo,
+            manifest: checked.manifest,
+            manifestSource: 'remote-raw',
+            branch: fetched.branch,
+            githubContributors: await resolveContribs(),
+            validationErrors: [],
+          };
         }
         validationFailures.push({ repo: repo.fullName, errors: checked.errors });
-        // Still allow flagship builtin metadata if it's a flagship repo; otherwise strictly exclude
         if (FLAGSHIP_OPEN_RD_REPOS.has(repo.name)) {
-          return { repo, manifest: null, manifestSource: 'flagship-builtin', validationErrors: checked.errors };
+          return { repo, manifest: null, manifestSource: 'flagship-builtin', githubContributors: await resolveContribs(), validationErrors: checked.errors };
         }
         return null;
       }
     }
 
-    if (skipNetwork && prevByFullName.has(repo.fullName)) {
-      const cached = prevByFullName.get(repo.fullName);
-      if (cached.publish) {
-        return { repo, manifest: cached, manifestSource: 'remote-raw', validationErrors: [] };
-      }
+    if (skipNetwork && prevEntry?.manifestSource === 'remote-raw' && prevEntry?.manifest?.publish) {
+      return prevEntry;
     }
 
     if (FLAGSHIP_OPEN_RD_REPOS.has(repo.name)) {
-      return { repo, manifest: null, manifestSource: 'flagship-builtin', validationErrors: [] };
+      return { repo, manifest: null, manifestSource: 'flagship-builtin', githubContributors: await resolveContribs(), validationErrors: [] };
     }
 
     return null; // STRICT OPT-IN GATE: exclude repos without valid atelier.json!

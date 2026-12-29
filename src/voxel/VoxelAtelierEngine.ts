@@ -8,6 +8,7 @@ import { createArchiveShelf, type ArchiveShelfEntity } from './entities/ArchiveS
 import { createFieldLogbookLamp, type FieldLogbookEntity } from './entities/FieldLogbookLamp';
 import { createThinkPadMug } from './entities/ThinkPadMug';
 import { createRoboticHarnessOsc } from './entities/RoboticHarnessOsc';
+import { createBlueprintNotebooksBin } from './entities/BlueprintNotebooksBin';
 import type { AtelierManifest, BookRecord, CameraAnchor, CameraFocusId, FpsCap, StudioZoneId, VoxelEntity } from './types';
 import type { Lang } from '../types/content';
 
@@ -150,6 +151,7 @@ export class VoxelAtelierEngine {
       this.fieldLogbook,
       createThinkPadMug(this.kit, manifest),
       createRoboticHarnessOsc(this.kit, manifest),
+      createBlueprintNotebooksBin(this.kit, manifest),
     ];
     for (const ent of ordered) {
       this.entities.push(ent);
@@ -178,6 +180,7 @@ export class VoxelAtelierEngine {
       papers: new THREE.Vector3(lx, ly, lz),
       thinkpad: new THREE.Vector3(tx, ty, tz),
       harness: new THREE.Vector3(hx, hy, hz),
+      notebooks: new THREE.Vector3(-1.56, 1.18, 0.72),
     };
 
     this.applyResolution();
@@ -390,7 +393,7 @@ export class VoxelAtelierEngine {
       const cw = this.container.clientWidth;
       const ch = this.container.clientHeight;
       const pts = {} as Record<StudioZoneId, StationScreenPoint>;
-      (['archive', 'papers', 'thinkpad', 'harness'] as StudioZoneId[]).forEach((z) => {
+      (['archive', 'papers', 'thinkpad', 'harness', 'notebooks'] as StudioZoneId[]).forEach((z) => {
         this.tmpProj.copy(this.calloutWorld[z]).project(this.camera);
         pts[z] = {
           x: (this.tmpProj.x * 0.5 + 0.5) * cw,

@@ -1,12 +1,14 @@
-import type { ProtocolBilingual, ProtocolMetric, ProtocolNote, ProtocolTone, ProtocolVisualization, RepoAtelierManifest } from './types';
+import type { ProtocolBilingual, ProtocolContributor, ProtocolFutureWorkItem, ProtocolMetric, ProtocolNote, ProtocolNotebook, ProtocolTone, ProtocolVisualization, RepoAtelierManifest } from './types';
 import type { ArchiveTierId, StudioZoneId } from '../voxel/types';
 
 const PROTOCOL = 'maruwahal-atelier/v1' as const;
 const PORTAL_ID = 'maruwahal-open-rd' as const;
 const KINDS = new Set(['paper', 'project', 'interactive']);
-const STATIONS = new Set<StudioZoneId>(['archive', 'papers', 'thinkpad', 'harness']);
+const STATIONS = new Set<StudioZoneId>(['archive', 'papers', 'thinkpad', 'harness', 'notebooks']);
 const TONES = new Set<ProtocolTone>(['emerald', 'forest', 'brass', 'terracotta', 'slate']);
 const NOTE_TAGS = new Set(['finding', 'experiment', 'release', 'architecture']);
+const RUNTIMES = new Set(['colab', 'kaggle', 'both']);
+const FW_SCOPES = new Set(['exploratory', 'optimization', 'open-problem']);
 const SLUG_RE = /^[a-z0-9][a-z0-9-_]{1,63}$/;
 const DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
 
@@ -107,6 +109,19 @@ function parseViz(raw: unknown, idx: number, errs: string[]): ProtocolVisualizat
     });
     return cards.length ? { id, type: 'callout-cards', title, subtitle, cards } : null;
   }
+  if (t === 'embed-html') {
+    const url = safeUrl(raw.url);
+    if (!url) { errs.push(`visualizations[${idx}].url: valid https:// or relative URL required`); return null; }
+    const h = num(raw.height);
+    const caption = raw.caption ? bi(raw.caption, `viz[${idx}].caption`, errs, 240) ?? undefined : undefined;
+    return { id, type: 'embed-html', title, subtitle, url, height: h ? Math.min(960, Math.max(240, Math.round(h))) : 480, caption };
+  }
+  if (t === 'figure-media') {
+    const src = safeUrl(raw.src);
+    if (!src) { errs.push(`visualizations[${idx}].src: valid https:// or relative URL required`); return null; }
+    const caption = raw.caption ? bi(raw.caption, `viz[${idx}].caption`, errs, 240) ?? undefined : undefined;
+    return { id, type: 'figure-media', title, subtitle, src, alt: str(raw.alt, 180) ?? title.en, caption };
+  }
   errs.push(`visualizations[${idx}]: unsupported or malformed type "${String(t)}"`);
   return null;
 }
@@ -178,6 +193,60 @@ export function validateAtelierManifest(raw: unknown): { valid: boolean; manifes
       })
     : undefined;
 
+  const notebooks: ProtocolNotebook[] | undefined = Array.isArray(raw.notebooks)
+    ? raw.notebooks.flatMap((nb, i) => {
+        if (!isRec(nb)) return [];
+        const nTitle = bi(nb.title, `notebooks[${i}].title`, errors, 120);
+        const nbPath = str(nb.path, 300);
+        const rt = str(nb.runtime, 16);
+        if (!nTitle || !nbPath) return [];
+        return [{
+          id: str(nb.id, 64) ?? `${slug}-nb-${i + 1}`,
+          title: nTitle,
+          description: nb.description ? bi(nb.description, `notebooks[${i}].description`, errors, 400) ?? undefined : undefined,
+          path: nbPath.replace(/^\/+/, ''),
+          branch: str(nb.branch, 48) ?? undefined,
+          runtime: (rt && RUNTIMES.has(rt) ? rt : 'both') as ProtocolNotebook['runtime'],
+          gpu: str(nb.gpu, 60) ?? undefined,
+          tunnel: str(nb.tunnel, 60) ?? undefined,
+          connectCmd: str(nb.connectCmd, 320) ?? undefined,
+        }];
+      })
+    : undefined;
+
+  const futureWork: ProtocolFutureWorkItem[] | undefined = Array.isArray(raw.futureWork)
+    ? raw.futureWork.flatMap((fw, i) => {
+        if (!isRec(fw)) return [];
+        const fTitle = bi(fw.title, `futureWork[${i}].title`, errors, 140);
+        const detail = bi(fw.detail, `futureWork[${i}].detail`, errors, 600);
+        if (!fTitle || !detail) return [];
+        const sc = str(fw.scope, 24);
+        return [{
+          id: str(fw.id, 64) ?? `${slug}-fw-${i + 1}`,
+          title: fTitle,
+          detail,
+          scope: (sc && FW_SCOPES.has(sc) ? sc : 'exploratory') as ProtocolFutureWorkItem['scope'],
+          openForContributors: typeof fw.openForContributors === 'boolean' ? fw.openForContributors : true,
+        }];
+      })
+    : undefined;
+
+  const contributors: ProtocolContributor[] | undefined = Array.isArray(raw.contributors)
+    ? raw.contributors.flatMap((c) => {
+        if (!isRec(c)) return [];
+        const name = str(c.name, 80);
+        if (!name) return [];
+        const gh = str(c.github, 60) ?? undefined;
+        return [{
+          name,
+          github: gh,
+          url: safeUrl(c.url) ?? (gh ? `https://github.com/${gh}` : undefined),
+          role: c.role ? bi(c.role, 'contributors.role', errors, 80) ?? undefined : undefined,
+          source: 'declared' as const,
+        }];
+      })
+    : undefined;
+
   if (!slug || !kind || !date || !title || !subtitle || !summary || !headlineStat || errors.length > 0) {
     return { valid: false, manifest: null, errors };
   }
@@ -194,6 +263,9 @@ export function validateAtelierManifest(raw: unknown): { valid: boolean; manifes
       notes: notes.length ? notes : undefined,
       telemetry,
       artifacts: artifacts?.length ? artifacts : undefined,
+      notebooks: notebooks?.length ? notebooks : undefined,
+      futureWork: futureWork?.length ? futureWork : undefined,
+      contributors: contributors?.length ? contributors : undefined,
     },
     errors: [],
   };
