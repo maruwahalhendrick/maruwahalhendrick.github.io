@@ -160,8 +160,11 @@ export default function WorkDetailPage({
           </section>
         ))}
 
-        {work.protocolVisualizations && work.protocolVisualizations.length > 0 && (
-          <ProtocolVisualizer visualizations={work.protocolVisualizations} lang={lang} />
+        {work.protocolVisualizations && work.protocolVisualizations.some((v) => v.type !== 'callout-cards') && (
+          <ProtocolVisualizer
+            visualizations={work.protocolVisualizations.filter((v) => v.type !== 'callout-cards')}
+            lang={lang}
+          />
         )}
 
         {(work.slug === 'edge-llm-thinkpad-benchmark' || work.slug === 'lfm3-pi-tek-study') && (

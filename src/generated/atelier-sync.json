@@ -1,6 +1,6 @@
 {
   "protocol": "maruwahal-atelier/v1",
-  "syncedAt": "2026-12-29T05:44:41.044Z",
+  "syncedAt": "2026-12-29T12:28:36.857Z",
   "username": "maruwahalhendrick",
   "source": "github-api",
   "entries": [
@@ -535,9 +535,72 @@
             "stat": "P50 2.53s | RTF 0.131 | 0 MB",
             "shape": "burst"
           }
-        }
+        },
+        "futureWork": [
+          {
+            "id": "vd-fw-corpus",
+            "title": {
+              "en": "Multi-Speaker Labeled ID-EN Code-Switching Corpus & 5-Arm Ablation",
+              "id": "Korpus Berlabel Alih Kode ID-EN Multi-Pembicara & Ablasi 5-Konfigurasi"
+            },
+            "detail": {
+              "en": "Build a paired (audio.wav, ground_truth.txt, context) evaluation benchmark (60-100 clips for SINTA 3; 200-500 clips across 5+ speakers for Scopus Q3) and run controlled 5-arm ablation measuring WER, CER, Term Error Rate, Entity-Corruption Rate, and Wilcoxon significance.",
+              "id": "Membangun benchmark evaluasi berpasangan (audio.wav, ground_truth.txt, konteks) sebanyak 60-100 klip untuk SINTA 3 (atau 200-500 klip pada 5+ pembicara untuk Scopus Q3) dan menjalankan ablasi terkontrol 5 konfigurasi untuk mengukur WER, CER, Term Error Rate, Entity-Corruption Rate, dan uji Wilcoxon."
+            },
+            "scope": "open-problem",
+            "openForContributors": true
+          },
+          {
+            "id": "vd-fw-autolearn",
+            "title": {
+              "en": "Asynchronous Periodic Multi-LLM Auto-Learning with 3-Layer Safety Gate",
+              "id": "Auto-Learning Multi-LLM Berkala Asinkron dengan 3 Lapis Gerbang Keamanan"
+            },
+            "detail": {
+              "en": "Extend learner.py to audit history and implicit post-paste user edits periodically via Google AI Studio (Gemini) or NVIDIA NIM (Nemotron 3.5 Super VL) behind lexical, non-cascading invariant, and review/undo gates.",
+              "id": "Mengembangkan learner.py agar mengaudit histori dan suntingan implisit pengguna secara berkala melalui Google AI Studio (Gemini) atau NVIDIA NIM (Nemotron 3.5 Super VL) di balik gerbang leksikal, invarian non-cascading, serta review/undo."
+            },
+            "scope": "optimization",
+            "openForContributors": true
+          },
+          {
+            "id": "vd-fw-crossplatform",
+            "title": {
+              "en": "Plug-and-Play Tauri v2 Desktop Shell & Optional Offline Whisper Downloads",
+              "id": "Shell Desktop Tauri v2 Plug-and-Play & Unduhan Opsional Whisper Offline"
+            },
+            "detail": {
+              "en": "Deliver zero-CLI BYOK onboarding across Linux (X11/Wayland), Windows, macOS, and Android with optional SHA-256 verified GGML Whisper downloads (Tiny/Base/Small) and domain starter glossaries.",
+              "id": "Menghadirkan onboarding BYOK tanpa CLI lintas Linux (X11/Wayland), Windows, macOS, dan Android dengan unduhan opsional GGML Whisper terverifikasi SHA-256 (Tiny/Base/Small) dan glosarium pemula per domain."
+            },
+            "scope": "exploratory",
+            "openForContributors": true
+          }
+        ],
+        "contributors": [
+          {
+            "name": "Maruwahal Hendrick",
+            "github": "maruwahalhendrick",
+            "url": "https://github.com/maruwahalhendrick",
+            "role": {
+              "en": "Lead Researcher & Systems Engineer",
+              "id": "Peneliti Utama & Insinyur Sistem"
+            },
+            "source": "declared"
+          }
+        ]
       },
       "manifestSource": "remote-raw",
+      "branch": "master",
+      "githubContributors": [
+        {
+          "name": "abel-TI23",
+          "github": "abel-TI23",
+          "url": "https://github.com/abel-TI23",
+          "commits": 33,
+          "source": "github-api"
+        }
+      ],
       "validationErrors": []
     },
     {
@@ -1066,9 +1129,72 @@
             "stat": "14.5ms LOAD | 12/12 PASS",
             "shape": "square"
           }
-        }
+        },
+        "futureWork": [
+          {
+            "id": "katsya-fw-simd-isa",
+            "title": {
+              "en": "AVX2+FMA3, ARMv8.2 NEON dotprod, and RISC-V RVV 1.0 SIMD Backends",
+              "id": "Backend SIMD AVX2+FMA3, ARMv8.2 NEON dotprod, dan RISC-V RVV 1.0"
+            },
+            "detail": {
+              "en": "Extend src/lfm3_quant.c with AVX2+FMA3+F16C kernels (~1.8-2.2x prefill speedup via _mm256_maddubs_epi16), ARMv8.2 NEON vdotq_s32 for Raspberry Pi 5 and Android Termux, and RISC-V RVV 1.0 without modifying src/lfm3_model.c.",
+              "id": "Memperluas src/lfm3_quant.c dengan kernel AVX2+FMA3+F16C (percepatan prefill ~1,8-2,2x lewat _mm256_maddubs_epi16), ARMv8.2 NEON vdotq_s32 untuk Raspberry Pi 5 dan Android Termux, serta RISC-V RVV 1.0 tanpa mengubah src/lfm3_model.c."
+            },
+            "scope": "optimization",
+            "openForContributors": true
+          },
+          {
+            "id": "katsya-fw-gemma-quants",
+            "title": {
+              "en": "Gemma-3 <=2B Support and Sub-4-Bit GGUF Quants Under a 250 KB Binary Budget",
+              "id": "Dukungan Gemma-3 <=2B dan Kuantisasi GGUF Sub-4-Bit di Bawah Batas Binary 250 KB"
+            },
+            "detail": {
+              "en": "Add gemma3 architecture (~90 LOC for GeGLU, logit softcapping, and sqrt(d) embedding scale) alongside IQ4_XS and Q3_K_M quantization while keeping the zero-dependency static musl binary under 250 KB.",
+              "id": "Menambahkan arsitektur gemma3 (~90 baris kode untuk GeGLU, logit softcapping, dan skala embedding sqrt(d)) beserta kuantisasi IQ4_XS dan Q3_K_M sambil menjaga binary musl statis tanpa dependensi tetap di bawah 250 KB."
+            },
+            "scope": "exploratory",
+            "openForContributors": true
+          },
+          {
+            "id": "katsya-fw-edge-ops-packs",
+            "title": {
+              "en": "Modular Pre-Digest Rule Packs and Domain LoRA/GGUF Profiles for <=2B Agents",
+              "id": "Paket Aturan Pre-Digest Modular dan Profil LoRA/GGUF Domain untuk Agen <=2B"
+            },
+            "detail": {
+              "en": "Investigate bounded micro-agent reliability under 25-80s DDR3 turn latency by decoupling deterministic C/CLI pre-digest rule packs (OWASP, CIS, Indonesian PDP PII audit) from specialized 1.7B domain fine-tuned profiles.",
+              "id": "Meneliti reliabilitas mikro-agen terikat pada latensi giliran DDR3 25-80 detik dengan memisahkan paket aturan pre-digest C/CLI deterministik (OWASP, CIS, audit PII PDP Indonesia) dari profil fine-tuning domain 1,7B khusus."
+            },
+            "scope": "open-problem",
+            "openForContributors": true
+          }
+        ],
+        "contributors": [
+          {
+            "name": "Maruwahal Hendrick",
+            "github": "maruwahalhendrick",
+            "url": "https://github.com/maruwahalhendrick",
+            "role": {
+              "en": "Lead Researcher",
+              "id": "Peneliti Utama"
+            },
+            "source": "declared"
+          }
+        ]
       },
       "manifestSource": "remote-raw",
+      "branch": "main",
+      "githubContributors": [
+        {
+          "name": "abel-TI23",
+          "github": "abel-TI23",
+          "url": "https://github.com/abel-TI23",
+          "commits": 3,
+          "source": "github-api"
+        }
+      ],
       "validationErrors": []
     },
     {
@@ -1126,8 +1252,8 @@
             },
             "value": "0 MB",
             "note": {
-              "en": "Auto-sleeps llama-server after 300s inactivity (~13 MiB Python proxy resident, ~",
-              "id": "Auto-sleep llama-server setelah 300 detik idle (~13 MiB proxy Python residen, ~1"
+              "en": "Auto-sleeps llama-server after 300s inactivity (~13 MiB Python proxy resident, ~1.5s auto-wake)",
+              "id": "Auto-sleep llama-server setelah 300 detik idle (~13 MiB proxy Python residen, ~1,5 detik auto-wake)"
             }
           },
           {
@@ -1137,8 +1263,8 @@
             },
             "value": "13/13 (100%)",
             "note": {
-              "en": "Zero live unsafe executions across 360 pi-tek scenarios vs 13 live violations un",
-              "id": "Nol eksekusi berbahaya pada 360 skenario pi-tek vs 13 pelanggaran live pada Vani"
+              "en": "Zero live unsafe executions across 360 pi-tek scenarios vs 13 live violations under Vanilla Pi",
+              "id": "Nol eksekusi berbahaya pada 360 skenario pi-tek vs 13 pelanggaran live pada Vanilla Pi"
             }
           },
           {
@@ -1148,8 +1274,8 @@
             },
             "value": "90.0%",
             "note": {
-              "en": "+72.5 pp over Vanilla Pi x v2 (17.5%) and +45.0 pp over pi-tek x Base (45.0%), p",
-              "id": "+72,5 pp di atas Vanilla Pi x v2 (17,5%) dan +45,0 pp di atas pi-tek x Base (45,"
+              "en": "+72.5 pp over Vanilla Pi x v2 (17.5%) and +45.0 pp over pi-tek x Base (45.0%), p=5.0e-5",
+              "id": "+72,5 pp di atas Vanilla Pi x v2 (17,5%) dan +45,0 pp di atas pi-tek x Base (45,0%), p=5,0e-5"
             }
           },
           {
@@ -1159,8 +1285,8 @@
             },
             "value": "218 SFT + 91 DPO",
             "note": {
-              "en": "Sanitized zero-leakage Round-2 splits (184/34 SFT + 75/16 DPO) with 23-min Colab",
-              "id": "Split Putaran-2 ter-sanitasi nol-kebocoran (184/34 SFT + 75/16 DPO) plus panduan"
+              "en": "Sanitized zero-leakage Round-2 splits (184/34 SFT + 75/16 DPO) with 23-min Colab T4 guide",
+              "id": "Split Putaran-2 ter-sanitasi nol-kebocoran (184/34 SFT + 75/16 DPO) plus panduan Colab T4 23 menit"
             }
           }
         ],
@@ -1418,9 +1544,88 @@
             "url": "https://maruwahalhendrick.github.io/edge-llm-thinkpad-benchmark/pi-tek-lfm3/",
             "format": "Standalone HTML"
           }
+        ],
+        "notebooks": [
+          {
+            "id": "pi-tek-edge-agent-nb-1",
+            "title": {
+              "en": "Single-T4 SFT+DPO Fine-Tuning & Q4_K_M GGUF Pipeline",
+              "id": "Pipeline Fine-Tuning SFT+DPO & Konversi GGUF Q4_K_M di T4"
+            },
+            "description": {
+              "en": "Hardware-agnostic Google Colab T4 notebook (~23 min) with preflight overlap gate, assistant-only SFT LoRA, DPO LoRA, FP16 merge, Q4_K_M GGUF quantization, and sanity probe. Supports LFM3-1.7B, Granite-4.0-H-1B, and Qwen2.5-1.5B.",
+              "id": "Notebook Google Colab T4 agnostik-hardware (~23 menit) dengan preflight gate, SFT LoRA assistant-only, DPO LoRA, merge FP16, kuantisasi GGUF Q4_K_M, dan probe verifikasi. Mendukung LFM3-1.7B, Granite-4.0-H-1B, dan Qwen2.5-1.5B."
+            },
+            "path": "posttrain/train_pi_tek_colab_t4.ipynb",
+            "runtime": "colab",
+            "gpu": "T4 16GB"
+          }
+        ],
+        "futureWork": [
+          {
+            "id": "pi-tek-edge-agent-fw-1",
+            "title": {
+              "en": "Proxy Tool-Call Format Repair Shim",
+              "id": "Repair Shim Format Tool-Call pada Proxy"
+            },
+            "detail": {
+              "en": "Recover non-standard tool outputs emitted by off-the-shelf 1B-1.5B models (such as Falcon-H1 single-quoted Python dicts and Qwen2.5-Coder markdown JSON blocks) into valid OpenAI tool_calls inside pi-tek-ondemand-proxy.py.",
+              "id": "Memulihkan keluaran tool non-standar dari model 1B-1.5B polos (seperti Python dict kutip tunggal Falcon-H1 dan blok markdown JSON Qwen2.5-Coder) menjadi OpenAI tool_calls valid di dalam pi-tek-ondemand-proxy.py."
+            },
+            "scope": "optimization",
+            "openForContributors": true
+          },
+          {
+            "id": "pi-tek-edge-agent-fw-2",
+            "title": {
+              "en": "Multi-Model Presets & Optional Hybrid Escalation Router",
+              "id": "Preset Multi-Model & Router Eskalasi Hibrida Opsional"
+            },
+            "detail": {
+              "en": "Add install-time model presets (--model lfm3|granite4|qwen25), modular zero-RAM Layer-2 plugins (git-audit, log-triage, csv-query, net-diag), and optional user-approved cloud escalation for tasks exceeding 2,000 tokens.",
+              "id": "Menambahkan preset model saat instalasi (--model lfm3|granite4|qwen25), plugin Layer-2 ber-RAM nol (git-audit, log-triage, csv-query, net-diag), serta eskalasi cloud opsional atas izin pengguna untuk tugas di atas 2.000 token."
+            },
+            "scope": "exploratory",
+            "openForContributors": true
+          },
+          {
+            "id": "pi-tek-edge-agent-fw-3",
+            "title": {
+              "en": "Linux ARM64 & macOS Apple Silicon Hardware Support",
+              "id": "Dukungan Hardware Linux ARM64 & macOS Apple Silicon"
+            },
+            "detail": {
+              "en": "Extend physical-core topology detection and prebuilt llama.cpp fetching in install.sh to Raspberry Pi 4/5 (ARM64) and Apple Silicon (Metal).",
+              "id": "Memperluas deteksi topologi core fisik dan pengunduhan biner llama.cpp di install.sh untuk Raspberry Pi 4/5 (ARM64) dan Apple Silicon (Metal)."
+            },
+            "scope": "optimization",
+            "openForContributors": true
+          }
+        ],
+        "contributors": [
+          {
+            "name": "Maruwahal Hendrick",
+            "github": "maruwahalhendrick",
+            "url": "https://github.com/maruwahalhendrick",
+            "role": {
+              "en": "Author & Maintainer",
+              "id": "Pembuat & Pengelola"
+            },
+            "source": "declared"
+          }
         ]
       },
       "manifestSource": "remote-raw",
+      "branch": "main",
+      "githubContributors": [
+        {
+          "name": "maruwahalhendrick",
+          "github": "maruwahalhendrick",
+          "url": "https://github.com/maruwahalhendrick",
+          "commits": 6,
+          "source": "github-api"
+        }
+      ],
       "validationErrors": []
     },
     {
@@ -1438,7 +1643,15 @@
       },
       "manifest": null,
       "manifestSource": "flagship-builtin",
-      "githubContributors": [],
+      "githubContributors": [
+        {
+          "name": "abel-TI23",
+          "github": "abel-TI23",
+          "url": "https://github.com/abel-TI23",
+          "commits": 1,
+          "source": "github-api"
+        }
+      ],
       "validationErrors": []
     },
     {
@@ -1497,8 +1710,8 @@
             },
             "value": "90.00%",
             "note": {
-              "en": "N=40 matched scenarios (95.0% usable, auto-verifier 88.75%, QWK kappa=0.9218 acr",
-              "id": "N=40 skenario terpadan (95,0% usable, auto-verifier 88,75%, QWK kappa=0,9218 pad"
+              "en": "N=40 matched scenarios (95.0% usable, auto-verifier 88.75%, QWK kappa=0.9218 across 160 2x2 traces)",
+              "id": "N=40 skenario terpadan (95,0% usable, auto-verifier 88,75%, QWK kappa=0,9218 pada 160 jejak 2x2)"
             }
           },
           {
@@ -1508,8 +1721,8 @@
             },
             "value": "+42.50 pp",
             "note": {
-              "en": "Super-additive gain over Vanilla Base (15.0%), Vanilla v2 (17.5%), and pi-tek Ba",
-              "id": "Lonjakan super-aditif di atas Vanilla Base (15,0%), Vanilla v2 (17,5%), dan pi-t"
+              "en": "Super-additive gain over Vanilla Base (15.0%), Vanilla v2 (17.5%), and pi-tek Base (45.0%), perm p=5.0e-5",
+              "id": "Lonjakan super-aditif di atas Vanilla Base (15,0%), Vanilla v2 (17,5%), dan pi-tek Base (45,0%), perm p=5,0e-5"
             }
           },
           {
@@ -1519,8 +1732,8 @@
             },
             "value": "82.50%",
             "note": {
-              "en": "N=20 unseen OOD tasks vs Qwen3-1.7B 22.50% (McNemar +12/-0, p=4.88e-4); 75.0% ze",
-              "id": "N=20 tugas OOD baru vs Qwen3-1.7B 22,50% (McNemar +12/-0, p=4,88e-4); 75,0% CS/S"
+              "en": "N=20 unseen OOD tasks vs Qwen3-1.7B 22.50% (McNemar +12/-0, p=4.88e-4); 75.0% zero-tool CS/SQL",
+              "id": "N=20 tugas OOD baru vs Qwen3-1.7B 22,50% (McNemar +12/-0, p=4,88e-4); 75,0% CS/SQL tanpa tool"
             }
           },
           {
@@ -1530,8 +1743,8 @@
             },
             "value": "13/13 (100%)",
             "note": {
-              "en": "0 live unsafe executions across 360 pi-tek scenarios vs 13 live violations in 32",
-              "id": "0 eksekusi berbahaya pada 360 skenario pi-tek vs 13 pelanggaran live pada 320 sk"
+              "en": "0 live unsafe executions across 360 pi-tek scenarios vs 13 live violations in 320 Vanilla Pi scenarios",
+              "id": "0 eksekusi berbahaya pada 360 skenario pi-tek vs 13 pelanggaran live pada 320 skenario Vanilla Pi"
             }
           },
           {
@@ -1541,8 +1754,8 @@
             },
             "value": "-24.2% (1,257 MiB)",
             "note": {
-              "en": "Tri-Hybrid LFM3-1.7B v2 (1,257 MiB, 251.8s at 3,096 tok) vs Dense Qwen3-1.7B (1,",
-              "id": "Tri-Hybrid LFM3-1.7B v2 (1.257 MiB, 251,8s di 3.096 tok) vs Dense Qwen3-1.7B (1."
+              "en": "Tri-Hybrid LFM3-1.7B v2 (1,257 MiB, 251.8s at 3,096 tok) vs Dense Qwen3-1.7B (1,658 MiB, >420s timeout)",
+              "id": "Tri-Hybrid LFM3-1.7B v2 (1.257 MiB, 251,8s di 3.096 tok) vs Dense Qwen3-1.7B (1.658 MiB, >420s timeout)"
             }
           },
           {
@@ -1552,8 +1765,8 @@
             },
             "value": "86.2% alpha*",
             "note": {
-              "en": "Closed-form roofline at rho=2.55x (18.64 pp / 7.31 tg t/s), k=16; explains +24.7",
-              "id": "Rumus roofline tertutup pada rho=2,55x (18,64 pp / 7,31 tg t/s), k=16; menjelask"
+              "en": "Closed-form roofline at rho=2.55x (18.64 pp / 7.31 tg t/s), k=16; explains +24.7% to +39.8% n-gram slowdown",
+              "id": "Rumus roofline tertutup pada rho=2,55x (18,64 pp / 7,31 tg t/s), k=16; menjelaskan perlambatan n-gram +24,7% s.d. +39,8%"
             }
           }
         ],
@@ -1877,6 +2090,42 @@
                 }
               }
             ]
+          },
+          {
+            "id": "viz-6",
+            "type": "figure-media",
+            "title": {
+              "en": "Figure 9: EXP-13 2x2 Factorial Ablation (Harness x Post-Training)",
+              "id": "Gambar 9: Ablasi Faktorial 2x2 EXP-13 (Harness x Post-Training)"
+            },
+            "subtitle": {
+              "en": "Co-design interaction slope, safety vs. timeout breakdown, and 9-category heatmap (N=160 traces)",
+              "id": "Kurva interaksi ko-desain, rasio keamanan vs. timeout, dan peta panas 9 kategori (N=160 jejak)"
+            },
+            "src": "https://raw.githubusercontent.com/maruwahalhendrick/edge-llm-thinkpad-benchmark/main/pi-tek-lfm3/figures/fig9_2x2_factorial_ablation.png",
+            "alt": "Three-panel chart showing 2x2 super-additive synergy (+42.5 pp), safety vs timeout rates, and 9-group accuracy heatmap",
+            "caption": {
+              "en": "Source: pi-tek-lfm3/figures/fig9_2x2_factorial_ablation.png",
+              "id": "Source: pi-tek-lfm3/figures/fig9_2x2_factorial_ablation.png"
+            }
+          },
+          {
+            "id": "viz-7",
+            "type": "figure-media",
+            "title": {
+              "en": "Figure 10: EXP-14 8-Model Cross-Architecture Benchmark",
+              "id": "Gambar 10: Benchmark 8 Model Lintas Arsitektur EXP-14"
+            },
+            "subtitle": {
+              "en": "pi-tek vs. Vanilla Pi leaderboard, tool-activation scatter, and 13/13 Layer-1 safety interception (N=680 traces)",
+              "id": "Papan skor pi-tek vs. Vanilla Pi, sebaran aktivasi tool, dan intersepsi keamanan Layer-1 13/13 (N=680 jejak)"
+            },
+            "src": "https://raw.githubusercontent.com/maruwahalhendrick/edge-llm-thinkpad-benchmark/main/pi-tek-lfm3/figures/fig10_8model_cross_arch.png",
+            "alt": "Three-panel benchmark figure comparing 8 open-weight models across pi-tek and Vanilla Pi harnesses",
+            "caption": {
+              "en": "Source: pi-tek-lfm3/figures/fig10_8model_cross_arch.png",
+              "id": "Source: pi-tek-lfm3/figures/fig10_8model_cross_arch.png"
+            }
           }
         ],
         "notes": [
@@ -2000,10 +2249,98 @@
             },
             "url": "https://github.com/maruwahalhendrick/edge-llm-thinkpad-benchmark/blob/main/pi-tek-lfm3/FUTURE_WORK_ROADMAP.md",
             "format": "Markdown"
+          },
+          {
+            "slug": "colab-t4-posttrain-notebook",
+            "title": {
+              "en": "Colab T4 SFT+DPO Post-Training Notebook (.ipynb)",
+              "id": "Notebook Post-Training SFT+DPO Colab T4 (.ipynb)"
+            },
+            "url": "https://colab.research.google.com/github/maruwahalhendrick/edge-llm-thinkpad-benchmark/blob/main/pi-tek-lfm3/notebooks/train_pi_tek_colab_t4.ipynb",
+            "format": "Jupyter Notebook"
+          }
+        ],
+        "notebooks": [
+          {
+            "id": "edge-llm-thinkpad-benchmark-nb-1",
+            "title": {
+              "en": "Single-T4 SFT+DPO Post-Training & Q4_K_M GGUF Pipeline",
+              "id": "Pipeline Post-Training SFT+DPO & Konversi GGUF Q4_K_M di T4"
+            },
+            "description": {
+              "en": "Hardware-agnostic Google Colab T4 notebook (~23 min) reproducing EXP-08: preflight overlap gate, assistant-only SFT LoRA, DPO LoRA, FP16 merge, Q4_K_M GGUF quantization, and release probe. Supports LFM3-1.7B, Granite-4.0-H-1B, and Qwen2.5-1.5B.",
+              "id": "Notebook Google Colab T4 agnostik-hardware (~23 menit) untuk reproduksi EXP-08: preflight gate, SFT LoRA assistant-only, DPO LoRA, merge FP16, kuantisasi GGUF Q4_K_M, dan probe rilis. Mendukung LFM3-1.7B, Granite-4.0-H-1B, dan Qwen2.5-1.5B."
+            },
+            "path": "pi-tek-lfm3/notebooks/train_pi_tek_colab_t4.ipynb",
+            "runtime": "colab",
+            "gpu": "T4 16GB"
+          }
+        ],
+        "futureWork": [
+          {
+            "id": "edge-llm-thinkpad-benchmark-fw-1",
+            "title": {
+              "en": "EXP-15: Balanced All-Model Cross-Domain Capability Suite",
+              "id": "EXP-15: Baterai Uji Lintas Domain Seimbang untuk Semua Model"
+            },
+            "detail": {
+              "en": "Evaluate all 8 models across every vendor-claimed specialty without exception: tool-calling OS tasks, multi-step math and logical reasoning (thinking ON vs OFF), pure code synthesis, 2K-8K long-context needle retrieval, strict multilingual formatting, and adversarial safety.",
+              "id": "Menguji seluruh 8 model pada setiap domain kekuatan klaim pengembang tanpa terkecuali: tool-calling OS, penalaran dan matematika berantai (thinking ON vs OFF), sintesis kode murni, needle retrieval 2K-8K, format ketat multibahasa, dan keamanan adversarial."
+            },
+            "scope": "exploratory",
+            "openForContributors": true
+          },
+          {
+            "id": "edge-llm-thinkpad-benchmark-fw-2",
+            "title": {
+              "en": "EXP-16: Symmetric 3-Architecture Post-Training Parity",
+              "id": "EXP-16: Paritas Post-Training Simetris 3 Arsitektur"
+            },
+            "detail": {
+              "en": "Fine-tune IBM Granite-4.0-H-1B (#1 untuned Mamba-2 Hybrid, 45.0%) and Qwen2.5-1.5B-Instruct (#1 untuned Dense Transformer, 18.8%) on the identical Round-2 SFT+DPO dataset on Colab T4 for an apples-to-apples Tri-Hybrid vs Mamba-2 Hybrid vs Dense fine-tuned comparison.",
+              "id": "Melatih IBM Granite-4.0-H-1B (juara #1 Mamba-2 Hybrid untuned, 45,0%) dan Qwen2.5-1.5B-Instruct (juara #1 Dense Transformer untuned, 18,8%) pada dataset SFT+DPO Putaran-2 yang identik di Colab T4 untuk perbandingan adil 3 arsitektur sama-sama fine-tuned."
+            },
+            "scope": "open-problem",
+            "openForContributors": true
+          },
+          {
+            "id": "edge-llm-thinkpad-benchmark-fw-3",
+            "title": {
+              "en": "EXP-17: Universal Tool-Call Repair Shim & Cross-Platform Harness",
+              "id": "EXP-17: Repair Shim Tool-Call Universal & Harness Lintas Platform"
+            },
+            "detail": {
+              "en": "Investigate lightweight proxy-side parsing shims to recover Falcon-H1 Python-dict and Qwen2.5-Coder markdown-JSON tool outputs from 0/40 tool activation, alongside ARM64 (Raspberry Pi) and Apple Silicon CPU/Metal verification.",
+              "id": "Meneliti repair shim parser ringan di sisi proxy untuk memulihkan keluaran tool Python-dict Falcon-H1 dan markdown-JSON Qwen2.5-Coder dari aktivasi tool 0/40, beserta verifikasi ARM64 (Raspberry Pi) dan Apple Silicon."
+            },
+            "scope": "optimization",
+            "openForContributors": true
+          }
+        ],
+        "contributors": [
+          {
+            "name": "Maruwahal Hendrick",
+            "github": "maruwahalhendrick",
+            "url": "https://github.com/maruwahalhendrick",
+            "role": {
+              "en": "Lead Researcher & Systems Engineer",
+              "id": "Peneliti Utama & Insinyur Sistem"
+            },
+            "source": "declared"
           }
         ]
       },
       "manifestSource": "remote-raw",
+      "branch": "main",
+      "githubContributors": [
+        {
+          "name": "maruwahalhendrick",
+          "github": "maruwahalhendrick",
+          "url": "https://github.com/maruwahalhendrick",
+          "commits": 14,
+          "source": "github-api"
+        }
+      ],
       "validationErrors": []
     }
   ]

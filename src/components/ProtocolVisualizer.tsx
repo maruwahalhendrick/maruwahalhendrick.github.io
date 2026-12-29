@@ -166,7 +166,7 @@ export default function ProtocolVisualizer({ visualizations, lang }: { visualiza
                 {viz.subtitle && <p className="mh-proto-sub">{viz.subtitle[lang]}</p>}
               </div>
               <figure className="mh-proto-figure">
-                <img src={viz.src} alt={viz.alt} loading="lazy" />
+                <img src={viz.src} alt={viz.alt} decoding="async" />
                 {viz.caption && <figcaption className="mh-proto-footnote">{viz.caption[lang]}</figcaption>}
               </figure>
             </div>
@@ -175,7 +175,7 @@ export default function ProtocolVisualizer({ visualizations, lang }: { visualiza
         // line-curve
         const allY = [...viz.series.flatMap((s) => s.points.map((p) => p.y)), ...(viz.ceiling ? [viz.ceiling.value] : [])];
         const minY = Math.min(0, ...allY), maxY = Math.max(...allY, 1) * 1.1;
-        const W = 580, H = 220, padL = 62, padR = 24, padT = 24, padB = 42, pw = W - padL - padR, ph = H - padT - padB;
+        const W = 600, H = 224, padL = 64, padR = 52, padT = 24, padB = 42, pw = W - padL - padR, ph = H - padT - padB;
         const toY = (y: number) => padT + ph - ((y - minY) / Math.max(1e-5, maxY - minY)) * ph;
         const toX = (i: number, n: number) => padL + (n <= 1 ? pw / 2 : (i / (n - 1)) * pw);
         const xs = viz.series[0]?.points.map((p) => String(p.x)) ?? [];
@@ -189,7 +189,7 @@ export default function ProtocolVisualizer({ visualizations, lang }: { visualiza
               <line x1={padL} y1={H - padB} x2={W - padR} y2={H - padB} stroke="#0A180F" strokeWidth="1.3" />
               {viz.ceiling && <g><line x1={padL} y1={toY(viz.ceiling.value)} x2={W - padR} y2={toY(viz.ceiling.value)} stroke="#A65032" strokeWidth="1.6" strokeDasharray="5 4" /><text x={W - padR} y={toY(viz.ceiling.value) - 6} fontFamily="JetBrains Mono, monospace" fontSize="10" fontWeight="700" fill="#A65032" textAnchor="end">{viz.ceiling.label}</text></g>}
               {viz.series.map((s) => { const col = TONE_HEX[s.tone ?? 'emerald']; return <g key={s.label}><path d={s.points.map((p, i) => `${i ? 'L' : 'M'} ${toX(i, s.points.length)} ${toY(p.y)}`).join(' ')} fill="none" stroke={col} strokeWidth="2.6" />{s.points.map((p, i) => <circle key={i} cx={toX(i, s.points.length)} cy={toY(p.y)} r="4" fill={col} />)}</g>; })}
-              {xs.map((l, i) => <text key={`${l}-${i}`} x={toX(i, xs.length)} y={H - padB + 18} fontFamily="JetBrains Mono, monospace" fontSize="10" fill="#475569" textAnchor="middle">{l}</text>)}
+              {xs.map((l, i) => <text key={`${l}-${i}`} x={toX(i, xs.length)} y={H - padB + 18} fontFamily="JetBrains Mono, monospace" fontSize="10" fill="#475569" textAnchor={xs.length >= 2 && i === 0 ? 'start' : xs.length >= 2 && i === xs.length - 1 ? 'end' : 'middle'}>{l}</text>)}
             </svg>
             <div className="mh-proto-legend">{viz.series.map((s) => <span key={s.label} className="mh-proto-legend-item"><i style={{ backgroundColor: TONE_HEX[s.tone ?? 'emerald'] }} />{s.label}</span>)}</div>
           </div>

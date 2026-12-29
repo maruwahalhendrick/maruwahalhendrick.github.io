@@ -269,7 +269,7 @@ export default function StudioSectionModal({ zone, lang, works, artifacts, bench
                     <article key={nb.id || nb.path} className="mh-editorial-card">
                       <div className="mh-editorial-card-top">
                         <span className="mh-editorial-num">{nb.runtime.toUpperCase()}{nb.gpu ? ` · ${nb.gpu}` : ''}</span>
-                        <span className="mh-editorial-stat">{nb.tunnel || 'Tunnel Endpoint'}</span>
+                        <span className="mh-editorial-stat">{nb.tunnel || nb.workSlug}</span>
                       </div>
                       <h3 className="mh-editorial-title mh-serif">{nb.title[lang]}</h3>
                       {nb.description && <p className="mh-editorial-desc">{nb.description[lang]}</p>}

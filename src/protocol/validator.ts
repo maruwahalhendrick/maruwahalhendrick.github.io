@@ -155,7 +155,7 @@ export function validateAtelierManifest(raw: unknown): { valid: boolean; manifes
     ? raw.metrics.flatMap((m, i) => {
         if (!isRec(m)) return [];
         const label = bi(m.label, `metrics[${i}].label`, errors, 80), value = str(m.value, 60);
-        return label && value ? [{ label, value, note: m.note ? bi(m.note, `metrics[${i}].note`, errors, 80) ?? undefined : undefined }] : [];
+        return label && value ? [{ label, value, note: m.note ? bi(m.note, `metrics[${i}].note`, errors, 200) ?? undefined : undefined }] : [];
       })
     : [];
   const visualizations = Array.isArray(raw.visualizations)
