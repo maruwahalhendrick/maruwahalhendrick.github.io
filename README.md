@@ -1,22 +1,25 @@
-# Maruwahal Hendrick — Open R&D
+# Maruwahal Hendrick — Open R&D Atelier
 
-Static Open Research & Development portal for **Maruwahal Hendrick** (`github.com/maruwahalhendrick`), engineered for **GitHub Pages** with zero runtime backend.
+Static Open Research & Development portal for **Maruwahal Hendrick** (`github.com/maruwahalhendrick`), deployed at **`https://maruwahalhendrick.github.io/`** with zero runtime backend.
 
 ## Architecture
 - **Frontend:** React 19 + Vite 6 + TypeScript + `react-router-dom` (`HashRouter`)
-- **UI System:** Meta Astryx (`@astryxdesign/core` + `@astryxdesign/theme-neutral`) custom-themed to Maruwahal Archival Risograph tokens (`Warm Linen #EBE4D2`, `Deep Forest #0E2B1A`, `Brunswick Emerald #086B3E`, `Brass #B78946`, `Anton` + `DM Serif Display` + `JetBrains Mono`)
-- **Motion & Camera:** GSAP 3.13 (`ScrollTrigger`, `Flip`, `quickTo`) + deterministic 2D procedural canvas (`Sovereign Monolith` + water reflection + archival mist + SVG cotton paper grain)
-- **Build-Time Data Sync:** `scripts/sync-github.mjs` pulls public repositories from `maruwahalhendrick` during build (with resilient offline fallback), `scripts/generate-rss.mjs` builds `public/rss.xml`, and `scripts/postbuild-ghpages.mjs` creates `dist/.nojekyll` & `dist/404.html`.
+- **Visual System:** Archival Risograph Monograph (`Warm Linen #EBE4D2`, `Deep Forest #0E2B1A`, `Brunswick Emerald #086B3E`, `Brass #B78946`, zero Unicode emojis, full bilingual `EN` / `ID`).
+- **Interactive 3D Atelier:** Procedural Three.js (`24 FPS` default cap, sculpted Close-Helm Knight with zero-GC 2-bone IK, in-memory PBR textures & Golden-Hour PMREM, Verlet cloth curtains, sky dome + domain-warped clouds, baked contact-AO decals, opt-in Web Audio SFX, and deterministic `spatialGuard.ts` clearance validator).
+- **Protocol Sync:** Strict opt-in `maruwahal-atelier/v1` protocol (`scripts/sync-atelier.mjs`) syncing public repositories, `atelier.json` manifests, RSS 2.0 feed (`public/rss.xml`), and GitHub Pages artifacts (`dist/.nojekyll`, `dist/404.html`).
 
 ## Commands
 ```bash
 npm install
-npm run sync       # Sync GitHub repos + generate RSS 2.0 feed
-npm run dev        # Local development server
-npm run typecheck  # Strict TypeScript check
-npm run build      # Full sync + Vite build + GitHub Pages postbuild
-npm run preview    # Preview production bundle locally
+npm run sync            # Sync GitHub repos + validate atelier.json + generate RSS
+npm run check:spatial   # Run deterministic 3D spatial clearance & IK reach validator
+npm run typecheck       # Strict TypeScript check
+ATELIER_OFFLINE=1 npm run build   # Offline-safe production build
+npm run patch:apply -- /path/to/update.patch --check-only
 ```
 
+## Agent & Patch Workflow
+See [`AGENTS.md`](./AGENTS.md) for the complete Cloud Agent (patch producer) and Local Agent (patch applier + gatekeeper) workflow.
+
 ## Deployment
-Push to `main` on GitHub and enable **Settings → Pages → Source: GitHub Actions**. `.github/workflows/deploy.yml` handles automatic builds on push and daily build-time GitHub repo sync.
+Push to `main` on GitHub. `.github/workflows/deploy-pages.yml` runs `npm run typecheck && npm run build` (including `check:spatial`) and deploys automatically to GitHub Pages, plus runs a daily sync cron.
