@@ -4,7 +4,7 @@
     <title>Maruwahal Hendrick — Open R&amp;D</title>
     <link>https://maruwahalhendrick.github.io</link>
     <description>Independent Open R&amp;D: edge AI, offline language models, pure-C11 inference, and deterministic systems on legacy hardware.</description>
-    <lastBuildDate>Wed, 30 Dec 2026 03:37:39 GMT</lastBuildDate>
+    <lastBuildDate>Wed, 30 Dec 2026 17:31:17 GMT</lastBuildDate>
     <managingEditor>Maruwahal Hendrick</managingEditor>
     <webMaster>Maruwahal Hendrick</webMaster>
     <atom:link href="https://maruwahalhendrick.github.io/rss.xml" rel="self" type="application/rss+xml" />
@@ -20,17 +20,17 @@
     <title>Edge LLM &amp; Offline System Agent Benchmark on ThinkPad E430</title>
     <link>https://maruwahalhendrick.github.io/#/work/edge-llm-thinkpad-benchmark</link>
     <guid isPermaLink="false">work:edge-llm-thinkpad-benchmark</guid>
-    <pubDate>Mon, 28 Dec 2026 00:00:00 GMT</pubDate>
-    <description>90.0% accuracy | +42.5 pp co-design synergy | 680 traces — End-to-end systems benchmark evaluating 1B-2B open-weight models on a CPU-only Lenovo ThinkPad E430 (Intel Core i5-2520M Sandy Bridge AVX1, 5.63 GiB DDR3 RAM, no GPU). Combines a Phase-1 4-model memory and vision evaluation with Phase-2 EXP-01 through EXP-14: an offline zero-RAG system agent (LFM3-1.7B x pi-tek), a 2x2 factorial co-design ablation (+42.50 pp super-additive synergy), an 8-model cross-architecture study across 680 traces, and an analytical AVX1 speculative-decoding roofline model.</description>
+    <pubDate>Wed, 30 Dec 2026 00:00:00 GMT</pubDate>
+    <description>90.0% OS agent | 86.7% 60-case accounting (31.4 MiB LoRA) — End-to-end systems benchmark evaluating 1B-2B open-weight models on a CPU-only Lenovo ThinkPad E430 (Intel Core i5-2520M Sandy Bridge AVX1, 5.63 GiB DDR3 RAM, no GPU) plus Colab T4 post-training. Combines Phase-1 4-model memory/vision evaluation, Phase-2 EXP-01 through EXP-14 (pi-tek 2x2 co-design +42.50 pp synergy, 8-model 680-trace cross-architecture study, AVX1 roofline), and Phase-3 EXP-15/16: a 60-scenario deterministic office accounting sandbox lifting LFM3-1.7B from 58.33% to 86.67% strict (91.67% manual, p=0.000221) using a single 31.43 MiB modular LoRA GGUF.</description>
     <category>edge-llm</category><category>benchmark</category><category>thinkpad-e430</category><category>lfm3-1.7b</category><category>mamba-2</category><category>avx1</category><category>sft-dpo</category><category>ablation</category>
   </item>
   <item>
     <title>pi-tek Edge Agent: Zero-RAM-Idle Offline PC Technician Harness</title>
     <link>https://maruwahalhendrick.github.io/#/work/pi-tek-edge-agent</link>
     <guid isPermaLink="false">work:pi-tek-edge-agent</guid>
-    <pubDate>Mon, 28 Dec 2026 00:00:00 GMT</pubDate>
+    <pubDate>Wed, 30 Dec 2026 00:00:00 GMT</pubDate>
     <description>0 MB idle model RAM | 13/13 (100%) L1 safety — One-command open-source starter kit turning any low-RAM CPU-only Linux laptop (&lt;6 GiB RAM, no GPU) into a 100% offline, tool-calling PC technician agent. Combines a deterministic TypeScript pre-execution guardrail (Layer 1), five zero-RAM OS-native CLI helpers (Layer 2), and an auto-sleeping OpenAI-compatible llama.cpp proxy (Layer 3) that idles at 0 MB model RAM (~13 MiB Python proxy) plus a sanitized SFT+DPO Round-2 post-training kit.</description>
-    <category>edge-agent</category><category>cli-harness</category><category>llama-cpp</category><category>guardrails</category><category>zero-rag</category><category>offline-ai</category><category>lfm3-1.7b</category>
+    <category>edge-agent</category><category>cli-harness</category><category>llama-cpp</category><category>guardrails</category><category>zero-rag</category><category>offline-ai</category><category>lfm3-1.7b</category><category>modular-lora</category>
   </item>
   <item>
     <title>voice-dictation: Hybrid Multi-Provider ID-EN Voice Dictation Suite</title>
@@ -47,6 +47,30 @@
     <pubDate>Sun, 20 Dec 2026 00:00:00 GMT</pubDate>
     <description>Market Synthesis · 4.5× speed vs raw IQ — Secondary market synthesis compiling published technical reports and public leaderboards (Dec 20, 2026) across coding, reasoning, multimodal, pricing, and throughput. Gemini leads raw accuracy (GPQA 95.3%, SWE-bench 80.6%), while open-weights Nemotron 3.5 Super VL runs 4.5x faster (375.5 tok/s) at 5x lower input cost.</description>
     <category>market-synthesis</category><category>nemotron</category><category>gemini</category><category>open-weights</category><category>pricing</category>
+  </item>
+  <item>
+    <title>Added domains/pi-acc Offline Accounting Harness &amp; 31.43 MiB Single-LoRA Notebook</title>
+    <link>https://maruwahalhendrick.github.io/#/work/pi-tek-edge-agent</link>
+    <guid isPermaLink="false">note:pi-tek-edge-agent-note-piacc</guid>
+    <pubDate>Wed, 30 Dec 2026 00:00:00 GMT</pubDate>
+    <description>Extended the zero-mental-math Layer-1 guardrail pattern into domains/pi-acc with 8 deterministic Python Decimal + openpyxl tools, closed-period lock (&lt; 2026-12-01), append-only =SUM formula preservation, a 60-scenario verifier, and a Colab T4 notebook exporting a 31.43 MiB GGUF LoRA loadable via llama-server --lora on top of 1 shared LFM3-1.7B base model.</description>
+    <category>lab-notes</category>
+  </item>
+  <item>
+    <title>EXP-16: 60-Scenario Accounting Suite &amp; 31.43 MiB Modular Single-LoRA</title>
+    <link>https://maruwahalhendrick.github.io/#/work/edge-llm-thinkpad-benchmark</link>
+    <guid isPermaLink="false">note:edge-llm-thinkpad-benchmark-note-exp16</guid>
+    <pubDate>Wed, 30 Dec 2026 00:00:00 GMT</pubDate>
+    <description>Scaled the deterministic Decimal accounting sandbox to 8 tools and 60 scenarios (30 core + 10 extended daily + 10 special tax/reversing/depreciation + 10 closed-period/adversarial traps) with 250 SFT + 96 DPO zero-leakage Company #2 data. Continuous Single-LoRA SFT-&gt;DPO lifted LFM3-1.7B from 58.33% to 86.67% strict (91.67% manual; McNemar +19/-2, p=0.000221), hitting 100% on both rare_special and adv_safety in a 31.43 MiB GGUF v3 adapter (32x smaller than merged Q4_K_M).</description>
+    <category>lab-notes</category>
+  </item>
+  <item>
+    <title>EXP-15: Apache Arrow Tool-Schema Pollution Discovery (+20.0 pp Ablation)</title>
+    <link>https://maruwahalhendrick.github.io/#/work/edge-llm-thinkpad-benchmark</link>
+    <guid isPermaLink="false">note:edge-llm-thinkpad-benchmark-note-exp15</guid>
+    <pubDate>Tue, 29 Dec 2026 00:00:00 GMT</pubDate>
+    <description>Across 30 accounting scenarios on Colab T4, LFM3-1.7B Base (66.7%) beat Qwen2.5-1.5B (46.7%, 0% on double-entry journals) and Granite-4.0-H-1B (43.3%). Discovered that Dataset.from_list(rows).map(encode_sft) unifies heterogeneous tool_calls.arguments into one Arrow struct padded with None, stalling v1 at 70.0% (val_loss 0.244). Pure-Python tokenization before Dataset.from_list dropped val_loss 7x to 0.035 and lifted v2 to 90.0% (+23.33 pp vs Base, McNemar +7/-0, p=0.0156).</description>
+    <category>lab-notes</category>
   </item>
   <item>
     <title>Documented plug-and-play cross-platform architecture and 333-session research notes</title>
