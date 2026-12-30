@@ -192,8 +192,9 @@ export function createSeatedWarriorRig(kit: VoxelKit): VoxelEntity {
   pelvis.position.set(0, warrior.pelvisY, 0);
   group.add(pelvis);
 
-  // Chainmail skirt peeking beneath laminated faulds
+  // Chainmail skirt + solid waist core bridging pelvis smoothly into torso (zero waist seam when leaning!)
   addMesh(pelvis, new THREE.CylinderGeometry(0.18, 0.22, 0.20, 14), chainMat, 0, 0.04, 0, 0, 0, 0, 1.18, 1, 0.85);
+  addMesh(pelvis, new THREE.CylinderGeometry(0.168, 0.178, 0.14, 14), chainMat, 0, 0.19, 0.01, 0, 0, 0, 1.08, 1, 0.78);
   // 3 overlapping articulated steel fauld rings + waist belt
   addMesh(pelvis, new THREE.CylinderGeometry(0.19, 0.21, 0.075, 14), steelMat, 0, 0.11, 0, 0, 0, 0, 1.16, 1, 0.84);
   addMesh(pelvis, new THREE.CylinderGeometry(0.20, 0.22, 0.07, 14), steelDarkMat, 0, 0.045, 0, 0, 0, 0, 1.18, 1, 0.86);
@@ -228,6 +229,8 @@ export function createSeatedWarriorRig(kit: VoxelKit): VoxelEntity {
     const ankle = new THREE.Vector3(lx * 1.06, warrior.ankleY, warrior.kneeZ + 0.04);
 
     const tLen = hip.distanceTo(knee);
+    // Chainmail hip ball socket bridging pelvis seamlessly into thigh cuisse
+    addMesh(group, new THREE.SphereGeometry(0.084, 10, 8), chainMat, hip.x, hip.y, hip.z);
     const thigh = new THREE.Group();
     addMesh(thigh, new THREE.CylinderGeometry(0.082, 0.070, tLen, 12), steelDarkMat, 0, -tLen / 2, 0);
     addMesh(thigh, new THREE.CylinderGeometry(0.085, 0.073, tLen * 0.82, 10, 1, true, -1.1, 2.2), steelMat, 0, -tLen / 2, 0.008);
@@ -250,6 +253,8 @@ export function createSeatedWarriorRig(kit: VoxelKit): VoxelEntity {
     addMesh(shin, new THREE.TorusGeometry(0.058, 0.012, 6, 12), leatherMat, 0, -sLen * 0.78, 0, Math.PI * 0.5, 0, 0);
     orientLeg(shin, knee, ankle);
     group.add(shin);
+    // Ankle joint ball bridging greave into sabaton cleanly during boot tap
+    addMesh(group, new THREE.SphereGeometry(0.052, 10, 8), steelDarkMat, ankle.x, ankle.y, ankle.z);
 
     // Pointed laminated steel sabatons resting flat on y = 0
     const boot = new THREE.Group();
@@ -271,10 +276,11 @@ export function createSeatedWarriorRig(kit: VoxelKit): VoxelEntity {
   torso.position.set(0, 0.2, 0);
   pelvis.add(torso);
 
-  // Globose breastplate profile via LatheGeometry (tapers elegantly from chest to waist!)
+  // Globose breastplate profile via LatheGeometry (extends smoothly into leather waist belt!)
   const cuirassPts = [
-    new THREE.Vector2(0.175, 0.0),
-    new THREE.Vector2(0.195, 0.10),
+    new THREE.Vector2(0.172, -0.045),
+    new THREE.Vector2(0.178, 0.02),
+    new THREE.Vector2(0.198, 0.11),
     new THREE.Vector2(0.240, 0.25),
     new THREE.Vector2(0.262, 0.38),
     new THREE.Vector2(0.238, 0.48),
@@ -284,10 +290,15 @@ export function createSeatedWarriorRig(kit: VoxelKit): VoxelEntity {
 
   // Crisp central medial sternum ridge (signature feature on front breastplate!)
   addMesh(torso, new THREE.ConeGeometry(0.062, 0.44, 4), steelHiMat, 0, 0.29, 0.155, 0, Math.PI * 0.25, 0, 1.25, 1.0, 0.42);
-  // Rolled steel neck rim (gorget collar)
-  addMesh(torso, new THREE.TorusGeometry(0.145, 0.020, 8, 18), steelHiMat, 0, 0.525, 0.015, Math.PI * 0.5, 0, 0, 1.05, 0.85, 1);
-  // Chainmail neck standard peeking up above breastplate
-  addMesh(torso, new THREE.CylinderGeometry(0.125, 0.148, 0.11, 14), chainMat, 0, 0.54, 0.015);
+  // Rolled steel gorget collar + Draped Chainmail Aventail Mantle (parented to TORSO so collar rests solidly on shoulders!)
+  addMesh(torso, new THREE.TorusGeometry(0.148, 0.020, 8, 18), steelHiMat, 0, 0.525, 0.015, Math.PI * 0.5, 0, 0, 1.05, 0.88, 1);
+  const aventailPts = [
+    new THREE.Vector2(0.168, 0.52),
+    new THREE.Vector2(0.142, 0.58),
+    new THREE.Vector2(0.116, 0.65),
+  ];
+  addMesh(torso, new THREE.LatheGeometry(aventailPts, 16), chainMat, 0, 0.0, 0.016, 0, 0, 0, 1.05, 1.0, 0.94);
+  addMesh(torso, new THREE.TorusGeometry(0.164, 0.012, 6, 16), leatherMat, 0, 0.525, 0.016, Math.PI * 0.5, 0, 0, 1.05, 0.94, 1);
 
   // Signature Front & Back Vertical Leather Straps + Steel Buckles (Front & Back views of sheet!)
   addMesh(torso, new THREE.BoxGeometry(0.044, 0.22, 0.018), leatherMat, 0, 0.36, 0.188, -0.06, 0, 0);
@@ -298,20 +309,15 @@ export function createSeatedWarriorRig(kit: VoxelKit): VoxelEntity {
   addMesh(torso, new THREE.BoxGeometry(0.034, 0.18, 0.016), leatherMat, -0.11, 0.44, -0.145, 0.12, 0, 0.55);
   addMesh(torso, new THREE.BoxGeometry(0.034, 0.18, 0.016), leatherMat, 0.11, 0.44, -0.145, 0.12, 0, -0.55);
 
-  // SCULPTED EUROPEAN CLOSE-HELM (Faithful to left panel of Character Sheet!)
+  // SCULPTED EUROPEAN CLOSE-HELM (Pivots cleanly inside the torso's draped chainmail aventail!)
   const head = new THREE.Group();
   head.userData.dynamic = true;
   head.position.set(0, 0.58, 0.02);
   torso.add(head);
 
-  // Draped chainmail aventail / neck collar flaring gently over shoulders
-  const aventailPts = [
-    new THREE.Vector2(0.165, -0.02),
-    new THREE.Vector2(0.135, 0.04),
-    new THREE.Vector2(0.105, 0.11),
-  ];
-  addMesh(head, new THREE.LatheGeometry(aventailPts, 16), chainMat, 0, 0.0, 0, 0, 0, 0, 1.05, 1.0, 0.96);
-  addMesh(head, new THREE.TorusGeometry(0.158, 0.012, 6, 16), leatherMat, 0, -0.015, 0, Math.PI * 0.5, 0, 0, 1.05, 0.95, 1);
+  // Inner chainmail neck column + spherical neck pivot so head turns/tilts with ZERO gap or lifted collar rim!
+  addMesh(head, new THREE.CylinderGeometry(0.102, 0.116, 0.16, 14), chainMat, 0, 0.075, -0.005);
+  addMesh(head, new THREE.SphereGeometry(0.108, 12, 10), chainMat, 0, 0.02, -0.005);
 
   // Domed Close-Helm Skull
   addMesh(head, new THREE.SphereGeometry(0.172, 18, 14), steelMat, 0, 0.255, -0.01, 0, 0, 0, 0.98, 1.06, 1.08);
@@ -397,61 +403,65 @@ export function createSeatedWarriorRig(kit: VoxelKit): VoxelEntity {
     const s: 1 | -1 = side === 'L' ? 1 : -1;
     const sp = new THREE.Vector3(s * warrior.shoulderSpreadX, 0.43, 0.02);
 
-    // Sweeping Domed Pauldron + Upturned Haute-Piece Neck Guard + 3 Laminated Shoulder Plates!
-    const pauldron = new THREE.Group();
-    pauldron.position.copy(sp);
+    // 1. Pauldron Cap Pivot (rides smoothly ~36% of upper-arm pitch so shoulder cap tracks reach without clipping!)
+    const pauldronPivot = new THREE.Group();
+    pauldronPivot.userData.dynamic = true;
+    pauldronPivot.position.copy(sp);
     // Main curved shoulder dome (sleeker European proportion matching sheet)
-    addMesh(pauldron, new THREE.SphereGeometry(0.130, 14, 10, 0, Math.PI * 2, 0, Math.PI * 0.62), steelMat, s * 0.01, 0.02, 0, 0, 0, -s * 0.32, 1.02, 0.92, 1.04);
+    addMesh(pauldronPivot, new THREE.SphereGeometry(0.126, 14, 10, 0, Math.PI * 2, 0, Math.PI * 0.62), steelMat, s * 0.008, 0.024, 0, 0, 0, -s * 0.30, 1.02, 0.92, 1.04);
     // Solid forged haute-piece neck-guard flange rising smoothly from the inner pauldron rim
     const hpShape = new THREE.Shape();
-    hpShape.moveTo(-0.088, 0);
-    hpShape.quadraticCurveTo(0, 0.068, 0.088, 0);
-    hpShape.lineTo(0.075, -0.028);
-    hpShape.quadraticCurveTo(0, 0.018, -0.075, -0.028);
+    hpShape.moveTo(-0.084, 0);
+    hpShape.quadraticCurveTo(0, 0.064, 0.084, 0);
+    hpShape.lineTo(0.072, -0.026);
+    hpShape.quadraticCurveTo(0, 0.016, -0.072, -0.026);
     hpShape.closePath();
     const hpGeo = new THREE.ExtrudeGeometry(hpShape, { depth: 0.020, bevelEnabled: true, bevelSize: 0.005, bevelThickness: 0.005, bevelSegments: 2 });
     hpGeo.center();
-    addMesh(pauldron, hpGeo, steelHiMat, -s * 0.052, 0.118, 0.0, 0, s > 0 ? Math.PI * 0.5 : -Math.PI * 0.5, -s * 0.22);
-    // 3 overlapping curved upper-arm lames below main dome
-    for (let l = 0; l < 3; l++) {
-      addMesh(
-        pauldron,
-        new THREE.CylinderGeometry(0.112 - l * 0.008, 0.106 - l * 0.008, 0.045, 12),
-        l % 2 === 0 ? steelDarkMat : steelMat,
-        s * (0.032 + l * 0.004),
-        -0.055 - l * 0.042,
-        0,
-        0,
-        0,
-        s * 0.08
-      );
-    }
-    addMesh(pauldron, new THREE.TorusGeometry(0.098, 0.011, 6, 12), leatherMat, s * 0.038, -0.155, 0, Math.PI * 0.5, 0, 0);
-    torso.add(pauldron);
+    addMesh(pauldronPivot, hpGeo, steelHiMat, -s * 0.050, 0.114, 0.0, 0, s > 0 ? Math.PI * 0.5 : -Math.PI * 0.5, -s * 0.22);
+    torso.add(pauldronPivot);
 
-    // Upper Arm (Chainmail sleeve + rerebrace)
+    // 2. Upper Arm Bone (Deltoid Chainmail Ball Socket + 3 Articulated Upper-Arm Lames + Bicep Strap!)
+    // Parenting the 3 lames & bicep strap directly to upperArm guarantees they follow the bicep bone with ZERO clipping!
     const upperArm = new THREE.Group();
     upperArm.userData.dynamic = true;
     upperArm.position.copy(sp);
-    addMesh(upperArm, new THREE.CylinderGeometry(0.068, 0.060, L1 * 0.94, 12), chainMat, 0, -L1 * 0.5, 0);
+    // Solid chainmail deltoid ball joint bridging cuirass armhole cleanly at all rotations
+    addMesh(upperArm, new THREE.SphereGeometry(0.086, 12, 10), chainMat, 0, 0, 0);
+    // Chainmail inner sleeve from shoulder down to elbow
+    addMesh(upperArm, new THREE.CylinderGeometry(0.066, 0.058, L1 * 0.96, 12), chainMat, 0, -L1 * 0.5, 0);
+    // 3 overlapping articulated steel upper-arm lames strapped around the bicep
+    for (let l = 0; l < 3; l++) {
+      addMesh(
+        upperArm,
+        new THREE.CylinderGeometry(0.098 - l * 0.007, 0.092 - l * 0.007, 0.044, 12),
+        l % 2 === 0 ? steelDarkMat : steelMat,
+        0,
+        -0.048 - l * 0.042,
+        0
+      );
+    }
+    // Brown leather bicep strap securing the lowest lame around the upper arm
+    addMesh(upperArm, new THREE.TorusGeometry(0.080, 0.011, 6, 12), leatherMat, 0, -0.158, 0, Math.PI * 0.5, 0, 0);
     torso.add(upperArm);
 
-    // Forearm (Domed Winged Couter Elbow Cop + Tapered Steel Vambrace + Leather Strap + Flared Gauntlet Cuff)
+    // 3. Forearm Bone (Centered Couter Elbow Dome + Outer Wing + Tapered Vambrace + Flared Gauntlet Cuff)
     const forearm = new THREE.Group();
     forearm.userData.dynamic = true;
     forearm.position.set(0, -L1, 0);
-    addMesh(forearm, new THREE.SphereGeometry(0.074, 12, 10), steelHiMat, 0, 0, -0.015, 0, 0, 0, 1.0, 1.05, 1.08);
-    addMesh(forearm, new THREE.CylinderGeometry(0.048, 0.048, 0.018, 8), steelMat, s * 0.065, 0, 0, 0, 0, Math.PI * 0.5);
-    addMesh(forearm, new THREE.CylinderGeometry(0.062, 0.048, L2 * 0.84, 12), steelMat, 0, -L2 * 0.48, 0);
-    addMesh(forearm, new THREE.TorusGeometry(0.054, 0.011, 6, 12), leatherMat, 0, -L2 * 0.72, 0, Math.PI * 0.5, 0, 0);
+    addMesh(forearm, new THREE.SphereGeometry(0.070, 12, 10), steelHiMat, 0, 0, 0, 0, 0, 0, 1.0, 1.04, 1.04);
+    addMesh(forearm, new THREE.CylinderGeometry(0.046, 0.046, 0.018, 8), steelMat, s * 0.064, 0, 0, 0, 0, Math.PI * 0.5);
+    addMesh(forearm, new THREE.CylinderGeometry(0.060, 0.047, L2 * 0.86, 12), steelMat, 0, -L2 * 0.48, 0);
+    addMesh(forearm, new THREE.TorusGeometry(0.053, 0.011, 6, 12), leatherMat, 0, -L2 * 0.72, 0, Math.PI * 0.5, 0, 0);
     // Flared steel gauntlet cuff
-    addMesh(forearm, new THREE.CylinderGeometry(0.068, 0.052, 0.075, 12), steelHiMat, 0, -L2 + 0.035, 0);
+    addMesh(forearm, new THREE.CylinderGeometry(0.066, 0.050, 0.075, 12), steelHiMat, 0, -L2 + 0.036, 0);
     upperArm.add(forearm);
 
-    // Articulated Gauntlet Hand (Curved plated backhand + dark leather palm + brass knuckle bar)
+    // 4. Articulated Gauntlet Hand (Leather Wrist Ball Joint + Plated Backhand + Brass Knuckle Bar)
     const hand = new THREE.Group();
     hand.userData.dynamic = true;
     hand.position.set(0, -L2, 0);
+    addMesh(hand, new THREE.SphereGeometry(0.045, 10, 8), leatherMat, 0, 0, 0);
     addMesh(hand, new THREE.BoxGeometry(0.118, 0.088, 0.028), steelMat, 0, -0.045, 0.014);
     addMesh(hand, new THREE.BoxGeometry(0.112, 0.084, 0.034), leatherMat, 0, -0.045, -0.012);
     addMesh(hand, new THREE.CylinderGeometry(0.012, 0.012, 0.122, 8), steelHiMat, 0, -0.086, 0.018, 0, 0, Math.PI * 0.5);
@@ -491,7 +501,7 @@ export function createSeatedWarriorRig(kit: VoxelKit): VoxelEntity {
       writingPen = pen;
     }
 
-    return { side, sp, upperArm, forearm, fingers, pole: new THREE.Vector3(s * 0.72, -0.36, -0.58).normalize() };
+    return { side, s, sp, pauldronPivot, upperArm, forearm, fingers, pole: new THREE.Vector3(s * 0.72, -0.36, -0.58).normalize() };
   });
   if (fingerInst.instanceColor) fingerInst.instanceColor.needsUpdate = true;
   torso.add(fingerInst);
@@ -533,6 +543,14 @@ export function createSeatedWarriorRig(kit: VoxelKit): VoxelEntity {
       _dirA.subVectors(tmpE, arm.sp);
       orientBoneInto(_dirA, up, _uq);
       arm.upperArm.quaternion.copy(_uq);
+      // Drive Pauldron Cap organically (~36% of arm forward pitch + subtle outward lift) with zero roll twist!
+      const armPitch = Math.atan2(_dirA.z, Math.max(0.05, -_dirA.y));
+      const armAbduct = Math.atan2(arm.s * _dirA.x, Math.max(0.05, -_dirA.y));
+      arm.pauldronPivot.rotation.set(
+        -THREE.MathUtils.clamp(armPitch * 0.36, -0.25, 0.45),
+        0,
+        arm.s * THREE.MathUtils.clamp(armAbduct * 0.25, -0.10, 0.26)
+      );
       _dirB.subVectors(tmpW, tmpE);
       orientBoneInto(_dirB, up, _lq);
       _invUq.copy(_uq).invert();

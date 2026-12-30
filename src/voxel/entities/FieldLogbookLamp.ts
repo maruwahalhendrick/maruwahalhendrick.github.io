@@ -80,10 +80,10 @@ export function createFieldLogbookLamp(kit: VoxelKit, manifest: AtelierManifest)
   const restingPencil = kit.addBox(group, 0.22, 0.018, 0.018, -0.18, 0.012, 0.24, 0xdeae3e, { ry: 0.35, metal: true });
   restingPencil.userData.dynamic = true;
 
-  // Maroon Open Field Logbook + 3-Segment Curved Flip Page
+  // Maroon Open Field Logbook facing the Seated Knight (+Z look -> ry = Math.PI - 0.20) + 3-Segment Flip Page
   const logbook = new THREE.Group();
   logbook.position.set(0, 0.01, 0);
-  logbook.rotation.y = 0.24;
+  logbook.rotation.y = Math.PI - 0.20;
   kit.addBoxes(logbook, [
     [0.56, 0.016, 0.38, 0, 0.008, 0, 0x762e24],
     [0.25, 0.024, 0.34, -0.135, 0.026, 0, 0xece4d0],
@@ -118,53 +118,70 @@ export function createFieldLogbookLamp(kit: VoxelKit, manifest: AtelierManifest)
   logbook.add(flipRoot);
   group.add(logbook);
 
-  // Articulated Sculpted Brass/Yellow Architect Drafting Lamp + Lathe Shade + Fake-Bloom Glow
+  // Articulated Sculpted Brass/Yellow Architect Drafting Lamp aimed directly at the Field Logbook!
+  // Lamp sits at (-1.22, -0.18), Logbook at (-0.68, -0.08) -> dx=+0.54, dz=+0.10 -> ry = -atan2(0.10, 0.54) = -0.183
   const lamp = new THREE.Group();
   lamp.position.set(stations.lampDeskLocal[0] - stations.logbookDeskLocal[0], 0, stations.lampDeskLocal[2] - stations.logbookDeskLocal[2]);
-  lamp.rotation.y = 0.28;
+  lamp.rotation.y = -0.183;
   const lampYellowMat = kit.trackMaterial(new THREE.MeshStandardMaterial({ color: palette.lampYellow, metalness: 0.45, roughness: 0.34, envMapIntensity: 0.9 }));
   const lampDarkMat = kit.getPbrMaterial('steelDark');
   const lampBase = new THREE.Mesh(kit.trackGeometry(new THREE.CylinderGeometry(0.11, 0.135, 0.048, 16)), lampYellowMat);
   lampBase.position.y = 0.024;
   const lampBaseTop = new THREE.Mesh(kit.trackGeometry(new THREE.CylinderGeometry(0.06, 0.095, 0.035, 14)), lampYellowMat);
   lampBaseTop.position.y = 0.062;
-  const jointMesh = new THREE.Mesh(kit.trackGeometry(new THREE.CylinderGeometry(0.034, 0.034, 0.055, 10)), lampDarkMat);
-  jointMesh.position.set(-0.14, 0.56, 0);
-  jointMesh.rotation.x = Math.PI * 0.5;
-  lamp.add(lampBase, lampBaseTop, jointMesh);
-  kit.addBakedShadow(lamp, 0.38, 0.38, -0.01, 0.005, 0.02, 'contact');
-  const arm1 = new THREE.Group(); arm1.position.set(0, 0.08, 0); arm1.rotation.z = 0.28;
+  // Lower stem: starts at (0, 0.08, 0), len 0.52, rz = +0.28 -> elbow tip at (-0.144, 0.580, 0)
+  const arm1 = new THREE.Group();
+  arm1.position.set(0, 0.08, 0);
+  arm1.rotation.z = 0.28;
   const rod1 = new THREE.Mesh(kit.trackGeometry(new THREE.CylinderGeometry(0.018, 0.020, 0.52, 8)), lampYellowMat);
   rod1.position.y = 0.26;
   arm1.add(rod1);
-  lamp.add(arm1);
-  const arm2 = new THREE.Group(); arm2.position.set(-0.14, 0.56, 0); arm2.rotation.z = -1.05;
+  // Elbow hinge knuckle exactly at arm1 tip (-0.144, 0.580, 0)
+  const elbowX = -Math.sin(0.28) * 0.52;
+  const elbowY = 0.08 + Math.cos(0.28) * 0.52;
+  const jointMesh = new THREE.Mesh(kit.trackGeometry(new THREE.CylinderGeometry(0.032, 0.032, 0.052, 10)), lampDarkMat);
+  jointMesh.position.set(elbowX, elbowY, 0);
+  jointMesh.rotation.x = Math.PI * 0.5;
+  // Upper arm: starts at elbow, len 0.44, rz = -1.05 -> shade swivel tip at (+0.237, 0.799, 0)
+  const arm2 = new THREE.Group();
+  arm2.position.set(elbowX, elbowY, 0);
+  arm2.rotation.z = -1.05;
   const rod2 = new THREE.Mesh(kit.trackGeometry(new THREE.CylinderGeometry(0.016, 0.018, 0.44, 8)), lampYellowMat);
   rod2.position.y = 0.22;
   arm2.add(rod2);
-  lamp.add(arm2);
-  const shade = new THREE.Group(); shade.position.set(0.24, 0.72, 0); shade.rotation.z = -0.68;
+  const headX = elbowX - Math.sin(-1.05) * 0.44;
+  const headY = elbowY + Math.cos(-1.05) * 0.44;
+  const headSwivel = new THREE.Mesh(kit.trackGeometry(new THREE.CylinderGeometry(0.025, 0.025, 0.044, 10)), lampDarkMat);
+  headSwivel.position.set(headX, headY, 0);
+  headSwivel.rotation.x = Math.PI * 0.5;
+  lamp.add(lampBase, lampBaseTop, arm1, jointMesh, arm2, headSwivel);
+  kit.addBakedShadow(lamp, 0.38, 0.38, -0.01, 0.005, 0.02, 'contact');
+
+  // Lathe Architect Shade attached flush to headSwivel & tilted +0.36 rad -> ray hits dead-center of Logbook (+0.54m)!
+  const shade = new THREE.Group();
+  shade.position.set(headX, headY, 0);
+  shade.rotation.z = 0.36;
   const shadePts = [
-    new THREE.Vector2(0.048, 0.095),
-    new THREE.Vector2(0.056, 0.05),
-    new THREE.Vector2(0.105, -0.02),
-    new THREE.Vector2(0.145, -0.115),
-    new THREE.Vector2(0.132, -0.115),
+    new THREE.Vector2(0.046, 0.0),
+    new THREE.Vector2(0.056, -0.042),
+    new THREE.Vector2(0.108, -0.115),
+    new THREE.Vector2(0.148, -0.205),
+    new THREE.Vector2(0.135, -0.205),
   ];
-  const shadeCap = new THREE.Mesh(kit.trackGeometry(new THREE.CylinderGeometry(0.046, 0.048, 0.06, 12)), lampDarkMat);
-  shadeCap.position.y = 0.075;
+  const shadeCap = new THREE.Mesh(kit.trackGeometry(new THREE.CylinderGeometry(0.044, 0.048, 0.055, 12)), lampDarkMat);
+  shadeCap.position.y = -0.018;
   const shadeMesh = new THREE.Mesh(kit.trackGeometry(new THREE.LatheGeometry(shadePts, 16)), lampYellowMat);
   shade.add(shadeCap, shadeMesh);
   const bulbMat = kit.trackMaterial(new THREE.MeshBasicMaterial({ color: 0xfffce8 }));
-  const bulb = new THREE.Mesh(kit.trackGeometry(new THREE.SphereGeometry(0.052, 10, 8)), bulbMat);
+  const bulb = new THREE.Mesh(kit.trackGeometry(new THREE.SphereGeometry(0.050, 10, 8)), bulbMat);
   bulb.userData.dynamic = true;
-  bulb.position.set(0, -0.095, 0);
+  bulb.position.set(0, -0.185, 0);
   shade.add(bulb);
-  const lampGlow = kit.addGlowSprite(shade, 0xffe28a, 0.62, 0, -0.12, 0, 0.48);
+  const lampGlow = kit.addGlowSprite(shade, 0xffe28a, 0.58, 0, -0.21, 0, 0.46);
   lamp.add(shade);
 
   const lampLight = new THREE.PointLight(0xffd572, 1.25, 3.4, 1.5);
-  lampLight.position.set(0.32, 0.56, 0.04);
+  lampLight.position.set(headX + 0.14, headY - 0.24, 0.02);
   lamp.add(lampLight);
   group.add(lamp);
 
@@ -192,9 +209,11 @@ export function createFieldLogbookLamp(kit: VoxelKit, manifest: AtelierManifest)
     lights: [lampLight],
     getWorldBounds() { group.updateMatrixWorld(true); return new THREE.Box3().setFromObject(group); },
     getCameraAnchor(): CameraAnchor {
+      // Over-the-Right-Shoulder reading view behind the Knight so open Field Logbook pages are 100% right-side-up!
       group.updateMatrixWorld(true);
-      const o = new THREE.Vector3(0, 0.04, 0).applyMatrix4(group.matrixWorld);
-      return { pos: o.clone().add(new THREE.Vector3(-0.14, 0.72, 0.78)), look: o.clone().add(new THREE.Vector3(0.02, 0.02, -0.06)), fov: 35 };
+      const posWorld = new THREE.Vector3(-0.08, 0.72, -0.74).applyMatrix4(group.matrixWorld);
+      const lookWorld = new THREE.Vector3(0.02, 0.03, 0.02).applyMatrix4(group.matrixWorld);
+      return { pos: posWorld, look: lookWorld, fov: 36 };
     },
     triggerPageFlip() { flipping = true; flipP = 0; flipRoot.visible = true; },
     update(dt: number, elapsed: number, ctx: EntityUpdateContext) {
