@@ -151,56 +151,66 @@ export const ATELIER_PARAMS = {
     bookDepth: 0.27,
   },
 
-  // Walnut Workbench angled cleanly in foreground; Warrior sits BEHIND desk facing +Z toward camera!
-  desk: {
-    pos: [0.20, 0, 0.56] as [number, number, number],
-    rotY: -0.14,
-    topY: 0.87,
-    width: 2.95,
-    depth: 1.38,
-    topThickness: 0.09,
+  // Parametric Non-Interpenetration & Ergonomic Clearance Contract (meters):
+  // All dependent desk/chair/knight/prop coordinates derive from these physical envelopes!
+  clearance: {
+    chestToDeskMin: 0.065, // 6.5 cm air gap between cuirass max-lean & desk back edge
+    torsoFrontMaxExtent: 0.255, // cuirass half-depth + buckle + forward lean envelope
+    chairBackOffset: 0.06, // chair seat center behind warrior pelvis
+    propSurfaceLift: 0.008, // flush above desk.topY
   },
 
-  // Chair behind desk (desk-local -Z) facing +Z toward camera!
+  // Walnut Workbench (1.12m realistic studio depth, 0.84m drafting height); Warrior sits cleanly BEHIND desk!
+  desk: {
+    pos: [0.22, 0, 0.72] as [number, number, number],
+    rotY: -0.14,
+    topY: 0.84,
+    width: 2.95,
+    depth: 1.12,
+    topThickness: 0.08,
+  },
+
+  // Chair behind desk (desk-local -Z) facing +Z toward camera, 100% clear of tabletop (-0.56)!
   chair: {
-    deskLocalPos: [-0.02, 0, -0.52] as [number, number, number],
+    deskLocalPos: [-0.02, 0, -0.94] as [number, number, number],
     deskLocalRotY: 0.04,
-    seatY: 0.48,
+    seatY: 0.46,
     seatWidth: 0.56,
-    seatDepth: 0.52,
+    seatDepth: 0.50,
     backHeight: 0.86,
   },
 
-  // Full-Body Armored Warrior seated BEHIND desk facing +Z toward camera!
+  // Full-Body Close-Helm Knight seated ergonomically BEHIND desk back edge (-0.56):
+  // z = -0.56 (desk back edge) - 0.255 (torso front extent) - 0.065 (air gap) = -0.88!
   warrior: {
-    deskLocalPos: [-0.02, 0, -0.44] as [number, number, number],
+    deskLocalPos: [-0.02, 0, -0.88] as [number, number, number],
     deskLocalRotY: 0.04,
-    pelvisY: 0.52,
+    pelvisY: 0.50,
     hipSpreadX: 0.14,
-    kneeZ: 0.30,
-    kneeY: 0.48,
+    kneeZ: 0.33,
+    kneeY: 0.47,
     ankleY: 0.10,
     bootLength: 0.26,
-    upperArmLen: 0.33,
-    forearmLen: 0.32,
-    shoulderSpreadX: 0.33,
+    upperArmLen: 0.34,
+    forearmLen: 0.34,
+    shoulderSpreadX: 0.285,
   },
 
-  // Independent stations positioned in desk-local coordinates (transformed to world via deskLocalToWorld!)
+  // Independent stations locked flush to desk.topY + 0.008 (0.848) & strictly inside [-1.475..+1.475] x [-0.56..+0.56]!
   stations: {
-    logbookDeskLocal: [-0.82, 0.88, 0.18] as [number, number, number],
-    lampDeskLocal: [-1.18, 0.88, -0.02] as [number, number, number],
-    thinkpadDeskLocal: [-0.04, 0.88, 0.08] as [number, number, number],
-    mugDeskLocal: [0.36, 0.88, 0.14] as [number, number, number],
-    robotArmDeskLocal: [1.06, 0.88, -0.18] as [number, number, number],
-    oscilloscopeDeskLocal: [0.84, 0.88, 0.34] as [number, number, number],
+    logbookDeskLocal: [-0.68, 0.848, -0.08] as [number, number, number],
+    lampDeskLocal: [-1.22, 0.848, -0.18] as [number, number, number],
+    thinkpadDeskLocal: [-0.04, 0.848, -0.22] as [number, number, number],
+    mugDeskLocal: [0.40, 0.848, -0.16] as [number, number, number],
+    robotArmDeskLocal: [1.04, 0.848, -0.26] as [number, number, number],
+    oscilloscopeDeskLocal: [0.80, 0.848, 0.24] as [number, number, number],
   },
 
   camera: {
     overview: {
-      // Telephoto studio compression (31 deg FOV pulled back along exact sightline -> zero wide-angle distortion!)
-      pos: [0.54, 2.46, 4.84] as [number, number, number],
-      look: [0.05, 1.32, -0.45] as [number, number, number],
+      // Telephoto studio compression (31 deg FOV pulled back cleanly for full desk + seated knight framing)
+      pos: [0.54, 2.48, 5.08] as [number, number, number],
+      look: [0.05, 1.30, -0.35] as [number, number, number],
       fov: 31,
     },
     transitionDuration: 0.82,

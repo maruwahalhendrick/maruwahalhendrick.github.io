@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import { ATELIER_PARAMS, deskLocalToWorld } from './params';
+import { validateAtelierClearances } from './spatialGuard';
 import { VoxelKit } from './primitives';
 import { createVoxelRoom } from './entities/VoxelRoom';
 import { createWorkbench } from './entities/Workbench';
@@ -474,6 +475,7 @@ export class VoxelAtelierEngine {
       triangles: this.renderer.info.render.triangles,
       geometries: this.renderer.info.memory.geometries,
       textures: this.renderer.info.memory.textures,
+      clearances: validateAtelierClearances(ATELIER_PARAMS),
     };
   }
 

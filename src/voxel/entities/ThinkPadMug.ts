@@ -234,14 +234,14 @@ export function createThinkPadMug(
       return new THREE.Box3().setFromObject(group);
     },
     getCameraAnchor(): CameraAnchor {
-      // Clear Over-the-Shoulder framing above Warrior's right pauldron -> full terminal + 10 fingers!
+      // Clear Over-the-Shoulder framing behind Warrior's right pauldron -> full terminal + 10 fingers!
       group.updateMatrixWorld(true);
-      const lookWorld = new THREE.Vector3(0.04, 0.16, 0.10).applyMatrix4(group.matrixWorld);
-      const posWorld = new THREE.Vector3(-0.62, 0.74, -0.70).applyMatrix4(group.matrixWorld);
+      const lookWorld = new THREE.Vector3(0.04, 0.16, 0.08).applyMatrix4(group.matrixWorld);
+      const posWorld = new THREE.Vector3(-0.56, 0.72, -0.92).applyMatrix4(group.matrixWorld);
       return {
         pos: posWorld,
         look: lookWorld,
-        fov: 36,
+        fov: 35,
       };
     },
     update(_dt: number, elapsed: number, ctx: EntityUpdateContext) {

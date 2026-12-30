@@ -67,9 +67,9 @@ export function createFieldLogbookLamp(kit: VoxelKit, manifest: AtelierManifest)
   group.position.set(...deskLocalToWorld(...stations.logbookDeskLocal));
   group.rotation.y = desk.rotY;
 
-  // Stack of papers + resting yellow pencil
+  // Stack of papers + resting yellow pencil (front-left beside logbook, zero overlap with lamp or desk edges!)
   const stack = new THREE.Group();
-  stack.position.set(-0.1, 0, -0.44);
+  stack.position.set(-0.52, 0, 0.28);
   for (let i = 0; i < 4; i++) kit.addBox(stack, 0.34, 0.014, 0.26, (i % 2) * 0.015, 0.01 + i * 0.018, 0, i === 3 ? 0xece4d0 : 0xc6bca6, { ry: (i - 1.5) * 0.06 });
   kit.addBoxes(stack, [
     [0.22, 0.004, 0.014, 0, 0.072, -0.04, 0x766c5c, { castShadow: false }],
@@ -77,7 +77,7 @@ export function createFieldLogbookLamp(kit: VoxelKit, manifest: AtelierManifest)
   ]);
   group.add(stack);
 
-  const restingPencil = kit.addBox(group, 0.22, 0.018, 0.018, 0.16, 0.012, -0.32, 0xdeae3e, { ry: 0.35, metal: true });
+  const restingPencil = kit.addBox(group, 0.22, 0.018, 0.018, -0.18, 0.012, 0.24, 0xdeae3e, { ry: 0.35, metal: true });
   restingPencil.userData.dynamic = true;
 
   // Maroon Open Field Logbook + 3-Segment Curved Flip Page

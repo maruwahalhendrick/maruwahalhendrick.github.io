@@ -7,8 +7,9 @@
     "dev": "vite",
     "sync": "node scripts/sync-github.mjs && node --experimental-strip-types scripts/sync-atelier.mjs && node --experimental-strip-types scripts/generate-rss.mjs",
     "validate:atelier": "node --experimental-strip-types scripts/validate-atelier.mjs",
+    "check:spatial": "node --experimental-strip-types scripts/verify-spatial.mjs",
     "typecheck": "tsc --noEmit",
-    "build": "npm run sync && vite build && node scripts/postbuild-ghpages.mjs",
+    "build": "npm run sync && npm run check:spatial && vite build && node scripts/postbuild-ghpages.mjs",
     "preview": "vite preview --port 4173 --host 127.0.0.1"
   },
   "dependencies": {

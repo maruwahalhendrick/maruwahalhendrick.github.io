@@ -15,11 +15,11 @@ const _uq = new THREE.Quaternion();
 const _lq = new THREE.Quaternion();
 const _invUq = new THREE.Quaternion();
 
-const WARRIOR_POSES: Record<string, [number, number, number, number, number, number]> = {
-  archive: [-0.68, 0.04, -0.22, 0.06, 0, 0],
-  papers: [-0.44, 0.3, -0.28, 0.12, -0.14, 0.06],
-  harness: [0.54, 0.12, 0.24, 0.06, 0.08, 0],
-  thinkpad: [0, 0.28, 0, 0.09, 0, 0],
+const WARRIOR_POSES: Record<string, [number, number, number, number, number, number, number]> = {
+  archive: [-0.68, 0.04, -0.22, 0.06, 0, 0, 0],
+  papers: [-0.44, 0.30, -0.28, 0.14, -0.03, 0.01, 0.12],
+  harness: [0.54, 0.12, 0.24, 0.06, 0.02, 0, -0.06],
+  thinkpad: [0, 0.28, 0, 0.08, 0, 0, 0],
 };
 
 function orientBoneInto(dir: THREE.Vector3, hintZ: THREE.Vector3, outQ: THREE.Quaternion): void {
@@ -400,8 +400,8 @@ export function createSeatedWarriorRig(kit: VoxelKit): VoxelEntity {
     // Sweeping Domed Pauldron + Upturned Haute-Piece Neck Guard + 3 Laminated Shoulder Plates!
     const pauldron = new THREE.Group();
     pauldron.position.copy(sp);
-    // Main curved shoulder dome
-    addMesh(pauldron, new THREE.SphereGeometry(0.142, 14, 10, 0, Math.PI * 2, 0, Math.PI * 0.62), steelMat, s * 0.01, 0.02, 0, 0, 0, -s * 0.34, 1.05, 0.92, 1.08);
+    // Main curved shoulder dome (sleeker European proportion matching sheet)
+    addMesh(pauldron, new THREE.SphereGeometry(0.130, 14, 10, 0, Math.PI * 2, 0, Math.PI * 0.62), steelMat, s * 0.01, 0.02, 0, 0, 0, -s * 0.32, 1.02, 0.92, 1.04);
     // Solid forged haute-piece neck-guard flange rising smoothly from the inner pauldron rim
     const hpShape = new THREE.Shape();
     hpShape.moveTo(-0.088, 0);
@@ -491,7 +491,7 @@ export function createSeatedWarriorRig(kit: VoxelKit): VoxelEntity {
       writingPen = pen;
     }
 
-    return { side, sp, upperArm, forearm, fingers, pole: new THREE.Vector3(s * 0.72, -0.58, -0.35).normalize() };
+    return { side, sp, upperArm, forearm, fingers, pole: new THREE.Vector3(s * 0.72, -0.36, -0.58).normalize() };
   });
   if (fingerInst.instanceColor) fingerInst.instanceColor.needsUpdate = true;
   torso.add(fingerInst);
@@ -578,11 +578,12 @@ export function createSeatedWarriorRig(kit: VoxelKit): VoxelEntity {
     update(dt: number, elapsed: number, ctx: EntityUpdateContext) {
       if (ctx.activeZone !== prevZone) { prevZone = ctx.activeZone; lift = 1; }
       const z = ctx.activeZone;
-      const [hy, hx, ty, tx, sx, sz] = WARRIOR_POSES[z] ?? [
+      const [hy, hx, ty, tx, sx, sz, tz] = WARRIOR_POSES[z] ?? [
         ctx.motionEnabled ? Math.sin(elapsed * 0.55) * 0.14 : 0,
         0.22 + (ctx.motionEnabled ? Math.sin(elapsed * 0.9) * 0.04 : 0),
         0,
         0.06,
+        0,
         0,
         0,
       ];
@@ -591,6 +592,7 @@ export function createSeatedWarriorRig(kit: VoxelKit): VoxelEntity {
       head.rotation.x = THREE.MathUtils.lerp(head.rotation.x, hx, bl);
       torso.rotation.y = THREE.MathUtils.lerp(torso.rotation.y, ty, bl);
       torso.rotation.x = THREE.MathUtils.lerp(torso.rotation.x, tx, bl);
+      torso.rotation.z = THREE.MathUtils.lerp(torso.rotation.z, tz, bl);
       torso.position.set(
         THREE.MathUtils.lerp(torso.position.x, sx, bl),
         0.2 + (ctx.motionEnabled ? Math.sin(elapsed * 1.8) * 0.007 : 0),
