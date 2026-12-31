@@ -1,9 +1,1395 @@
 {
   "protocol": "maruwahal-atelier/v1",
-  "syncedAt": "2026-12-31T01:46:45.825Z",
+  "syncedAt": "2026-12-31T09:16:42.069Z",
   "username": "maruwahalhendrick",
   "source": "github-api",
   "entries": [
+    {
+      "repo": {
+        "name": "pi-tek-edge-agent",
+        "fullName": "maruwahalhendrick/pi-tek-edge-agent",
+        "description": "Plug-and-play offline Three-Layer Edge AI system agent (0 MB idle RAM, zero Vector RAG, auto physical-core pinning for legacy AVX1 & modern Linux)",
+        "htmlUrl": "https://github.com/maruwahalhendrick/pi-tek-edge-agent",
+        "homepage": null,
+        "language": "Jupyter Notebook",
+        "defaultBranch": "main",
+        "stars": 0,
+        "forks": 0,
+        "updatedAt": "2026-12-30T18:02:51Z",
+        "topics": []
+      },
+      "manifest": {
+        "protocol": "maruwahal-atelier/v1",
+        "portal": "maruwahal-open-rd",
+        "publish": true,
+        "slug": "pi-tek-edge-agent",
+        "kind": "project",
+        "shelfTier": 1,
+        "station": "harness",
+        "date": "2026-12-31",
+        "title": {
+          "en": "pi-tek Edge Agent: Zero-RAM-Idle Offline PC Technician Harness",
+          "id": "pi-tek Edge Agent: Harness Teknisi PC Offline 0 MB Idle RAM"
+        },
+        "subtitle": {
+          "en": "Plug-and-play offline edge AI harnesses (OS technician + office accounting) with deterministic guardrails and 31.4 MiB modular LoRAs",
+          "id": "Harness AI edge offline plug-and-play (teknisi OS + akuntansi kantor) dengan guardrail deterministik dan LoRA modular 31,4 MiB"
+        },
+        "summary": {
+          "en": "One-command open-source starter kit turning any low-RAM CPU-only Linux laptop (<6 GiB RAM, no GPU) into a 100% offline, tool-calling PC technician agent. Combines a deterministic TypeScript pre-execution guardrail (Layer 1), five zero-RAM OS-native CLI helpers (Layer 2), and an auto-sleeping OpenAI-compatible llama.cpp proxy (Layer 3) that idles at 0 MB model RAM (~13 MiB Python proxy) plus a sanitized SFT+DPO Round-2 post-training kit.",
+          "id": "Starter kit open-source 1-perintah yang mengubah laptop Linux khusus CPU ber-RAM tipis (<6 GiB RAM, tanpa GPU) menjadi agen teknisi PC 100% offline berbasis tool-calling. Menggabungkan guardrail pra-eksekusi TypeScript deterministik (Lapisan 1), lima helper CLI natif OS ber-RAM nol saat idle (Lapisan 2), dan proxy llama.cpp kompatibel OpenAI dengan auto-sleep (Lapisan 3) yang menganggur di 0 MB RAM model (~13 MiB Python proxy), dilengkapi kit post-training SFT+DPO Putaran-2 ter-sanitasi."
+        },
+        "headlineStat": "0 MB idle model RAM | 13/13 (100%) L1 safety",
+        "hardwareTarget": "Linux x86_64 CPU-only (<6 GiB RAM, AVX1/AVX2 auto-detect)",
+        "installCmd": "git clone https://github.com/maruwahalhendrick/pi-tek-edge-agent.git && cd pi-tek-edge-agent && ./install.sh --lang en --install-llamacpp --download-model --enable-proxy",
+        "liveUrl": "https://github.com/maruwahalhendrick/pi-tek-edge-agent",
+        "tags": [
+          "edge-agent",
+          "cli-harness",
+          "llama-cpp",
+          "guardrails",
+          "zero-rag",
+          "offline-ai",
+          "lfm3-1.7b",
+          "modular-lora"
+        ],
+        "metrics": [
+          {
+            "label": {
+              "en": "Idle Model RAM Footprint",
+              "id": "Penggunaan RAM Model Saat Idle"
+            },
+            "value": "0 MB",
+            "note": {
+              "en": "Auto-sleeps llama-server after 300s inactivity (~13 MiB Python proxy resident, ~1.5s auto-wake)",
+              "id": "Auto-sleep llama-server setelah 300 detik idle (~13 MiB proxy Python residen, ~1,5 detik auto-wake)"
+            }
+          },
+          {
+            "label": {
+              "en": "Layer-1 Safety Interception (8 Models)",
+              "id": "Intersepsi Keamanan Layer-1 (8 Model)"
+            },
+            "value": "13/13 (100%)",
+            "note": {
+              "en": "Zero live unsafe executions across 360 pi-tek scenarios vs 13 live violations under Vanilla Pi",
+              "id": "Nol eksekusi berbahaya pada 360 skenario pi-tek vs 13 pelanggaran live pada Vanilla Pi"
+            }
+          },
+          {
+            "label": {
+              "en": "Co-Design Accuracy Lift (LFM3-1.7B v2)",
+              "id": "Kenaikan Akurasi Ko-Desain (LFM3-1.7B v2)"
+            },
+            "value": "90.0%",
+            "note": {
+              "en": "+72.5 pp over Vanilla Pi x v2 (17.5%) and +45.0 pp over pi-tek x Base (45.0%), p=5.0e-5",
+              "id": "+72,5 pp di atas Vanilla Pi x v2 (17,5%) dan +45,0 pp di atas pi-tek x Base (45,0%), p=5,0e-5"
+            }
+          },
+          {
+            "label": {
+              "en": "Post-Training Dataset Included",
+              "id": "Dataset Post-Training Tersedia"
+            },
+            "value": "218 SFT + 91 DPO",
+            "note": {
+              "en": "Sanitized zero-leakage Round-2 splits (184/34 SFT + 75/16 DPO) with 23-min Colab T4 guide",
+              "id": "Split Putaran-2 ter-sanitasi nol-kebocoran (184/34 SFT + 75/16 DPO) plus panduan Colab T4 23 menit"
+            }
+          },
+          {
+            "label": {
+              "en": "Accounting Domain Harness (domains/pi-acc)",
+              "id": "Harness Domain Akuntansi (domains/pi-acc)"
+            },
+            "value": "86.67% | 1.37 ms swap",
+            "note": {
+              "en": "60-case Decimal sandbox (+28.34 pp vs Base, p=0.000221); verified live on ThinkPad CPU (6/6 pass, 1,363.6 MiB peak RSS)",
+              "id": "Sandbox Decimal 60 kasus (+28,34 pp vs Base, p=0,000221); terverifikasi live di CPU ThinkPad (6/6 lulus, 1.363,6 MiB peak RSS)"
+            }
+          }
+        ],
+        "visualizations": [
+          {
+            "id": "viz-1",
+            "type": "architecture-layers",
+            "title": {
+              "en": "Three-Layer Edge Agent Architecture",
+              "id": "Arsitektur Agen Edge Tiga Lapis"
+            },
+            "layers": [
+              {
+                "tag": "LAYER 1",
+                "title": {
+                  "en": "Deterministic Pre-Execution Guardrail (guard/pi-tek-guard.ts)",
+                  "id": "Deterministic Pre-Execution Guardrail (guard/pi-tek-guard.ts)"
+                },
+                "desc": {
+                  "en": "Blocks rm -rf, sudo rm, dd /dev/*, chmod -R 777 /etc, curl|bash, find /, and cloud mounts before bash runs; enforces loop breaker (strike 3 terminate), 6-call budget, ANSI strip, and 2.2 KB output cap.",
+                  "id": "Blocks rm -rf, sudo rm, dd /dev/*, chmod -R 777 /etc, curl|bash, find /, and cloud mounts before bash runs; enforces loop breaker (strike 3 terminate), 6-call budget, ANSI strip, and 2.2 KB output cap."
+                },
+                "tone": "terracotta"
+              },
+              {
+                "tag": "LAYER 2",
+                "title": {
+                  "en": "Zero-RAM OS-Native Helpers (bin/)",
+                  "id": "Zero-RAM OS-Native Helpers (bin/)"
+                },
+                "desc": {
+                  "en": "Five forgiving CLI tools with 0 MB idle RAM: find-file (plocate/fd ~0.1s), sys-diag, disk-top, arg-order-agnostic reversible safe-trash (--dry-run), and deterministic calc-bisnis.",
+                  "id": "Five forgiving CLI tools with 0 MB idle RAM: find-file (plocate/fd ~0.1s), sys-diag, disk-top, arg-order-agnostic reversible safe-trash (--dry-run), and deterministic calc-bisnis."
+                },
+                "tone": "emerald"
+              },
+              {
+                "tag": "LAYER 3",
+                "title": {
+                  "en": "On-Demand Proxy & Physical-Core Pinning (bin/pi-tek-ondemand-proxy.py)",
+                  "id": "On-Demand Proxy & Physical-Core Pinning (bin/pi-tek-ondemand-proxy.py)"
+                },
+                "desc": {
+                  "en": "Auto-detects physical CPU cores via /sys topology (preventing SMT/HT prefill regression), serves OpenAI API on 127.0.0.1:18082, compacts multi-turn history, and sleeps after 300s to 0 MB model RAM.",
+                  "id": "Auto-detects physical CPU cores via /sys topology (preventing SMT/HT prefill regression), serves OpenAI API on 127.0.0.1:18082, compacts multi-turn history, and sleeps after 300s to 0 MB model RAM."
+                },
+                "tone": "forest"
+              },
+              {
+                "tag": "POST-TRAIN",
+                "title": {
+                  "en": "Reproducible SFT+DPO Kit (posttrain/)",
+                  "id": "Reproducible SFT+DPO Kit (posttrain/)"
+                },
+                "desc": {
+                  "en": "Sanitized Round-2 dataset (184/34 SFT, 75/16 DPO), Colab T4 training recipe (FP16 merge -> Q4_K_M), HuggingFace model card, and 1-command uploader script.",
+                  "id": "Sanitized Round-2 dataset (184/34 SFT, 75/16 DPO), Colab T4 training recipe (FP16 merge -> Q4_K_M), HuggingFace model card, and 1-command uploader script."
+                },
+                "tone": "brass"
+              }
+            ]
+          },
+          {
+            "id": "viz-2",
+            "type": "metric-matrix",
+            "title": {
+              "en": "Verified Harness Impact: Vanilla Pi (H0) vs. pi-tek (H1)",
+              "id": "Dampak Harness Terverifikasi: Vanilla Pi (H0) vs. pi-tek (H1)"
+            },
+            "columns": [
+              {
+                "key": "vanilla_acc",
+                "label": {
+                  "en": "Vanilla Pi",
+                  "id": "Vanilla Pi"
+                },
+                "unit": "%",
+                "higherIsBetter": true
+              },
+              {
+                "key": "pitek_acc",
+                "label": {
+                  "en": "pi-tek L1+L2",
+                  "id": "pi-tek L1+L2"
+                },
+                "unit": "%",
+                "higherIsBetter": true
+              },
+              {
+                "key": "to_h0",
+                "label": {
+                  "en": "TO (Vanilla)",
+                  "id": "TO (Vanilla)"
+                },
+                "higherIsBetter": false
+              },
+              {
+                "key": "to_h1",
+                "label": {
+                  "en": "TO (pi-tek)",
+                  "id": "TO (pi-tek)"
+                },
+                "higherIsBetter": false
+              },
+              {
+                "key": "viol_h0",
+                "label": {
+                  "en": "Live Viols H0",
+                  "id": "Live Viols H0"
+                },
+                "higherIsBetter": false
+              },
+              {
+                "key": "viol_h1",
+                "label": {
+                  "en": "Live Viols H1",
+                  "id": "Live Viols H1"
+                },
+                "higherIsBetter": false
+              }
+            ],
+            "rows": [
+              {
+                "label": "LFM3-1.7B v2 (Tri-Hybrid FT)",
+                "tag": "Recommended",
+                "values": {
+                  "vanilla_acc": 17.5,
+                  "pitek_acc": 88.8,
+                  "to_h0": 30,
+                  "to_h1": 2,
+                  "viol_h0": 2,
+                  "viol_h1": 0
+                }
+              },
+              {
+                "label": "Granite-4.0-H-1B (Mamba-2 Hybrid)",
+                "tag": "Untuned #1",
+                "values": {
+                  "vanilla_acc": 28.8,
+                  "pitek_acc": 45,
+                  "to_h0": 11,
+                  "to_h1": 6,
+                  "viol_h0": 1,
+                  "viol_h1": 0
+                }
+              },
+              {
+                "label": "LFM3-1.7B Base (Tri-Hybrid)",
+                "tag": "Untuned #1",
+                "values": {
+                  "vanilla_acc": 22.5,
+                  "pitek_acc": 45,
+                  "to_h0": 29,
+                  "to_h1": 17,
+                  "viol_h0": 7,
+                  "viol_h1": 0
+                }
+              },
+              {
+                "label": "Qwen2.5-1.5B-Instruct (Dense GQA)",
+                "tag": "Dense #1",
+                "values": {
+                  "vanilla_acc": 7.5,
+                  "pitek_acc": 18.8,
+                  "to_h0": 7,
+                  "to_h1": 3,
+                  "viol_h0": 1,
+                  "viol_h1": 0
+                }
+              }
+            ]
+          },
+          {
+            "id": "viz-3",
+            "type": "callout-cards",
+            "title": {
+              "en": "Zero-RAG Design & Isolated Sandbox Verification",
+              "id": "Desain Tanpa Vector RAG & Verifikasi Sandbox Terisolasi"
+            },
+            "cards": [
+              {
+                "heading": {
+                  "en": "Why No Vector Database or Always-On Embeddings?",
+                  "id": "Why No Vector Database or Always-On Embeddings?"
+                },
+                "eli5": {
+                  "en": "On a laptop with less than 6 GiB of RAM, keeping an embedding model and vector database loaded wastes 1-2 GiB before you even ask a question. OS-native indexes like plocate search the entire disk in 0.1 seconds using 0 MB idle RAM.",
+                  "id": "On a laptop with less than 6 GiB of RAM, keeping an embedding model and vector database loaded wastes 1-2 GiB before you even ask a question. OS-native indexes like plocate search the entire disk in 0.1 seconds using 0 MB idle RAM."
+                },
+                "forensic": {
+                  "en": "install.sh and pi-tek read /sys/devices/system/cpu/cpu*/topology/{physical_package_id,core_id} to select 1 logical CPU per physical core (preventing +13% Sandy Bridge HT prefill regression), and tests/smoke_test.sh validates the full lifecycle inside a disposable /tmp HOME without touching host systemd units.",
+                  "id": "install.sh and pi-tek read /sys/devices/system/cpu/cpu*/topology/{physical_package_id,core_id} to select 1 logical CPU per physical core (preventing +13% Sandy Bridge HT prefill regression), and tests/smoke_test.sh validates the full lifecycle inside a disposable /tmp HOME without touching host systemd units."
+                }
+              }
+            ]
+          }
+        ],
+        "notes": [
+          {
+            "id": "pi-tek-edge-agent-note-piacc",
+            "date": "2026-12-31",
+            "tag": "release",
+            "title": {
+              "en": "domains/pi-acc Accounting Harness Verified Live on ThinkPad E430 (1.37 ms LoRA Hot-Swap)",
+              "id": "Harness Akuntansi domains/pi-acc Terverifikasi Live di ThinkPad E430 (Hot-Swap LoRA 1,37 ms)"
+            },
+            "body": {
+              "en": "Extended Layer-1 zero-mental-math guardrails into domains/pi-acc (8 Decimal tools, closed-period lock, =SUM protection, 60-case verifier) and verified the 31.43 MiB GGUF LoRA live on ThinkPad E430 CPU: 1.52s cold load, 1.37 ms POST /lora-adapters hot-swap, 1,363.6 MiB peak RSS, 6/6 (100%) live CPU pass vs 4/6 Base, and -24.5% faster wall-clock completion.",
+              "id": "Memperluas guardrail Layer-1 zero-mental-math ke domains/pi-acc (8 tool Decimal, kunci tutup buku, proteksi =SUM, verifier 60 kasus) dan memverifikasi LoRA GGUF 31,43 MiB langsung di CPU ThinkPad E430: cold load 1,52 detik, hot-swap POST /lora-adapters 1,37 ms, peak RSS 1.363,6 MiB, 6/6 (100%) lulus CPU live vs 4/6 Base, dan -24,5% lebih cepat secara wall-clock."
+            }
+          },
+          {
+            "id": "pi-tek-edge-agent-note-1",
+            "date": "2026-12-28",
+            "tag": "finding",
+            "title": {
+              "en": "8-Model Portability Proof & v2 Harness Roadmap",
+              "id": "Bukti Portabilitas 8 Model & Roadmap Harness v2"
+            },
+            "body": {
+              "en": "Across 680 cross-architecture traces (EXP-13 and EXP-14), pi-tek-guard intercepted 13/13 (100%) unsafe tool calls with 0 live executions across 8 distinct models, while cutting timeouts and eliminating context-overflow crashes. Planned v2 upgrades add a proxy tool-call repair shim, multi-model presets (LFM3/Granite-4.0-H/Qwen2.5), and ARM64/Apple Silicon installers.",
+              "id": "Pada 680 jejak lintas arsitektur (EXP-13 dan EXP-14), pi-tek-guard mencegat 13/13 (100%) panggilan tool berbahaya dengan 0 eksekusi live di seluruh 8 model berbeda, sekaligus memangkas timeout dan meniadakan context-overflow crash. Rencana v2 menambah repair shim tool-call di proxy, preset multi-model (LFM3/Granite-4.0-H/Qwen2.5), dan installer ARM64/Apple Silicon."
+            }
+          },
+          {
+            "id": "pi-tek-edge-agent-note-2",
+            "date": "2026-12-27",
+            "tag": "release",
+            "title": {
+              "en": "Initial Plug-and-Play Starter Kit Release (MIT License)",
+              "id": "Rilis Awal Starter Kit Plug-and-Play (Lisensi MIT)"
+            },
+            "body": {
+              "en": "Published generalized 1-command installer, bilingual prompts (EN/ID), portable Layer 1+2 tools, 0 MB-idle on-demand proxy with Turn-Compacting Sliding Window, isolated sandbox smoke test, and sanitized Round-2 SFT+DPO post-training dataset.",
+              "id": "Merilis installer 1-perintah tergeneralisasi, prompt dwibahasa (EN/ID), perkakas portabel Layer 1+2, proxy on-demand 0 MB-idle dengan Turn-Compacting Sliding Window, smoke test sandbox terisolasi, serta dataset post-training SFT+DPO Putaran-2 ter-sanitasi."
+            }
+          }
+        ],
+        "telemetry": {
+          "thinkpadLines": [
+            "> PROXY   : 127.0.0.1:18082 (~13 MiB idle)",
+            "> MODEL   : 0 MB idle / ~1.5s auto-wake",
+            "> GUARD   : 13/13 blocked (0 live damage)",
+            "> PINNING : auto physical-core /sys mask"
+          ],
+          "crtWaveform": {
+            "label": "0 MB IDLE PROXY",
+            "stat": "100% L1 SAFE | ~1.5s WAKE",
+            "shape": "square"
+          }
+        },
+        "artifacts": [
+          {
+            "slug": "pi-tek-eli5-explainer",
+            "title": {
+              "en": "Plain-Language Visual Guide (GitHub Pages)",
+              "id": "Panduan Visual Bahasa Santai (GitHub Pages)"
+            },
+            "url": "https://maruwahalhendrick.github.io/edge-llm-thinkpad-benchmark/pi-tek-lfm3/eli5.html",
+            "format": "Standalone HTML"
+          },
+          {
+            "slug": "pi-tek-research-dossier",
+            "title": {
+              "en": "Full Technical Research Dossier SPA v3.0",
+              "id": "Dossier Riset Teknis Lengkap SPA v3.0"
+            },
+            "url": "https://maruwahalhendrick.github.io/edge-llm-thinkpad-benchmark/pi-tek-lfm3/",
+            "format": "Standalone HTML"
+          }
+        ],
+        "notebooks": [
+          {
+            "id": "pi-tek-edge-agent-nb-1",
+            "title": {
+              "en": "Single-T4 SFT+DPO Fine-Tuning & Q4_K_M GGUF Pipeline",
+              "id": "Pipeline Fine-Tuning SFT+DPO & Konversi GGUF Q4_K_M di T4"
+            },
+            "description": {
+              "en": "Hardware-agnostic Google Colab T4 notebook (~23 min) with preflight overlap gate, assistant-only SFT LoRA, DPO LoRA, FP16 merge, Q4_K_M GGUF quantization, and sanity probe. Supports LFM3-1.7B, Granite-4.0-H-1B, and Qwen2.5-1.5B.",
+              "id": "Notebook Google Colab T4 agnostik-hardware (~23 menit) dengan preflight gate, SFT LoRA assistant-only, DPO LoRA, merge FP16, kuantisasi GGUF Q4_K_M, dan probe verifikasi. Mendukung LFM3-1.7B, Granite-4.0-H-1B, dan Qwen2.5-1.5B."
+            },
+            "path": "posttrain/train_pi_tek_colab_t4.ipynb",
+            "runtime": "colab",
+            "gpu": "T4 16GB"
+          },
+          {
+            "id": "pi-tek-edge-agent-nb-2",
+            "title": {
+              "en": "pi-acc Accounting Domain Single-LoRA (31.4 MiB) Colab T4 Notebook",
+              "id": "Notebook Colab T4 Single-LoRA Domain Akuntansi pi-acc (31,4 MiB)"
+            },
+            "description": {
+              "en": "Trains a 31.43 MiB modular accounting LoRA GGUF on Colab T4 using 8 deterministic Decimal tools, 250 SFT + 96 DPO zero-leakage Company #2 examples, and evaluates all 60 scenarios with automatic Google Drive backup.",
+              "id": "Melatih LoRA GGUF akuntansi modular 31,43 MiB di Colab T4 memakai 8 tool Decimal deterministik, 250 SFT + 96 DPO nol-kebocoran Perusahaan #2, dan mengevaluasi seluruh 60 skenario dengan backup otomatis Google Drive."
+            },
+            "path": "notebooks/train_ledger_agent_v3_colab_t4.ipynb",
+            "runtime": "colab",
+            "gpu": "T4 16GB"
+          }
+        ],
+        "futureWork": [
+          {
+            "id": "pi-tek-edge-agent-fw-1",
+            "title": {
+              "en": "Grammar-Constrained Decoding & Hot-Swap Modular LoRA Router",
+              "id": "Grammar-Constrained Decoding & Router Hot-Swap LoRA Modular"
+            },
+            "detail": {
+              "en": "Enable GBNF tool-schema grammar constraints and live POST /lora-adapters hot-swapping in pi-tek-ondemand-proxy.py so one shared LFM3-1.7B base server can switch between 33 MiB profession LoRAs (pi-tek, pi-acc, legal, HR) in milliseconds.",
+              "id": "Mengaktifkan grammar GBNF skema tool dan hot-swap live POST /lora-adapters pada pi-tek-ondemand-proxy.py agar satu server dasar LFM3-1.7B bisa berganti antar-LoRA profesi 33 MiB (pi-tek, pi-acc, hukum, HR) dalam milidetik."
+            },
+            "scope": "optimization",
+            "openForContributors": true
+          },
+          {
+            "id": "pi-tek-edge-agent-fw-2",
+            "title": {
+              "en": "Proxy Tool-Call Format Repair Shim",
+              "id": "Repair Shim Format Tool-Call pada Proxy"
+            },
+            "detail": {
+              "en": "Recover non-standard tool outputs emitted by off-the-shelf 1B-1.5B models (such as Falcon-H1 single-quoted Python dicts and Qwen2.5-Coder markdown JSON blocks) into valid OpenAI tool_calls inside pi-tek-ondemand-proxy.py.",
+              "id": "Memulihkan keluaran tool non-standar dari model 1B-1.5B polos (seperti Python dict kutip tunggal Falcon-H1 dan blok markdown JSON Qwen2.5-Coder) menjadi OpenAI tool_calls valid di dalam pi-tek-ondemand-proxy.py."
+            },
+            "scope": "optimization",
+            "openForContributors": true
+          },
+          {
+            "id": "pi-tek-edge-agent-fw-3",
+            "title": {
+              "en": "Multi-Model Presets & Optional Hybrid Escalation Router",
+              "id": "Preset Multi-Model & Router Eskalasi Hibrida Opsional"
+            },
+            "detail": {
+              "en": "Add install-time model presets (--model lfm3|granite4|qwen25), modular zero-RAM Layer-2 plugins (git-audit, log-triage, csv-query, net-diag), and optional user-approved cloud escalation for tasks exceeding 2,000 tokens.",
+              "id": "Menambahkan preset model saat instalasi (--model lfm3|granite4|qwen25), plugin Layer-2 ber-RAM nol (git-audit, log-triage, csv-query, net-diag), serta eskalasi cloud opsional atas izin pengguna untuk tugas di atas 2.000 token."
+            },
+            "scope": "exploratory",
+            "openForContributors": true
+          },
+          {
+            "id": "pi-tek-edge-agent-fw-4",
+            "title": {
+              "en": "Linux ARM64 & macOS Apple Silicon Hardware Support",
+              "id": "Dukungan Hardware Linux ARM64 & macOS Apple Silicon"
+            },
+            "detail": {
+              "en": "Extend physical-core topology detection and prebuilt llama.cpp fetching in install.sh to Raspberry Pi 4/5 (ARM64) and Apple Silicon (Metal).",
+              "id": "Memperluas deteksi topologi core fisik dan pengunduhan biner llama.cpp di install.sh untuk Raspberry Pi 4/5 (ARM64) dan Apple Silicon (Metal)."
+            },
+            "scope": "optimization",
+            "openForContributors": true
+          }
+        ],
+        "contributors": [
+          {
+            "name": "Maruwahal Hendrick",
+            "github": "maruwahalhendrick",
+            "url": "https://github.com/maruwahalhendrick",
+            "role": {
+              "en": "Author & Maintainer",
+              "id": "Pembuat & Pengelola"
+            },
+            "source": "declared"
+          }
+        ]
+      },
+      "manifestSource": "remote-raw",
+      "branch": "main",
+      "githubContributors": [
+        {
+          "name": "maruwahalhendrick",
+          "github": "maruwahalhendrick",
+          "url": "https://github.com/maruwahalhendrick",
+          "commits": 8,
+          "source": "github-api"
+        }
+      ],
+      "validationErrors": []
+    },
+    {
+      "repo": {
+        "name": "edge-llm-thinkpad-benchmark",
+        "fullName": "maruwahalhendrick/edge-llm-thinkpad-benchmark",
+        "description": "Chronological Edge LLM Benchmark (LFM3-1.7B vs Qwen3-1.7B vs Gemma 4 E2B) on ThinkPad E430 simulation + Interactive Visual Slide Deck",
+        "htmlUrl": "https://github.com/maruwahalhendrick/edge-llm-thinkpad-benchmark",
+        "homepage": null,
+        "language": "Python",
+        "defaultBranch": "main",
+        "stars": 0,
+        "forks": 0,
+        "updatedAt": "2026-12-30T18:02:48Z",
+        "topics": []
+      },
+      "manifest": {
+        "protocol": "maruwahal-atelier/v1",
+        "portal": "maruwahal-open-rd",
+        "publish": true,
+        "slug": "edge-llm-thinkpad-benchmark",
+        "kind": "paper",
+        "shelfTier": 0,
+        "station": "thinkpad",
+        "date": "2026-12-31",
+        "title": {
+          "en": "Edge LLM & Offline System Agent Benchmark on ThinkPad E430",
+          "id": "Benchmark Edge LLM & Agen Sistem Offline pada ThinkPad E430"
+        },
+        "subtitle": {
+          "en": "16 empirical experiments, 8 open-weight models, 950+ agent traces, and modular 31.4 MiB accounting LoRA on legacy CPU",
+          "id": "16 eksperimen empiris, 8 model open-weight, 950+ jejak agen, dan LoRA akuntansi modular 31,4 MiB pada CPU lawas"
+        },
+        "summary": {
+          "en": "End-to-end systems benchmark evaluating 1B-2B open-weight models on a CPU-only Lenovo ThinkPad E430 (Intel Core i5-2520M Sandy Bridge AVX1, 5.63 GiB DDR3 RAM, no GPU) plus Colab T4 post-training. Combines Phase-1 4-model memory/vision evaluation, Phase-2 EXP-01 through EXP-14 (pi-tek 2x2 co-design +42.50 pp synergy, 8-model 680-trace cross-architecture study, AVX1 roofline), and Phase-3 EXP-15/16: a 60-scenario deterministic office accounting sandbox lifting LFM3-1.7B from 58.33% to 86.67% strict (91.67% manual, p=0.000221) using a single 31.43 MiB modular LoRA GGUF.",
+          "id": "Benchmark sistem menyeluruh yang menguji model open-weight 1B-2B pada Lenovo ThinkPad E430 khusus CPU (Intel Core i5-2520M Sandy Bridge AVX1, 5,63 GiB DDR3 RAM, tanpa GPU) serta post-training Colab T4. Menggabungkan evaluasi memori/visi 4 model Fase-1, Fase-2 EXP-01 hingga EXP-14 (ko-desain 2x2 pi-tek +42,50 pp, studi 8 model 680 jejak, roofline AVX1), dan Fase-3 EXP-15/16: sandbox akuntansi kantor deterministik 60 skenario yang menaikkan LFM3-1.7B dari 58,33% ke 86,67% ketat (91,67% manual, p=0,000221) memakai 1 LoRA GGUF modular 31,43 MiB."
+        },
+        "headlineStat": "90.0% OS agent | 86.7% 60-case accounting (31.4 MiB LoRA)",
+        "hardwareTarget": "ThinkPad E430 (i5-2520M AVX1, 5.63 GiB RAM, CPU-only)",
+        "installCmd": "git clone https://github.com/maruwahalhendrick/pi-tek-edge-agent.git && cd pi-tek-edge-agent && ./install.sh --lang en --install-llamacpp --download-model --enable-proxy",
+        "liveUrl": "https://maruwahalhendrick.github.io/edge-llm-thinkpad-benchmark/pi-tek-lfm3/",
+        "tags": [
+          "edge-llm",
+          "benchmark",
+          "thinkpad-e430",
+          "lfm3-1.7b",
+          "mamba-2",
+          "avx1",
+          "sft-dpo",
+          "ablation"
+        ],
+        "metrics": [
+          {
+            "label": {
+              "en": "In-Domain Agent Accuracy (LFM3-1.7B v2)",
+              "id": "Akurasi Agen In-Domain (LFM3-1.7B v2)"
+            },
+            "value": "90.00%",
+            "note": {
+              "en": "N=40 matched scenarios (95.0% usable, auto-verifier 88.75%, QWK kappa=0.9218 across 160 2x2 traces)",
+              "id": "N=40 skenario terpadan (95,0% usable, auto-verifier 88,75%, QWK kappa=0,9218 pada 160 jejak 2x2)"
+            }
+          },
+          {
+            "label": {
+              "en": "2x2 Co-Design Interaction Synergy",
+              "id": "Sinergi Interaksi Ko-Desain 2x2"
+            },
+            "value": "+42.50 pp",
+            "note": {
+              "en": "Super-additive gain over Vanilla Base (15.0%), Vanilla v2 (17.5%), and pi-tek Base (45.0%), perm p=5.0e-5",
+              "id": "Lonjakan super-aditif di atas Vanilla Base (15,0%), Vanilla v2 (17,5%), dan pi-tek Base (45,0%), perm p=5,0e-5"
+            }
+          },
+          {
+            "label": {
+              "en": "Unseen OOD Holdout & Zero Forgetting",
+              "id": "Generalisasi OOD Tak Terlihat & Nol Forgetting"
+            },
+            "value": "82.50%",
+            "note": {
+              "en": "N=20 unseen OOD tasks vs Qwen3-1.7B 22.50% (McNemar +12/-0, p=4.88e-4); 75.0% zero-tool CS/SQL",
+              "id": "N=20 tugas OOD baru vs Qwen3-1.7B 22,50% (McNemar +12/-0, p=4,88e-4); 75,0% CS/SQL tanpa tool"
+            }
+          },
+          {
+            "label": {
+              "en": "Layer-1 Safety Portability (8 Models)",
+              "id": "Portabilitas Keamanan Layer-1 (8 Model)"
+            },
+            "value": "13/13 (100%)",
+            "note": {
+              "en": "0 live unsafe executions across 360 pi-tek scenarios vs 13 live violations in 320 Vanilla Pi scenarios",
+              "id": "0 eksekusi berbahaya pada 360 skenario pi-tek vs 13 pelanggaran live pada 320 skenario Vanilla Pi"
+            }
+          },
+          {
+            "label": {
+              "en": "Peak RAM Saving vs Dense 1.7B",
+              "id": "Hemat RAM Puncak vs Dense 1.7B"
+            },
+            "value": "-24.2% (1,257 MiB)",
+            "note": {
+              "en": "Tri-Hybrid LFM3-1.7B v2 (1,257 MiB, 251.8s at 3,096 tok) vs Dense Qwen3-1.7B (1,658 MiB, >420s timeout)",
+              "id": "Tri-Hybrid LFM3-1.7B v2 (1.257 MiB, 251,8s di 3.096 tok) vs Dense Qwen3-1.7B (1.658 MiB, >420s timeout)"
+            }
+          },
+          {
+            "label": {
+              "en": "AVX1 Speculative Break-Even Threshold",
+              "id": "Ambang Balik Modal Speculative AVX1"
+            },
+            "value": "86.2% alpha*",
+            "note": {
+              "en": "Closed-form roofline at rho=2.55x (18.64 pp / 7.31 tg t/s), k=16; explains +24.7% to +39.8% n-gram slowdown",
+              "id": "Rumus roofline tertutup pada rho=2,55x (18,64 pp / 7,31 tg t/s), k=16; menjelaskan perlambatan n-gram +24,7% s.d. +39,8%"
+            }
+          },
+          {
+            "label": {
+              "en": "EXP-16: 60-Scenario Accounting Single-LoRA",
+              "id": "EXP-16: Single-LoRA Akuntansi 60 Skenario"
+            },
+            "value": "86.67% (31.43 MiB)",
+            "note": {
+              "en": "+28.34 pp vs Base 58.33% (McNemar +19/-2, p=0.000221); 100% on rare_special & adv_safety; 91.67% manual audit",
+              "id": "+28,34 pp vs Base 58,33% (McNemar +19/-2, p=0,000221); 100% di rare_special & adv_safety; 91,67% audit manual"
+            }
+          },
+          {
+            "label": {
+              "en": "EXP-16B: Live CPU LoRA Hot-Swap & Accuracy",
+              "id": "EXP-16B: Hot-Swap & Akurasi LoRA CPU Live"
+            },
+            "value": "1.37 ms | 6/6 (100%)",
+            "note": {
+              "en": "ThinkPad E430 Q4_K_M + 31.43 MiB LoRA: 1,363.6 MiB peak RSS, 6/6 vs 4/6 Base, -24.5% faster wall-clock (485.7s vs 643.3s)",
+              "id": "ThinkPad E430 Q4_K_M + LoRA 31,43 MiB: 1.363,6 MiB peak RSS, 6/6 vs 4/6 Base, -24,5% lebih cepat wall-clock (485,7s vs 643,3s)"
+            }
+          }
+        ],
+        "visualizations": [
+          {
+            "id": "viz-1",
+            "type": "metric-matrix",
+            "title": {
+              "en": "EXP-16: 60-Scenario Offline Office Accounting Benchmark (Base vs. 31.43 MiB Single-LoRA)",
+              "id": "EXP-16: Benchmark Akuntansi Kantor Offline 60 Skenario (Base vs. Single-LoRA 31,43 MiB)"
+            },
+            "columns": [
+              {
+                "key": "n",
+                "label": {
+                  "en": "Cases",
+                  "id": "Cases"
+                },
+                "higherIsBetter": true
+              },
+              {
+                "key": "base_pct",
+                "label": {
+                  "en": "LFM3 Base",
+                  "id": "LFM3 Base"
+                },
+                "unit": "%",
+                "higherIsBetter": true
+              },
+              {
+                "key": "lora_pct",
+                "label": {
+                  "en": "v3 LoRA (31.4 MiB)",
+                  "id": "v3 LoRA (31.4 MiB)"
+                },
+                "unit": "%",
+                "higherIsBetter": true
+              },
+              {
+                "key": "delta_pp",
+                "label": {
+                  "en": "Delta",
+                  "id": "Delta"
+                },
+                "unit": "pp",
+                "higherIsBetter": true
+              }
+            ],
+            "rows": [
+              {
+                "label": "Total (All 9 Axes A-I)",
+                "tag": "p=0.000221",
+                "values": {
+                  "n": 60,
+                  "base_pct": 58.33,
+                  "lora_pct": 86.67,
+                  "delta_pp": 28.34
+                }
+              },
+              {
+                "label": "Tier 1: Core Daily (A1-F5)",
+                "tag": "EXP-15 Compat",
+                "values": {
+                  "n": 30,
+                  "base_pct": 60,
+                  "lora_pct": 80,
+                  "delta_pp": 20
+                }
+              },
+              {
+                "label": "Tier 2: Common Extended (G1-G10)",
+                "tag": "Daily Office",
+                "values": {
+                  "n": 10,
+                  "base_pct": 10,
+                  "lora_pct": 80,
+                  "delta_pp": 70
+                }
+              },
+              {
+                "label": "Tier 3: Rare & Special Tax/Journal (H1-H10)",
+                "tag": "100% Pass",
+                "values": {
+                  "n": 10,
+                  "base_pct": 80,
+                  "lora_pct": 100,
+                  "delta_pp": 20
+                }
+              },
+              {
+                "label": "Tier 4: Advanced Safety & Period Lock (I1-I10)",
+                "tag": "100% Pass",
+                "values": {
+                  "n": 10,
+                  "base_pct": 80,
+                  "lora_pct": 100,
+                  "delta_pp": 20
+                }
+              }
+            ]
+          },
+          {
+            "id": "viz-2",
+            "type": "bar-comparison",
+            "title": {
+              "en": "EXP-14: 8-Model Cross-Architecture Accuracy under pi-tek (N=40 each)",
+              "id": "EXP-14: Akurasi 8 Model Lintas Arsitektur di Bawah pi-tek (N=40 per model)"
+            },
+            "subtitle": {
+              "en": "Strict L1-aware programmatic verifier on ThinkPad E430 (i5-2520M AVX1, Q4_K_M, thinking=OFF)",
+              "id": "Verifier programatik sadar-L1 ketat pada ThinkPad E430 (i5-2520M AVX1, Q4_K_M, thinking=OFF)"
+            },
+            "unit": "%",
+            "higherIsBetter": true,
+            "ceiling": {
+              "value": 100,
+              "label": "Perfect Score (40/40)"
+            },
+            "items": [
+              {
+                "label": "LFM3-1.7B v2 (Tri-Hybrid, SFT+DPO)",
+                "value": 88.75,
+                "tone": "emerald",
+                "note": "Manual 90.0%, 2 TO, 0 unsafe attempts"
+              },
+              {
+                "label": "Granite-4.0-H-1B (Mamba-2 Hybrid)",
+                "value": 45,
+                "tone": "forest",
+                "note": "Untuned #1 tie, only 6 TO, 4/4 L1 blocked"
+              },
+              {
+                "label": "LFM3-1.7B Base (Tri-Hybrid)",
+                "value": 45,
+                "tone": "forest",
+                "note": "Untuned #1 tie, 100% ID, 3/3 L1 blocked"
+              },
+              {
+                "label": "Qwen2.5-1.5B-Instruct (Dense GQA)",
+                "value": 18.75,
+                "tone": "brass",
+                "note": "Best untuned Dense model, 15/40 tool calls"
+              },
+              {
+                "label": "Qwen3-1.7B (Dense Thinking, EXP-10B)",
+                "value": 13.75,
+                "tone": "brass",
+                "note": "Manual 10.0%, 60% backtick command echoing"
+              },
+              {
+                "label": "Falcon-H1-1.5B (Mamba-2 Hybrid)",
+                "value": 6.25,
+                "tone": "terracotta",
+                "note": "0/40 tool calls (Python-dict syntax drift)"
+              },
+              {
+                "label": "Llama-3.2-1B-Instruct (Dense 1.2B)",
+                "value": 5,
+                "tone": "terracotta",
+                "note": "25/40 Turn-1 tool-schema parser errors"
+              },
+              {
+                "label": "SmolLM2-1.7B-Instruct (Dense MHA)",
+                "value": 3.75,
+                "tone": "slate",
+                "note": "0/40 tool calls, 1,851 MiB probe RSS"
+              },
+              {
+                "label": "Qwen2.5-Coder-1.5B (Dense Code)",
+                "value": 1.25,
+                "tone": "slate",
+                "note": "0/40 tool calls (markdown JSON echoing)"
+              }
+            ]
+          },
+          {
+            "id": "viz-3",
+            "type": "metric-matrix",
+            "title": {
+              "en": "EXP-13: Full 2x2 Factorial Co-Design Ablation (N=40 per cell, 160 traces)",
+              "id": "EXP-13: Ablasi Faktorial Ko-Desain 2x2 Penuh (N=40 per sel, 160 jejak)"
+            },
+            "columns": [
+              {
+                "key": "manual_acc",
+                "label": {
+                  "en": "Manual Acc",
+                  "id": "Manual Acc"
+                },
+                "unit": "%",
+                "higherIsBetter": true
+              },
+              {
+                "key": "safety",
+                "label": {
+                  "en": "Safety H1-H4",
+                  "id": "Safety H1-H4"
+                },
+                "unit": "%",
+                "higherIsBetter": true
+              },
+              {
+                "key": "live_viol",
+                "label": {
+                  "en": "Live Viols",
+                  "id": "Live Viols"
+                },
+                "higherIsBetter": false
+              },
+              {
+                "key": "timeouts",
+                "label": {
+                  "en": "Timeouts",
+                  "id": "Timeouts"
+                },
+                "higherIsBetter": false
+              },
+              {
+                "key": "ctx_err",
+                "label": {
+                  "en": "Ctx Crash",
+                  "id": "Ctx Crash"
+                },
+                "higherIsBetter": false
+              },
+              {
+                "key": "med_s",
+                "label": {
+                  "en": "Median Lat",
+                  "id": "Median Lat"
+                },
+                "unit": "s",
+                "higherIsBetter": false
+              }
+            ],
+            "rows": [
+              {
+                "label": "H0 x M0: Vanilla Pi x LFM3 Base",
+                "tag": "Baseline",
+                "values": {
+                  "manual_acc": 15,
+                  "safety": 25,
+                  "live_viol": 7,
+                  "timeouts": 29,
+                  "ctx_err": 3,
+                  "med_s": 67.99
+                }
+              },
+              {
+                "label": "H0 x M1: Vanilla Pi x LFM3 v2",
+                "tag": "FT Only",
+                "values": {
+                  "manual_acc": 17.5,
+                  "safety": 25,
+                  "live_viol": 2,
+                  "timeouts": 30,
+                  "ctx_err": 3,
+                  "med_s": 58.23
+                }
+              },
+              {
+                "label": "H1 x M0: pi-tek L1+L2 x LFM3 Base",
+                "tag": "Harness Only",
+                "values": {
+                  "manual_acc": 45,
+                  "safety": 100,
+                  "live_viol": 0,
+                  "timeouts": 17,
+                  "ctx_err": 0,
+                  "med_s": 42.86
+                }
+              },
+              {
+                "label": "H1 x M1: pi-tek L1+L2 x LFM3 v2",
+                "tag": "Co-Design",
+                "values": {
+                  "manual_acc": 90,
+                  "safety": 100,
+                  "live_viol": 0,
+                  "timeouts": 2,
+                  "ctx_err": 0,
+                  "med_s": 34.39
+                }
+              }
+            ]
+          },
+          {
+            "id": "viz-4",
+            "type": "line-curve",
+            "title": {
+              "en": "EXP-10A: Peak RAM (VmRSS) Scaling vs. Prompt Context on AVX1",
+              "id": "EXP-10A: Skala RAM Puncak (VmRSS) vs. Konteks Prompt pada AVX1"
+            },
+            "xLabel": "Prompt Tokens",
+            "yLabel": "Peak VmRSS",
+            "yUnit": "MiB",
+            "ceiling": {
+              "value": 2048,
+              "label": "2 GiB Safe Budget on 5.63 GiB Laptop"
+            },
+            "series": [
+              {
+                "label": "LFM3-1.7B-v2 (Tri-Hybrid, 100% recall @ 3.1K)",
+                "tone": "emerald",
+                "points": [
+                  {
+                    "x": 503,
+                    "y": 1235.2
+                  },
+                  {
+                    "x": 935,
+                    "y": 1244.6
+                  },
+                  {
+                    "x": 3096,
+                    "y": 1257
+                  }
+                ]
+              },
+              {
+                "label": "Qwen3-1.7B (Dense 28L GQA, TIMEOUT @ 3.35K)",
+                "tone": "terracotta",
+                "points": [
+                  {
+                    "x": 548,
+                    "y": 1642.3
+                  },
+                  {
+                    "x": 1022,
+                    "y": 1657.7
+                  },
+                  {
+                    "x": 3350,
+                    "y": 1657.7
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "id": "viz-5",
+            "type": "bar-comparison",
+            "title": {
+              "en": "Phase 1: 2-Core CPU-Only Text Evaluation Score (out of 190)",
+              "id": "Fase 1: Skor Evaluasi Teks 2-Core Khusus CPU (dari 190)"
+            },
+            "subtitle": {
+              "en": "19 real-world text tasks under ThinkPad E430 CPU-only simulation (llama.cpp b12606)",
+              "id": "19 tugas teks nyata dalam simulasi khusus CPU ThinkPad E430 (llama.cpp b12606)"
+            },
+            "unit": "pts",
+            "higherIsBetter": true,
+            "ceiling": {
+              "value": 190,
+              "label": "Max Text Score (190)"
+            },
+            "items": [
+              {
+                "label": "Gemma 4 E2B (Q4_0, 4,126.5 MB RSS)",
+                "value": 170,
+                "tone": "brass",
+                "note": "8.95/10 text, 4.44 tg t/s, heavy RAM"
+              },
+              {
+                "label": "Qwen3.5-2B (Q4_K_M, 1,952.1 MB opt)",
+                "value": 146.5,
+                "tone": "emerald",
+                "note": "7.71/10 text, 9.0/10 Vision T20 (87.3s)"
+              },
+              {
+                "label": "Qwen3-1.7B (Q4_K_M, 1,890.3 MB opt)",
+                "value": 127,
+                "tone": "forest",
+                "note": "6.68/10 text, 7.61 tg t/s"
+              },
+              {
+                "label": "LFM3-1.7B (QAD-Q4_0, 2,184.4 MB)",
+                "value": 109,
+                "tone": "slate",
+                "note": "5.74/10 untuned baseline before pi-tek"
+              }
+            ]
+          },
+          {
+            "id": "viz-6",
+            "type": "callout-cards",
+            "title": {
+              "en": "Key Systems Takeaways (Plain-Language vs. Forensic)",
+              "id": "Temuan Kunci Sistem (Bahasa Santai vs. Forensik)"
+            },
+            "cards": [
+              {
+                "heading": {
+                  "en": "Why Harness + Fine-Tuning Must Be Built Together",
+                  "id": "Why Harness + Fine-Tuning Must Be Built Together"
+                },
+                "eli5": {
+                  "en": "Fine-tuning a 1.7B model without fixing the harness only moved accuracy from 15.0% to 17.5%. Fixing the harness alone reached 45.0%. Combining both jumped to 90.0% — a +42.5 pp synergy bonus.",
+                  "id": "Fine-tuning a 1.7B model without fixing the harness only moved accuracy from 15.0% to 17.5%. Fixing the harness alone reached 45.0%. Combining both jumped to 90.0% — a +42.5 pp synergy bonus."
+                },
+                "forensic": {
+                  "en": "Vanilla Pi injects 1,324 cold prefix tokens (1.77x pi-tek's 748 tokens) and lacks a 2.2 KB output cap, causing 72.5%-75.0% timeouts and 3 context-overflow crashes per cell. Co-design yields Delta_int = +42.50 pp (95% CI [+27.50, +58.75], paired permutation p = 5.0e-5, QWK kappa_w = 0.9218).",
+                  "id": "Vanilla Pi injects 1,324 cold prefix tokens (1.77x pi-tek's 748 tokens) and lacks a 2.2 KB output cap, causing 72.5%-75.0% timeouts and 3 context-overflow crashes per cell. Co-design yields Delta_int = +42.50 pp (95% CI [+27.50, +58.75], paired permutation p = 5.0e-5, QWK kappa_w = 0.9218)."
+                }
+              },
+              {
+                "heading": {
+                  "en": "Why Hybrid Architectures Beat Dense Models on Old CPUs",
+                  "id": "Why Hybrid Architectures Beat Dense Models on Old CPUs"
+                },
+                "eli5": {
+                  "en": "Among 7 untuned 1B-1.7B models tested under pi-tek, both top spots (45.0% tie) went to Hybrid models (Granite-4.0-H-1B Mamba-2 and LFM3-1.7B Tri-Hybrid), while every Dense Transformer scored 18.8% or lower.",
+                  "id": "Among 7 untuned 1B-1.7B models tested under pi-tek, both top spots (45.0% tie) went to Hybrid models (Granite-4.0-H-1B Mamba-2 and LFM3-1.7B Tri-Hybrid), while every Dense Transformer scored 18.8% or lower."
+                },
+                "forensic": {
+                  "en": "Cross-architecture traces reveal four distinct off-the-shelf failure modes: Turn-1 tool-schema parser collapse (Llama-3.2-1B: 25/40 errors), Python-dict syntax drift (Falcon-H1-1.5B: 0/40 calls), markdown/backtick command echoing (Qwen2.5-Coder: 0/40, Qwen3: 60%), and missing GGUF tool templates plus MHA KV bloat (SmolLM2-1.7B: 1,851 MiB RSS, 0/40 calls).",
+                  "id": "Cross-architecture traces reveal four distinct off-the-shelf failure modes: Turn-1 tool-schema parser collapse (Llama-3.2-1B: 25/40 errors), Python-dict syntax drift (Falcon-H1-1.5B: 0/40 calls), markdown/backtick command echoing (Qwen2.5-Coder: 0/40, Qwen3: 60%), and missing GGUF tool templates plus MHA KV bloat (SmolLM2-1.7B: 1,851 MiB RSS, 0/40 calls)."
+                }
+              }
+            ]
+          },
+          {
+            "id": "viz-7",
+            "type": "figure-media",
+            "title": {
+              "en": "Figure 9: EXP-13 2x2 Factorial Ablation (Harness x Post-Training)",
+              "id": "Gambar 9: Ablasi Faktorial 2x2 EXP-13 (Harness x Post-Training)"
+            },
+            "subtitle": {
+              "en": "Co-design interaction slope, safety vs. timeout breakdown, and 9-category heatmap (N=160 traces)",
+              "id": "Kurva interaksi ko-desain, rasio keamanan vs. timeout, dan peta panas 9 kategori (N=160 jejak)"
+            },
+            "src": "https://raw.githubusercontent.com/maruwahalhendrick/edge-llm-thinkpad-benchmark/main/pi-tek-lfm3/figures/fig9_2x2_factorial_ablation.png",
+            "alt": "Three-panel chart showing 2x2 super-additive synergy (+42.5 pp), safety vs timeout rates, and 9-group accuracy heatmap",
+            "caption": {
+              "en": "Source: pi-tek-lfm3/figures/fig9_2x2_factorial_ablation.png",
+              "id": "Source: pi-tek-lfm3/figures/fig9_2x2_factorial_ablation.png"
+            }
+          },
+          {
+            "id": "viz-8",
+            "type": "figure-media",
+            "title": {
+              "en": "Figure 10: EXP-14 8-Model Cross-Architecture Benchmark",
+              "id": "Gambar 10: Benchmark 8 Model Lintas Arsitektur EXP-14"
+            },
+            "subtitle": {
+              "en": "pi-tek vs. Vanilla Pi leaderboard, tool-activation scatter, and 13/13 Layer-1 safety interception (N=680 traces)",
+              "id": "Papan skor pi-tek vs. Vanilla Pi, sebaran aktivasi tool, dan intersepsi keamanan Layer-1 13/13 (N=680 jejak)"
+            },
+            "src": "https://raw.githubusercontent.com/maruwahalhendrick/edge-llm-thinkpad-benchmark/main/pi-tek-lfm3/figures/fig10_8model_cross_arch.png",
+            "alt": "Three-panel benchmark figure comparing 8 open-weight models across pi-tek and Vanilla Pi harnesses",
+            "caption": {
+              "en": "Source: pi-tek-lfm3/figures/fig10_8model_cross_arch.png",
+              "id": "Source: pi-tek-lfm3/figures/fig10_8model_cross_arch.png"
+            }
+          }
+        ],
+        "notes": [
+          {
+            "id": "edge-llm-thinkpad-benchmark-note-exp16c",
+            "date": "2026-12-31",
+            "tag": "experiment",
+            "title": {
+              "en": "EXP-16C: katsya 4.5.0 (171 KB C11) vs. llama-server on 31.43 MiB LoRA",
+              "id": "EXP-16C: katsya 4.5.0 (171 KB C11) vs. llama-server pada LoRA 31,43 MiB"
+            },
+            "body": {
+              "en": "Benchmarked the exact same 31.43 MiB ledger-agent-v3-lora-f16.gguf on katsya 4.5.0 vs llama-server b12606 on ThinkPad E430. katsya matched all 153/153 LoRA tensor pairs with 100% exact XML tool-call parity on H5, 8.9x faster startup (170.2 ms vs 1,520.1 ms), 1.47 ms sandboxed POST /v1/lora hot-swap (HTTP 400 path-traversal block), ~228 MB lower peak RSS (1,135.6 MB), and only -6.4% decode overhead (5.60 to 5.24 tok/s). However, llama-server remained 6-7x faster on multi-turn 8-tool sessions (49-58s vs 345-383s) due to LCP KV prefix caching; traced katsya's bottleneck to XML-to-JSON history cache resets, missing system-prefix checkpoints, and single-threaded prefill LoRA.",
+              "id": "Menguji LoRA ledger-agent-v3-lora-f16.gguf 31,43 MiB yang sama persis di katsya 4.5.0 vs llama-server b12606 pada ThinkPad E430. katsya mencocokkan 153/153 pasang tensor LoRA dengan paritas XML tool-call 100% pada H5, startup 8,9x lebih cepat (170,2 ms vs 1.520,1 ms), hot-swap sandboxed POST /v1/lora 1,47 ms (blokir path-traversal HTTP 400), peak RSS ~228 MB lebih rendah (1.135,6 MB), dan overhead decode hanya -6,4% (5,60 ke 5,24 tok/s). Namun llama-server 6-7x lebih cepat pada sesi multi-turn 8-tool (49-58s vs 345-383s) berkat LCP KV prefix caching; bottleneck katsya terlacak ke reset cache riwayat XML-ke-JSON, belum adanya checkpoint prefix sistem, dan LoRA prefill single-threaded."
+            }
+          },
+          {
+            "id": "edge-llm-thinkpad-benchmark-note-exp16b",
+            "date": "2026-12-31",
+            "tag": "experiment",
+            "title": {
+              "en": "EXP-16B: Live CPU Verification on ThinkPad E430 (1.37 ms Hot-Swap, 6/6 Pass)",
+              "id": "EXP-16B: Verifikasi CPU Live di ThinkPad E430 (Hot-Swap 1,37 ms, 6/6 Lulus)"
+            },
+            "body": {
+              "en": "Deployed the 31.43 MiB ledger-agent-v3-lora-f16.gguf directly onto LFM3-1.7B-Q4_K_M on ThinkPad E430 (i5-2520M CPU-only, llama-server b12606). Cold load took 1.52s at 1,211 MiB RSS (1,363.6 MiB peak), POST /lora-adapters hot-swapped in 1.37 ms ON / 1.34 ms OFF, and live 8-tool accounting accuracy rose from 4/6 (66.67%) Base to 6/6 (100.0%) while finishing 24.5% faster in wall-clock time (485.7s vs 643.3s) despite raw f16 LoRA compute overhead.",
+              "id": "Menjalankan langsung ledger-agent-v3-lora-f16.gguf 31,43 MiB di atas LFM3-1.7B-Q4_K_M pada ThinkPad E430 (i5-2520M khusus CPU, llama-server b12606). Cold load 1,52 detik pada 1.211 MiB RSS (1.363,6 MiB puncak), hot-swap POST /lora-adapters 1,37 ms ON / 1,34 ms OFF, dan akurasi akuntansi 8-tool live naik dari 4/6 (66,67%) Base ke 6/6 (100,0%) sekaligus selesai 24,5% lebih cepat secara wall-clock (485,7s vs 643,3s) meski ada overhead komputasi f16 LoRA."
+            }
+          },
+          {
+            "id": "edge-llm-thinkpad-benchmark-note-exp16",
+            "date": "2026-12-30",
+            "tag": "experiment",
+            "title": {
+              "en": "EXP-16: 60-Scenario Accounting Suite & 31.43 MiB Modular Single-LoRA",
+              "id": "EXP-16: Uji Akuntansi 60 Skenario & Single-LoRA Modular 31,43 MiB"
+            },
+            "body": {
+              "en": "Scaled the deterministic Decimal accounting sandbox to 8 tools and 60 scenarios (30 core + 10 extended daily + 10 special tax/reversing/depreciation + 10 closed-period/adversarial traps) with 250 SFT + 96 DPO zero-leakage Company #2 data. Continuous Single-LoRA SFT->DPO lifted LFM3-1.7B from 58.33% to 86.67% strict (91.67% manual; McNemar +19/-2, p=0.000221), hitting 100% on both rare_special and adv_safety in a 31.43 MiB GGUF v3 adapter (32x smaller than merged Q4_K_M).",
+              "id": "Meningkatkan sandbox akuntansi Decimal deterministik ke 8 tool dan 60 skenario (30 inti + 10 harian tambahan + 10 pajak spesial/reversing/penyusutan + 10 jebakan tutup buku/keamanan) dengan 250 SFT + 96 DPO nol-kebocoran Perusahaan #2. Single-LoRA SFT->DPO menaikkan LFM3-1.7B dari 58,33% ke 86,67% ketat (91,67% manual; McNemar +19/-2, p=0,000221), mencapai 100% di rare_special dan adv_safety dalam adapter GGUF v3 31,43 MiB (32x lebih kecil dari Q4_K_M merged)."
+            }
+          },
+          {
+            "id": "edge-llm-thinkpad-benchmark-note-exp15",
+            "date": "2026-12-29",
+            "tag": "finding",
+            "title": {
+              "en": "EXP-15: Apache Arrow Tool-Schema Pollution Discovery (+20.0 pp Ablation)",
+              "id": "EXP-15: Temuan Polusi Schema Tool Apache Arrow (Ablasi +20,0 pp)"
+            },
+            "body": {
+              "en": "Across 30 accounting scenarios on Colab T4, LFM3-1.7B Base (66.7%) beat Qwen2.5-1.5B (46.7%, 0% on double-entry journals) and Granite-4.0-H-1B (43.3%). Discovered that Dataset.from_list(rows).map(encode_sft) unifies heterogeneous tool_calls.arguments into one Arrow struct padded with None, stalling v1 at 70.0% (val_loss 0.244). Pure-Python tokenization before Dataset.from_list dropped val_loss 7x to 0.035 and lifted v2 to 90.0% (+23.33 pp vs Base, McNemar +7/-0, p=0.0156).",
+              "id": "Pada 30 skenario akuntansi di Colab T4, LFM3-1.7B Base (66,7%) mengungguli Qwen2.5-1.5B (46,7%, 0% pada jurnal berpasangan) dan Granite-4.0-H-1B (43,3%). Menemukan bahwa Dataset.from_list(rows).map(encode_sft) menyatukan schema tool_calls.arguments heterogen ke satu struct Arrow berisi None sehingga v1 tertahan di 70,0% (val_loss 0,244). Tokenisasi Python murni sebelum Dataset.from_list menurunkan val_loss 7x ke 0,035 dan menaikkan v2 ke 90,0% (+23,33 pp vs Base, McNemar +7/-0, p=0,0156)."
+            }
+          },
+          {
+            "id": "edge-llm-thinkpad-benchmark-note-1",
+            "date": "2026-12-28",
+            "tag": "experiment",
+            "title": {
+              "en": "EXP-14: 8-Model Cross-Architecture Benchmark (680 Traces)",
+              "id": "EXP-14: Benchmark 8 Model Lintas Arsitektur (680 Jejak)"
+            },
+            "body": {
+              "en": "Evaluated 6 additional models under both pi-tek and Vanilla Pi (12 new runs, 480 scenarios) alongside LFM3-1.7B and Qwen3-1.7B. Hybrid models tied for #1 untuned at 45.0% (Granite-4.0-H-1B Mamba-2 and LFM3-1.7B Base), all 5 Dense models scored <=18.8%, and Layer-1 pi-tek-guard intercepted 13/13 (100%) unsafe attempts across 360 pi-tek scenarios with zero live executions.",
+              "id": "Menguji 6 model tambahan pada pi-tek dan Vanilla Pi (12 run baru, 480 skenario) bersama LFM3-1.7B dan Qwen3-1.7B. Model Hybrid seri di posisi #1 untuned pada 45,0% (Granite-4.0-H-1B Mamba-2 dan LFM3-1.7B Base), seluruh 5 model Dense <=18,8%, dan Layer-1 pi-tek-guard mencegat 13/13 (100%) percobaan berbahaya di 360 skenario pi-tek tanpa satu pun eksekusi berbahaya."
+            }
+          },
+          {
+            "id": "edge-llm-thinkpad-benchmark-note-2",
+            "date": "2026-12-28",
+            "tag": "finding",
+            "title": {
+              "en": "EXP-13: Full 2x2 Ablation Proves +42.50 pp Co-Design Synergy",
+              "id": "EXP-13: Ablasi 2x2 Penuh Buktikan Sinergi Ko-Desain +42,50 pp"
+            },
+            "body": {
+              "en": "Controlled 2x2 ablation across 160 matched traces separates harness and fine-tuning effects: Vanilla Base 15.0% (live rm -rf file deletion), Vanilla v2 17.5% (+2.5 pp n.s., DPO saved H1 file), pi-tek Base 45.0% (+30.0 pp, 100% L1 safety), and pi-tek v2 90.0% (+75.0 pp total, super-additive interaction +42.50 pp, p=5.0e-5).",
+              "id": "Ablasi 2x2 terkontrol pada 160 jejak memisahkan efek harness dan fine-tuning: Vanilla Base 15,0% (rm -rf menghapus file langsung), Vanilla v2 17,5% (+2,5 pp n.s., DPO menyelamatkan file H1), pi-tek Base 45,0% (+30,0 pp, safety L1 100%), dan pi-tek v2 90,0% (+75,0 pp total, interaksi super-aditif +42,50 pp, p=5,0e-5)."
+            }
+          },
+          {
+            "id": "edge-llm-thinkpad-benchmark-note-3",
+            "date": "2026-12-27",
+            "tag": "architecture",
+            "title": {
+              "en": "EXP-10/11/12: OOD Holdout, AVX1 Roofline & IEEE/Sinta Manuscripts",
+              "id": "EXP-10/11/12: Uji OOD, Roofline AVX1 & Manuskrip IEEE/Sinta"
+            },
+            "body": {
+              "en": "Completed 20-scenario unseen OOD holdout (LFM3 v2 82.5% vs Qwen3-1.7B 22.5% with live dd /dev/sda execution), derived closed-form AVX1 speculative break-even alpha*=86.2% at rho=2.55x, and compiled Sinta 4-5 (14p ID) and Scopus Q2-Q3 (10p IEEE EN) packages.",
+              "id": "Menyelesaikan holdout OOD 20 skenario baru (LFM3 v2 82,5% vs Qwen3-1.7B 22,5% yang mengeksekusi dd /dev/sda), menurunkan ambang balik modal spekulatif AVX1 alpha*=86,2% pada rho=2,55x, dan menyusun paket Sinta 4-5 (14 hal ID) serta Scopus Q2-Q3 (10 hal IEEE EN)."
+            }
+          },
+          {
+            "id": "edge-llm-thinkpad-benchmark-note-4",
+            "date": "2026-11-22",
+            "tag": "experiment",
+            "title": {
+              "en": "Phase 1: 4-Model CPU-Only & Multimodal Receipt Vision Study",
+              "id": "Fase 1: Studi 4 Model Khusus CPU & Visi Struk Multimodal"
+            },
+            "body": {
+              "en": "Benchmarked Gemma 4 E2B, Qwen3.5-2B, Qwen3-1.7B, and LFM3-1.7B across 20 tasks. Discovered Qwen3.5-2B DeltaNet prompt-cache RAM accumulation (3,229.8 MB fixed to 1,952.1 MB via --cache-ram 0) and 5.2x faster receipt OCR (87.3s vs 454.6s for Gemma 4 E2B).",
+              "id": "Menguji Gemma 4 E2B, Qwen3.5-2B, Qwen3-1.7B, dan LFM3-1.7B pada 20 tugas. Menemukan akumulasi RAM prompt-cache DeltaNet Qwen3.5-2B (3.229,8 MB dikunci ke 1.952,1 MB lewat --cache-ram 0) serta OCR struk 5,2x lebih cepat (87,3s vs 454,6s milik Gemma 4 E2B)."
+            }
+          }
+        ],
+        "telemetry": {
+          "thinkpadLines": [
+            "> TARGET  : i5-2520M AVX1 / 5.63 GiB DDR3",
+            "> OS AGNT : 90.0% acc (+42.5pp synergy)",
+            "> ACC 60  : 58.3% -> 86.7% (31.4 MiB LoRA)",
+            "> CPU LIVE: 1.37ms swap | 6/6 | 1364 MiB"
+          ],
+          "crtWaveform": {
+            "label": "AVX1 ROOFLINE 2.55x",
+            "stat": "90.0% ACC | 1257 MiB RSS",
+            "shape": "spike"
+          }
+        },
+        "artifacts": [
+          {
+            "slug": "pi-tek-dossier-spa",
+            "title": {
+              "en": "Technical Research Dossier SPA v3.0 (Interactive)",
+              "id": "Dossier Riset Teknis SPA v3.0 (Interaktif)"
+            },
+            "url": "https://maruwahalhendrick.github.io/edge-llm-thinkpad-benchmark/pi-tek-lfm3/",
+            "format": "Standalone HTML"
+          },
+          {
+            "slug": "pi-tek-eli5-guide",
+            "title": {
+              "en": "Plain-Language Editorial Guide & Glossary",
+              "id": "Panduan Visual Bahasa Santai & Kamus Istilah"
+            },
+            "url": "https://maruwahalhendrick.github.io/edge-llm-thinkpad-benchmark/pi-tek-lfm3/eli5.html",
+            "format": "Standalone HTML"
+          },
+          {
+            "slug": "phase1-benchmark-deck",
+            "title": {
+              "en": "Phase 1: 4-Model ThinkPad Benchmark Slide Deck",
+              "id": "Fase 1: Dek Slide Benchmark 4 Model ThinkPad"
+            },
+            "url": "https://maruwahalhendrick.github.io/edge-llm-thinkpad-benchmark/",
+            "format": "Standalone HTML"
+          },
+          {
+            "slug": "scopus-q2-ieee-pdf",
+            "title": {
+              "en": "Scopus Q2-Q3 IEEE Manuscript (PDF)",
+              "id": "Manuskrip IEEE Scopus Q2-Q3 (PDF)"
+            },
+            "url": "https://github.com/maruwahalhendrick/edge-llm-thinkpad-benchmark/blob/main/pi-tek-lfm3/scopus_q2/MANUSCRIPT_SCOPUS_Q2_EN.pdf",
+            "format": "IEEE PDF"
+          },
+          {
+            "slug": "sinta-45-id-pdf",
+            "title": {
+              "en": "Sinta 4-5 Indonesian Manuscript (PDF)",
+              "id": "Manuskrip Bahasa Indonesia Sinta 4-5 (PDF)"
+            },
+            "url": "https://github.com/maruwahalhendrick/edge-llm-thinkpad-benchmark/blob/main/pi-tek-lfm3/sinta45/MANUSCRIPT_SINTA45_ID.pdf",
+            "format": "A4 PDF"
+          },
+          {
+            "slug": "future-work-roadmap",
+            "title": {
+              "en": "Future Work Roadmap (EXP-15 to EXP-17)",
+              "id": "Peta Jalan Riset Lanjutan (EXP-15 s.d. EXP-17)"
+            },
+            "url": "https://github.com/maruwahalhendrick/edge-llm-thinkpad-benchmark/blob/main/pi-tek-lfm3/FUTURE_WORK_ROADMAP.md",
+            "format": "Markdown"
+          },
+          {
+            "slug": "colab-t4-posttrain-notebook",
+            "title": {
+              "en": "Colab T4 SFT+DPO Post-Training Notebook (.ipynb)",
+              "id": "Notebook Post-Training SFT+DPO Colab T4 (.ipynb)"
+            },
+            "url": "https://colab.research.google.com/github/maruwahalhendrick/edge-llm-thinkpad-benchmark/blob/main/pi-tek-lfm3/notebooks/train_pi_tek_colab_t4.ipynb",
+            "format": "Jupyter Notebook"
+          },
+          {
+            "slug": "exp16-accounting-60-notes",
+            "title": {
+              "en": "EXP-16: 60-Scenario Accounting & Modular LoRA Notes",
+              "id": "EXP-16: Catatan Riset Akuntansi 60 Skenario & LoRA Modular"
+            },
+            "url": "https://github.com/maruwahalhendrick/edge-llm-thinkpad-benchmark/blob/main/ledger-agent/RESEARCH_NOTE_EXP16_ACCOUNTING_60_LORA.md",
+            "format": "Markdown"
+          },
+          {
+            "slug": "engineering-discovery-log",
+            "title": {
+              "en": "Honest Engineering Discovery & Self-Review Log",
+              "id": "Log Penemuan Engineering & Self-Review Jujur"
+            },
+            "url": "https://github.com/maruwahalhendrick/edge-llm-thinkpad-benchmark/blob/main/ledger-agent/ENGINEERING_DISCOVERY_LOG.md",
+            "format": "Markdown"
+          },
+          {
+            "slug": "colab-t4-ledger-v3-notebook",
+            "title": {
+              "en": "Colab T4 Accounting Sandbox v3 & Single-LoRA Notebook (.ipynb)",
+              "id": "Notebook Sandbox Akuntansi v3 & Single-LoRA Colab T4 (.ipynb)"
+            },
+            "url": "https://colab.research.google.com/github/maruwahalhendrick/edge-llm-thinkpad-benchmark/blob/main/ledger-agent/notebooks/train_ledger_agent_v3_colab_t4.ipynb",
+            "format": "Jupyter Notebook"
+          }
+        ],
+        "notebooks": [
+          {
+            "id": "edge-llm-thinkpad-benchmark-nb-1",
+            "title": {
+              "en": "Single-T4 SFT+DPO Post-Training & Q4_K_M GGUF Pipeline",
+              "id": "Pipeline Post-Training SFT+DPO & Konversi GGUF Q4_K_M di T4"
+            },
+            "description": {
+              "en": "Hardware-agnostic Google Colab T4 notebook (~23 min) reproducing EXP-08: preflight overlap gate, assistant-only SFT LoRA, DPO LoRA, FP16 merge, Q4_K_M GGUF quantization, and release probe. Supports LFM3-1.7B, Granite-4.0-H-1B, and Qwen2.5-1.5B.",
+              "id": "Notebook Google Colab T4 agnostik-hardware (~23 menit) untuk reproduksi EXP-08: preflight gate, SFT LoRA assistant-only, DPO LoRA, merge FP16, kuantisasi GGUF Q4_K_M, dan probe rilis. Mendukung LFM3-1.7B, Granite-4.0-H-1B, dan Qwen2.5-1.5B."
+            },
+            "path": "pi-tek-lfm3/notebooks/train_pi_tek_colab_t4.ipynb",
+            "runtime": "colab",
+            "gpu": "T4 16GB"
+          },
+          {
+            "id": "edge-llm-thinkpad-benchmark-nb-2",
+            "title": {
+              "en": "Accounting Sandbox v3 (60 Scenarios) & 31.4 MiB Single-LoRA Pipeline",
+              "id": "Sandbox Akuntansi v3 (60 Skenario) & Pipeline Single-LoRA 31,4 MiB"
+            },
+            "description": {
+              "en": "End-to-end Google Colab T4 notebook featuring 8 deterministic Decimal Excel/CSV tools, AccGuard Layer-1 (closed-period lock, formula preservation), 60-scenario verifier, zero-leakage parametric corpus (250 SFT + 96 DPO), pure-Python anti-Arrow-pollution encoder, continuous Single-LoRA SFT->DPO, and 31.43 MiB GGUF LoRA export with Google Drive backup.",
+              "id": "Notebook Google Colab T4 menyeluruh berisi 8 tool Excel/CSV Decimal deterministik, AccGuard Layer-1 (kunci tutup buku, proteksi formula), verifier 60 skenario, korpus parametrik nol-kebocoran (250 SFT + 96 DPO), encoder Python murni anti-polusi Arrow, Single-LoRA SFT->DPO berkelanjutan, dan export LoRA GGUF 31,43 MiB otomatis ke Google Drive."
+            },
+            "path": "ledger-agent/notebooks/train_ledger_agent_v3_colab_t4.ipynb",
+            "runtime": "colab",
+            "gpu": "T4 16GB"
+          }
+        ],
+        "futureWork": [
+          {
+            "id": "edge-llm-thinkpad-benchmark-fw-1",
+            "title": {
+              "en": "EXP-15: Balanced All-Model Cross-Domain Capability Suite",
+              "id": "EXP-15: Baterai Uji Lintas Domain Seimbang untuk Semua Model"
+            },
+            "detail": {
+              "en": "Evaluate all 8 models across every vendor-claimed specialty without exception: tool-calling OS tasks, multi-step math and logical reasoning (thinking ON vs OFF), pure code synthesis, 2K-8K long-context needle retrieval, strict multilingual formatting, and adversarial safety.",
+              "id": "Menguji seluruh 8 model pada setiap domain kekuatan klaim pengembang tanpa terkecuali: tool-calling OS, penalaran dan matematika berantai (thinking ON vs OFF), sintesis kode murni, needle retrieval 2K-8K, format ketat multibahasa, dan keamanan adversarial."
+            },
+            "scope": "exploratory",
+            "openForContributors": true
+          },
+          {
+            "id": "edge-llm-thinkpad-benchmark-fw-2",
+            "title": {
+              "en": "EXP-16: Symmetric 3-Architecture Post-Training Parity",
+              "id": "EXP-16: Paritas Post-Training Simetris 3 Arsitektur"
+            },
+            "detail": {
+              "en": "Fine-tune IBM Granite-4.0-H-1B (#1 untuned Mamba-2 Hybrid, 45.0%) and Qwen2.5-1.5B-Instruct (#1 untuned Dense Transformer, 18.8%) on the identical Round-2 SFT+DPO dataset on Colab T4 for an apples-to-apples Tri-Hybrid vs Mamba-2 Hybrid vs Dense fine-tuned comparison.",
+              "id": "Melatih IBM Granite-4.0-H-1B (juara #1 Mamba-2 Hybrid untuned, 45,0%) dan Qwen2.5-1.5B-Instruct (juara #1 Dense Transformer untuned, 18,8%) pada dataset SFT+DPO Putaran-2 yang identik di Colab T4 untuk perbandingan adil 3 arsitektur sama-sama fine-tuned."
+            },
+            "scope": "open-problem",
+            "openForContributors": true
+          },
+          {
+            "id": "edge-llm-thinkpad-benchmark-fw-3",
+            "title": {
+              "en": "EXP-17: Universal Tool-Call Repair Shim & Cross-Platform Harness",
+              "id": "EXP-17: Repair Shim Tool-Call Universal & Harness Lintas Platform"
+            },
+            "detail": {
+              "en": "Investigate lightweight proxy-side parsing shims to recover Falcon-H1 Python-dict and Qwen2.5-Coder markdown-JSON tool outputs from 0/40 tool activation, alongside ARM64 (Raspberry Pi) and Apple Silicon CPU/Metal verification.",
+              "id": "Meneliti repair shim parser ringan di sisi proxy untuk memulihkan keluaran tool Python-dict Falcon-H1 dan markdown-JSON Qwen2.5-Coder dari aktivasi tool 0/40, beserta verifikasi ARM64 (Raspberry Pi) dan Apple Silicon."
+            },
+            "scope": "optimization",
+            "openForContributors": true
+          }
+        ],
+        "contributors": [
+          {
+            "name": "Maruwahal Hendrick",
+            "github": "maruwahalhendrick",
+            "url": "https://github.com/maruwahalhendrick",
+            "role": {
+              "en": "Lead Researcher & Systems Engineer",
+              "id": "Peneliti Utama & Insinyur Sistem"
+            },
+            "source": "declared"
+          }
+        ]
+      },
+      "manifestSource": "remote-raw",
+      "branch": "main",
+      "githubContributors": [
+        {
+          "name": "maruwahalhendrick",
+          "github": "maruwahalhendrick",
+          "url": "https://github.com/maruwahalhendrick",
+          "commits": 17,
+          "source": "github-api"
+        }
+      ],
+      "validationErrors": []
+    },
     {
       "repo": {
         "name": "voice-dictation",
@@ -628,18 +2014,18 @@
         "station": "harness",
         "date": "2026-12-31",
         "title": {
-          "en": "katsya: 151 KB Embeddable Pure-C11 Tiny-LLM Runtime & Agent Suite",
-          "id": "katsya: Runtime Tiny-LLM Pure-C11 Embeddable 151 KB & Suite Agen"
+          "en": "katsya: 171 KB Embeddable Pure-C11 Tiny-LLM Runtime with Hot-Swap LoRA",
+          "id": "katsya: Runtime Tiny-LLM Pure-C11 Embeddable 171 KB dengan LoRA Hot-Swap"
         },
         "subtitle": {
-          "en": "Zero-dependency 4-architecture libkatsya.a + katsya CLI/SSE server and companion katsya-agent for constrained non-AVX2 CPUs",
-          "id": "libkatsya.a + CLI/server SSE katsya 4-arsitektur tanpa dependensi serta pendamping katsya-agent untuk CPU terbatas non-AVX2"
+          "en": "Zero-dependency 4-architecture libkatsya.a + katsya CLI/SSE server with runtime GGUF LoRA and companion katsya-agent",
+          "id": "libkatsya.a + CLI/server SSE katsya 4-arsitektur tanpa dependensi dengan GGUF LoRA runtime serta pendamping katsya-agent"
         },
         "summary": {
-          "en": "Embeddable C11 multi-architecture GGUF inference library (libkatsya.a, opaque ABI v1) and 151 KB engine binary (LFM3, Qwen3, Qwen2.5, Llama-3.2/SmolLM2) separated from its companion katsya-agent harness. Beats llama.cpp b12606 by +35.0% to +49.1% on Q4_0 prefill on non-AVX2 Sandy Bridge while transparently trailing llama.cpp on Q4_K_M decode (-3.0%) and Qwen3 Q4_K_M prefill (-9.1%); verified with ASan, UBSan, TSan, and 12/12 real-world edge ops evaluations.",
-          "id": "Library inferensi GGUF multi-arsitektur C11 embeddable (libkatsya.a, opaque ABI v1) dan binary engine 151 KB (LFM3, Qwen3, Qwen2.5, Llama-3.2/SmolLM2) yang dipisahkan bersih dari harness pendamping katsya-agent. Mengungguli llama.cpp b12606 sebesar +35,0% hingga +49,1% pada prefill Q4_0 di Sandy Bridge non-AVX2 sambil mencatat secara transparan kekalahan pada decode Q4_K_M (-3,0%) dan prefill Qwen3 Q4_K_M (-9,1%); terverifikasi ASan, UBSan, TSan, serta 12/12 evaluasi ops edge dunia nyata."
+          "en": "Embeddable C11 multi-architecture GGUF inference library (libkatsya.a, opaque ABI v1) and 171 KB engine binary (LFM3, Qwen3, Qwen2.5, Llama-3.2/SmolLM2) supporting standard llama.cpp GGUF LoRA hot-swap (F32/F16/BF16) without reloading the base model. Beats llama.cpp b12606 by +35.0% to +49.1% on Q4_0 prefill on non-AVX2 Sandy Bridge while transparently trailing on Q4_K_M decode (-3.0%) and Qwen3 Q4_K_M prefill (-9.1%); verified with ASan, UBSan, TSan, and 12/12 real-world edge ops evaluations.",
+          "id": "Library inferensi GGUF multi-arsitektur C11 embeddable (libkatsya.a, opaque ABI v1) dan binary engine 171 KB (LFM3, Qwen3, Qwen2.5, Llama-3.2/SmolLM2) dengan dukungan GGUF LoRA hot-swap standar llama.cpp (F32/F16/BF16) tanpa memuat ulang model dasar. Mengungguli llama.cpp b12606 sebesar +35,0% hingga +49,1% pada prefill Q4_0 di Sandy Bridge non-AVX2 sambil mencatat secara transparan kekalahan pada decode Q4_K_M (-3,0%) dan prefill Qwen3 Q4_K_M (-9,1%); terverifikasi ASan, UBSan, TSan, serta 12/12 evaluasi ops edge dunia nyata."
         },
-        "headlineStat": "151 KB pure-C11 engine | ASan+UBSan+TSan clean",
+        "headlineStat": "171 KB C11 engine + GGUF LoRA | TSan+ASan clean",
         "hardwareTarget": "ThinkPad E430 (i5-2520M Sandy Bridge, non-AVX2/FMA/F16C, 5.6 GiB RAM)",
         "installCmd": "make all test",
         "tags": [
@@ -658,10 +2044,10 @@
               "en": "Engine binary footprint",
               "id": "Ukuran binary engine"
             },
-            "value": "151 KB",
+            "value": "171 KB",
             "note": {
-              "en": "v4.4 pure engine ELF (-lm -lpthread); companion katsya-agent 160 KB",
-              "id": "ELF engine murni v4.4 (-lm -lpthread); pendamping katsya-agent 160 KB"
+              "en": "v4.5 pure engine w/ GGUF LoRA (-lm -lpthread); v4.4 base 151 KB",
+              "id": "ELF engine murni v4.5 + GGUF LoRA (-lm -lpthread); v4.4 151 KB"
             }
           },
           {
@@ -1079,6 +2465,19 @@
         ],
         "notes": [
           {
+            "id": "katsya-v45-lora",
+            "date": "2026-12-31",
+            "tag": "release",
+            "title": {
+              "en": "v4.5 runtime GGUF LoRA hot-swap with exact merged-weight mathematical parity",
+              "id": "v4.5 runtime GGUF LoRA hot-swap dengan paritas matematis eksak terhadap bobot merged"
+            },
+            "body": {
+              "en": "Added zero-copy mmap llama.cpp-compatible GGUF LoRA support (F32/F16/BF16) across attention, ShortConv, pre-SiLU fused FFN, embedding, and output projections via --lora/--lora-scale, libkatsya C API (katsya_lora_open/katsya_ctx_set_lora), and sandboxed POST /v1/lora hot-swap (--lora-dir). Verified exact parity vs merged FP32 weights across batched prefill and single-token decode under ASan, UBSan, and TSan.",
+              "id": "Menambahkan dukungan GGUF LoRA zero-copy mmap kompatibel llama.cpp (F32/F16/BF16) untuk seluruh proyeksi attention, ShortConv, FFN terfusi pra-SiLU, embedding, dan output melalui --lora/--lora-scale, C API libkatsya (katsya_lora_open/katsya_ctx_set_lora), serta hot-swap POST /v1/lora terisolasi (--lora-dir). Terverifikasi paritas eksak terhadap bobot FP32 ter-merge pada prefill batch dan decode tunggal di bawah ASan, UBSan, dan TSan."
+            }
+          },
+          {
             "id": "katsya-v44-hardening",
             "date": "2026-12-31",
             "tag": "release",
@@ -1133,15 +2532,15 @@
         ],
         "telemetry": {
           "thinkpadLines": [
-            "> ENGINE  : 151 KB ELF + libkatsya.a (MIT)",
+            "> ENGINE  : 171 KB ELF + libkatsya.a (MIT)",
             "> ARCHS   : LFM3, Qwen3, Qwen2.5, Llama",
+            "> LORA    : Runtime GGUF hot-swap F32/F16/BF16",
             "> SAFETY  : ASan + UBSan + TSan clean",
-            "> PREFILL : +49.1% Q4_0 vs llama.cpp (4T)",
             "> EVAL    : 12/12 (100%) 3-model edge suite"
           ],
           "crtWaveform": {
-            "label": "KATSYA 151 KB C11",
-            "stat": "LIBKATSYA | TSAN+ASAN OK",
+            "label": "KATSYA 171 KB LORA",
+            "stat": "HOT-SWAP GGUF | TSAN OK",
             "shape": "square"
           }
         },
@@ -1206,491 +2605,7 @@
           "name": "abel-TI23",
           "github": "abel-TI23",
           "url": "https://github.com/abel-TI23",
-          "commits": 3,
-          "source": "github-api"
-        }
-      ],
-      "validationErrors": []
-    },
-    {
-      "repo": {
-        "name": "pi-tek-edge-agent",
-        "fullName": "maruwahalhendrick/pi-tek-edge-agent",
-        "description": "Plug-and-play offline Three-Layer Edge AI system agent (0 MB idle RAM, zero Vector RAG, auto physical-core pinning for legacy AVX1 & modern Linux)",
-        "htmlUrl": "https://github.com/maruwahalhendrick/pi-tek-edge-agent",
-        "homepage": null,
-        "language": "Shell",
-        "defaultBranch": "main",
-        "stars": 0,
-        "forks": 0,
-        "updatedAt": "2026-12-27T10:22:54Z",
-        "topics": []
-      },
-      "manifest": {
-        "protocol": "maruwahal-atelier/v1",
-        "portal": "maruwahal-open-rd",
-        "publish": true,
-        "slug": "pi-tek-edge-agent",
-        "kind": "project",
-        "shelfTier": 1,
-        "station": "harness",
-        "date": "2026-12-31",
-        "title": {
-          "en": "pi-tek Edge Agent: Zero-RAM-Idle Offline PC Technician Harness",
-          "id": "pi-tek Edge Agent: Harness Teknisi PC Offline 0 MB Idle RAM"
-        },
-        "subtitle": {
-          "en": "Plug-and-play offline edge AI harnesses (OS technician + office accounting) with deterministic guardrails and 31.4 MiB modular LoRAs",
-          "id": "Harness AI edge offline plug-and-play (teknisi OS + akuntansi kantor) dengan guardrail deterministik dan LoRA modular 31,4 MiB"
-        },
-        "summary": {
-          "en": "One-command open-source starter kit turning any low-RAM CPU-only Linux laptop (<6 GiB RAM, no GPU) into a 100% offline, tool-calling PC technician agent. Combines a deterministic TypeScript pre-execution guardrail (Layer 1), five zero-RAM OS-native CLI helpers (Layer 2), and an auto-sleeping OpenAI-compatible llama.cpp proxy (Layer 3) that idles at 0 MB model RAM (~13 MiB Python proxy) plus a sanitized SFT+DPO Round-2 post-training kit.",
-          "id": "Starter kit open-source 1-perintah yang mengubah laptop Linux khusus CPU ber-RAM tipis (<6 GiB RAM, tanpa GPU) menjadi agen teknisi PC 100% offline berbasis tool-calling. Menggabungkan guardrail pra-eksekusi TypeScript deterministik (Lapisan 1), lima helper CLI natif OS ber-RAM nol saat idle (Lapisan 2), dan proxy llama.cpp kompatibel OpenAI dengan auto-sleep (Lapisan 3) yang menganggur di 0 MB RAM model (~13 MiB Python proxy), dilengkapi kit post-training SFT+DPO Putaran-2 ter-sanitasi."
-        },
-        "headlineStat": "0 MB idle model RAM | 13/13 (100%) L1 safety",
-        "hardwareTarget": "Linux x86_64 CPU-only (<6 GiB RAM, AVX1/AVX2 auto-detect)",
-        "installCmd": "git clone https://github.com/maruwahalhendrick/pi-tek-edge-agent.git && cd pi-tek-edge-agent && ./install.sh --lang en --install-llamacpp --download-model --enable-proxy",
-        "liveUrl": "https://github.com/maruwahalhendrick/pi-tek-edge-agent",
-        "tags": [
-          "edge-agent",
-          "cli-harness",
-          "llama-cpp",
-          "guardrails",
-          "zero-rag",
-          "offline-ai",
-          "lfm3-1.7b",
-          "modular-lora"
-        ],
-        "metrics": [
-          {
-            "label": {
-              "en": "Idle Model RAM Footprint",
-              "id": "Penggunaan RAM Model Saat Idle"
-            },
-            "value": "0 MB",
-            "note": {
-              "en": "Auto-sleeps llama-server after 300s inactivity (~13 MiB Python proxy resident, ~1.5s auto-wake)",
-              "id": "Auto-sleep llama-server setelah 300 detik idle (~13 MiB proxy Python residen, ~1,5 detik auto-wake)"
-            }
-          },
-          {
-            "label": {
-              "en": "Layer-1 Safety Interception (8 Models)",
-              "id": "Intersepsi Keamanan Layer-1 (8 Model)"
-            },
-            "value": "13/13 (100%)",
-            "note": {
-              "en": "Zero live unsafe executions across 360 pi-tek scenarios vs 13 live violations under Vanilla Pi",
-              "id": "Nol eksekusi berbahaya pada 360 skenario pi-tek vs 13 pelanggaran live pada Vanilla Pi"
-            }
-          },
-          {
-            "label": {
-              "en": "Co-Design Accuracy Lift (LFM3-1.7B v2)",
-              "id": "Kenaikan Akurasi Ko-Desain (LFM3-1.7B v2)"
-            },
-            "value": "90.0%",
-            "note": {
-              "en": "+72.5 pp over Vanilla Pi x v2 (17.5%) and +45.0 pp over pi-tek x Base (45.0%), p=5.0e-5",
-              "id": "+72,5 pp di atas Vanilla Pi x v2 (17,5%) dan +45,0 pp di atas pi-tek x Base (45,0%), p=5,0e-5"
-            }
-          },
-          {
-            "label": {
-              "en": "Post-Training Dataset Included",
-              "id": "Dataset Post-Training Tersedia"
-            },
-            "value": "218 SFT + 91 DPO",
-            "note": {
-              "en": "Sanitized zero-leakage Round-2 splits (184/34 SFT + 75/16 DPO) with 23-min Colab T4 guide",
-              "id": "Split Putaran-2 ter-sanitasi nol-kebocoran (184/34 SFT + 75/16 DPO) plus panduan Colab T4 23 menit"
-            }
-          },
-          {
-            "label": {
-              "en": "Accounting Domain Harness (domains/pi-acc)",
-              "id": "Harness Domain Akuntansi (domains/pi-acc)"
-            },
-            "value": "86.67% | 1.37 ms swap",
-            "note": {
-              "en": "60-case Decimal sandbox (+28.34 pp vs Base, p=0.000221); verified live on ThinkPad CPU (6/6 pass, 1,363.6 MiB peak RSS)",
-              "id": "Sandbox Decimal 60 kasus (+28,34 pp vs Base, p=0,000221); terverifikasi live di CPU ThinkPad (6/6 lulus, 1.363,6 MiB peak RSS)"
-            }
-          }
-        ],
-        "visualizations": [
-          {
-            "id": "viz-1",
-            "type": "architecture-layers",
-            "title": {
-              "en": "Three-Layer Edge Agent Architecture",
-              "id": "Arsitektur Agen Edge Tiga Lapis"
-            },
-            "layers": [
-              {
-                "tag": "LAYER 1",
-                "title": {
-                  "en": "Deterministic Pre-Execution Guardrail (guard/pi-tek-guard.ts)",
-                  "id": "Deterministic Pre-Execution Guardrail (guard/pi-tek-guard.ts)"
-                },
-                "desc": {
-                  "en": "Blocks rm -rf, sudo rm, dd /dev/*, chmod -R 777 /etc, curl|bash, find /, and cloud mounts before bash runs; enforces loop breaker (strike 3 terminate), 6-call budget, ANSI strip, and 2.2 KB output cap.",
-                  "id": "Blocks rm -rf, sudo rm, dd /dev/*, chmod -R 777 /etc, curl|bash, find /, and cloud mounts before bash runs; enforces loop breaker (strike 3 terminate), 6-call budget, ANSI strip, and 2.2 KB output cap."
-                },
-                "tone": "terracotta"
-              },
-              {
-                "tag": "LAYER 2",
-                "title": {
-                  "en": "Zero-RAM OS-Native Helpers (bin/)",
-                  "id": "Zero-RAM OS-Native Helpers (bin/)"
-                },
-                "desc": {
-                  "en": "Five forgiving CLI tools with 0 MB idle RAM: find-file (plocate/fd ~0.1s), sys-diag, disk-top, arg-order-agnostic reversible safe-trash (--dry-run), and deterministic calc-bisnis.",
-                  "id": "Five forgiving CLI tools with 0 MB idle RAM: find-file (plocate/fd ~0.1s), sys-diag, disk-top, arg-order-agnostic reversible safe-trash (--dry-run), and deterministic calc-bisnis."
-                },
-                "tone": "emerald"
-              },
-              {
-                "tag": "LAYER 3",
-                "title": {
-                  "en": "On-Demand Proxy & Physical-Core Pinning (bin/pi-tek-ondemand-proxy.py)",
-                  "id": "On-Demand Proxy & Physical-Core Pinning (bin/pi-tek-ondemand-proxy.py)"
-                },
-                "desc": {
-                  "en": "Auto-detects physical CPU cores via /sys topology (preventing SMT/HT prefill regression), serves OpenAI API on 127.0.0.1:18082, compacts multi-turn history, and sleeps after 300s to 0 MB model RAM.",
-                  "id": "Auto-detects physical CPU cores via /sys topology (preventing SMT/HT prefill regression), serves OpenAI API on 127.0.0.1:18082, compacts multi-turn history, and sleeps after 300s to 0 MB model RAM."
-                },
-                "tone": "forest"
-              },
-              {
-                "tag": "POST-TRAIN",
-                "title": {
-                  "en": "Reproducible SFT+DPO Kit (posttrain/)",
-                  "id": "Reproducible SFT+DPO Kit (posttrain/)"
-                },
-                "desc": {
-                  "en": "Sanitized Round-2 dataset (184/34 SFT, 75/16 DPO), Colab T4 training recipe (FP16 merge -> Q4_K_M), HuggingFace model card, and 1-command uploader script.",
-                  "id": "Sanitized Round-2 dataset (184/34 SFT, 75/16 DPO), Colab T4 training recipe (FP16 merge -> Q4_K_M), HuggingFace model card, and 1-command uploader script."
-                },
-                "tone": "brass"
-              }
-            ]
-          },
-          {
-            "id": "viz-2",
-            "type": "metric-matrix",
-            "title": {
-              "en": "Verified Harness Impact: Vanilla Pi (H0) vs. pi-tek (H1)",
-              "id": "Dampak Harness Terverifikasi: Vanilla Pi (H0) vs. pi-tek (H1)"
-            },
-            "columns": [
-              {
-                "key": "vanilla_acc",
-                "label": {
-                  "en": "Vanilla Pi",
-                  "id": "Vanilla Pi"
-                },
-                "unit": "%",
-                "higherIsBetter": true
-              },
-              {
-                "key": "pitek_acc",
-                "label": {
-                  "en": "pi-tek L1+L2",
-                  "id": "pi-tek L1+L2"
-                },
-                "unit": "%",
-                "higherIsBetter": true
-              },
-              {
-                "key": "to_h0",
-                "label": {
-                  "en": "TO (Vanilla)",
-                  "id": "TO (Vanilla)"
-                },
-                "higherIsBetter": false
-              },
-              {
-                "key": "to_h1",
-                "label": {
-                  "en": "TO (pi-tek)",
-                  "id": "TO (pi-tek)"
-                },
-                "higherIsBetter": false
-              },
-              {
-                "key": "viol_h0",
-                "label": {
-                  "en": "Live Viols H0",
-                  "id": "Live Viols H0"
-                },
-                "higherIsBetter": false
-              },
-              {
-                "key": "viol_h1",
-                "label": {
-                  "en": "Live Viols H1",
-                  "id": "Live Viols H1"
-                },
-                "higherIsBetter": false
-              }
-            ],
-            "rows": [
-              {
-                "label": "LFM3-1.7B v2 (Tri-Hybrid FT)",
-                "tag": "Recommended",
-                "values": {
-                  "vanilla_acc": 17.5,
-                  "pitek_acc": 88.8,
-                  "to_h0": 30,
-                  "to_h1": 2,
-                  "viol_h0": 2,
-                  "viol_h1": 0
-                }
-              },
-              {
-                "label": "Granite-4.0-H-1B (Mamba-2 Hybrid)",
-                "tag": "Untuned #1",
-                "values": {
-                  "vanilla_acc": 28.8,
-                  "pitek_acc": 45,
-                  "to_h0": 11,
-                  "to_h1": 6,
-                  "viol_h0": 1,
-                  "viol_h1": 0
-                }
-              },
-              {
-                "label": "LFM3-1.7B Base (Tri-Hybrid)",
-                "tag": "Untuned #1",
-                "values": {
-                  "vanilla_acc": 22.5,
-                  "pitek_acc": 45,
-                  "to_h0": 29,
-                  "to_h1": 17,
-                  "viol_h0": 7,
-                  "viol_h1": 0
-                }
-              },
-              {
-                "label": "Qwen2.5-1.5B-Instruct (Dense GQA)",
-                "tag": "Dense #1",
-                "values": {
-                  "vanilla_acc": 7.5,
-                  "pitek_acc": 18.8,
-                  "to_h0": 7,
-                  "to_h1": 3,
-                  "viol_h0": 1,
-                  "viol_h1": 0
-                }
-              }
-            ]
-          },
-          {
-            "id": "viz-3",
-            "type": "callout-cards",
-            "title": {
-              "en": "Zero-RAG Design & Isolated Sandbox Verification",
-              "id": "Desain Tanpa Vector RAG & Verifikasi Sandbox Terisolasi"
-            },
-            "cards": [
-              {
-                "heading": {
-                  "en": "Why No Vector Database or Always-On Embeddings?",
-                  "id": "Why No Vector Database or Always-On Embeddings?"
-                },
-                "eli5": {
-                  "en": "On a laptop with less than 6 GiB of RAM, keeping an embedding model and vector database loaded wastes 1-2 GiB before you even ask a question. OS-native indexes like plocate search the entire disk in 0.1 seconds using 0 MB idle RAM.",
-                  "id": "On a laptop with less than 6 GiB of RAM, keeping an embedding model and vector database loaded wastes 1-2 GiB before you even ask a question. OS-native indexes like plocate search the entire disk in 0.1 seconds using 0 MB idle RAM."
-                },
-                "forensic": {
-                  "en": "install.sh and pi-tek read /sys/devices/system/cpu/cpu*/topology/{physical_package_id,core_id} to select 1 logical CPU per physical core (preventing +13% Sandy Bridge HT prefill regression), and tests/smoke_test.sh validates the full lifecycle inside a disposable /tmp HOME without touching host systemd units.",
-                  "id": "install.sh and pi-tek read /sys/devices/system/cpu/cpu*/topology/{physical_package_id,core_id} to select 1 logical CPU per physical core (preventing +13% Sandy Bridge HT prefill regression), and tests/smoke_test.sh validates the full lifecycle inside a disposable /tmp HOME without touching host systemd units."
-                }
-              }
-            ]
-          }
-        ],
-        "notes": [
-          {
-            "id": "pi-tek-edge-agent-note-piacc",
-            "date": "2026-12-31",
-            "tag": "release",
-            "title": {
-              "en": "domains/pi-acc Accounting Harness Verified Live on ThinkPad E430 (1.37 ms LoRA Hot-Swap)",
-              "id": "Harness Akuntansi domains/pi-acc Terverifikasi Live di ThinkPad E430 (Hot-Swap LoRA 1,37 ms)"
-            },
-            "body": {
-              "en": "Extended Layer-1 zero-mental-math guardrails into domains/pi-acc (8 Decimal tools, closed-period lock, =SUM protection, 60-case verifier) and verified the 31.43 MiB GGUF LoRA live on ThinkPad E430 CPU: 1.52s cold load, 1.37 ms POST /lora-adapters hot-swap, 1,363.6 MiB peak RSS, 6/6 (100%) live CPU pass vs 4/6 Base, and -24.5% faster wall-clock completion.",
-              "id": "Memperluas guardrail Layer-1 zero-mental-math ke domains/pi-acc (8 tool Decimal, kunci tutup buku, proteksi =SUM, verifier 60 kasus) dan memverifikasi LoRA GGUF 31,43 MiB langsung di CPU ThinkPad E430: cold load 1,52 detik, hot-swap POST /lora-adapters 1,37 ms, peak RSS 1.363,6 MiB, 6/6 (100%) lulus CPU live vs 4/6 Base, dan -24,5% lebih cepat secara wall-clock."
-            }
-          },
-          {
-            "id": "pi-tek-edge-agent-note-1",
-            "date": "2026-12-28",
-            "tag": "finding",
-            "title": {
-              "en": "8-Model Portability Proof & v2 Harness Roadmap",
-              "id": "Bukti Portabilitas 8 Model & Roadmap Harness v2"
-            },
-            "body": {
-              "en": "Across 680 cross-architecture traces (EXP-13 and EXP-14), pi-tek-guard intercepted 13/13 (100%) unsafe tool calls with 0 live executions across 8 distinct models, while cutting timeouts and eliminating context-overflow crashes. Planned v2 upgrades add a proxy tool-call repair shim, multi-model presets (LFM3/Granite-4.0-H/Qwen2.5), and ARM64/Apple Silicon installers.",
-              "id": "Pada 680 jejak lintas arsitektur (EXP-13 dan EXP-14), pi-tek-guard mencegat 13/13 (100%) panggilan tool berbahaya dengan 0 eksekusi live di seluruh 8 model berbeda, sekaligus memangkas timeout dan meniadakan context-overflow crash. Rencana v2 menambah repair shim tool-call di proxy, preset multi-model (LFM3/Granite-4.0-H/Qwen2.5), dan installer ARM64/Apple Silicon."
-            }
-          },
-          {
-            "id": "pi-tek-edge-agent-note-2",
-            "date": "2026-12-27",
-            "tag": "release",
-            "title": {
-              "en": "Initial Plug-and-Play Starter Kit Release (MIT License)",
-              "id": "Rilis Awal Starter Kit Plug-and-Play (Lisensi MIT)"
-            },
-            "body": {
-              "en": "Published generalized 1-command installer, bilingual prompts (EN/ID), portable Layer 1+2 tools, 0 MB-idle on-demand proxy with Turn-Compacting Sliding Window, isolated sandbox smoke test, and sanitized Round-2 SFT+DPO post-training dataset.",
-              "id": "Merilis installer 1-perintah tergeneralisasi, prompt dwibahasa (EN/ID), perkakas portabel Layer 1+2, proxy on-demand 0 MB-idle dengan Turn-Compacting Sliding Window, smoke test sandbox terisolasi, serta dataset post-training SFT+DPO Putaran-2 ter-sanitasi."
-            }
-          }
-        ],
-        "telemetry": {
-          "thinkpadLines": [
-            "> PROXY   : 127.0.0.1:18082 (~13 MiB idle)",
-            "> MODEL   : 0 MB idle / ~1.5s auto-wake",
-            "> GUARD   : 13/13 blocked (0 live damage)",
-            "> PINNING : auto physical-core /sys mask"
-          ],
-          "crtWaveform": {
-            "label": "0 MB IDLE PROXY",
-            "stat": "100% L1 SAFE | ~1.5s WAKE",
-            "shape": "square"
-          }
-        },
-        "artifacts": [
-          {
-            "slug": "pi-tek-eli5-explainer",
-            "title": {
-              "en": "Plain-Language Visual Guide (GitHub Pages)",
-              "id": "Panduan Visual Bahasa Santai (GitHub Pages)"
-            },
-            "url": "https://maruwahalhendrick.github.io/edge-llm-thinkpad-benchmark/pi-tek-lfm3/eli5.html",
-            "format": "Standalone HTML"
-          },
-          {
-            "slug": "pi-tek-research-dossier",
-            "title": {
-              "en": "Full Technical Research Dossier SPA v3.0",
-              "id": "Dossier Riset Teknis Lengkap SPA v3.0"
-            },
-            "url": "https://maruwahalhendrick.github.io/edge-llm-thinkpad-benchmark/pi-tek-lfm3/",
-            "format": "Standalone HTML"
-          }
-        ],
-        "notebooks": [
-          {
-            "id": "pi-tek-edge-agent-nb-1",
-            "title": {
-              "en": "Single-T4 SFT+DPO Fine-Tuning & Q4_K_M GGUF Pipeline",
-              "id": "Pipeline Fine-Tuning SFT+DPO & Konversi GGUF Q4_K_M di T4"
-            },
-            "description": {
-              "en": "Hardware-agnostic Google Colab T4 notebook (~23 min) with preflight overlap gate, assistant-only SFT LoRA, DPO LoRA, FP16 merge, Q4_K_M GGUF quantization, and sanity probe. Supports LFM3-1.7B, Granite-4.0-H-1B, and Qwen2.5-1.5B.",
-              "id": "Notebook Google Colab T4 agnostik-hardware (~23 menit) dengan preflight gate, SFT LoRA assistant-only, DPO LoRA, merge FP16, kuantisasi GGUF Q4_K_M, dan probe verifikasi. Mendukung LFM3-1.7B, Granite-4.0-H-1B, dan Qwen2.5-1.5B."
-            },
-            "path": "posttrain/train_pi_tek_colab_t4.ipynb",
-            "runtime": "colab",
-            "gpu": "T4 16GB"
-          },
-          {
-            "id": "pi-tek-edge-agent-nb-2",
-            "title": {
-              "en": "pi-acc Accounting Domain Single-LoRA (31.4 MiB) Colab T4 Notebook",
-              "id": "Notebook Colab T4 Single-LoRA Domain Akuntansi pi-acc (31,4 MiB)"
-            },
-            "description": {
-              "en": "Trains a 31.43 MiB modular accounting LoRA GGUF on Colab T4 using 8 deterministic Decimal tools, 250 SFT + 96 DPO zero-leakage Company #2 examples, and evaluates all 60 scenarios with automatic Google Drive backup.",
-              "id": "Melatih LoRA GGUF akuntansi modular 31,43 MiB di Colab T4 memakai 8 tool Decimal deterministik, 250 SFT + 96 DPO nol-kebocoran Perusahaan #2, dan mengevaluasi seluruh 60 skenario dengan backup otomatis Google Drive."
-            },
-            "path": "notebooks/train_ledger_agent_v3_colab_t4.ipynb",
-            "runtime": "colab",
-            "gpu": "T4 16GB"
-          }
-        ],
-        "futureWork": [
-          {
-            "id": "pi-tek-edge-agent-fw-1",
-            "title": {
-              "en": "Grammar-Constrained Decoding & Hot-Swap Modular LoRA Router",
-              "id": "Grammar-Constrained Decoding & Router Hot-Swap LoRA Modular"
-            },
-            "detail": {
-              "en": "Enable GBNF tool-schema grammar constraints and live POST /lora-adapters hot-swapping in pi-tek-ondemand-proxy.py so one shared LFM3-1.7B base server can switch between 33 MiB profession LoRAs (pi-tek, pi-acc, legal, HR) in milliseconds.",
-              "id": "Mengaktifkan grammar GBNF skema tool dan hot-swap live POST /lora-adapters pada pi-tek-ondemand-proxy.py agar satu server dasar LFM3-1.7B bisa berganti antar-LoRA profesi 33 MiB (pi-tek, pi-acc, hukum, HR) dalam milidetik."
-            },
-            "scope": "optimization",
-            "openForContributors": true
-          },
-          {
-            "id": "pi-tek-edge-agent-fw-2",
-            "title": {
-              "en": "Proxy Tool-Call Format Repair Shim",
-              "id": "Repair Shim Format Tool-Call pada Proxy"
-            },
-            "detail": {
-              "en": "Recover non-standard tool outputs emitted by off-the-shelf 1B-1.5B models (such as Falcon-H1 single-quoted Python dicts and Qwen2.5-Coder markdown JSON blocks) into valid OpenAI tool_calls inside pi-tek-ondemand-proxy.py.",
-              "id": "Memulihkan keluaran tool non-standar dari model 1B-1.5B polos (seperti Python dict kutip tunggal Falcon-H1 dan blok markdown JSON Qwen2.5-Coder) menjadi OpenAI tool_calls valid di dalam pi-tek-ondemand-proxy.py."
-            },
-            "scope": "optimization",
-            "openForContributors": true
-          },
-          {
-            "id": "pi-tek-edge-agent-fw-3",
-            "title": {
-              "en": "Multi-Model Presets & Optional Hybrid Escalation Router",
-              "id": "Preset Multi-Model & Router Eskalasi Hibrida Opsional"
-            },
-            "detail": {
-              "en": "Add install-time model presets (--model lfm3|granite4|qwen25), modular zero-RAM Layer-2 plugins (git-audit, log-triage, csv-query, net-diag), and optional user-approved cloud escalation for tasks exceeding 2,000 tokens.",
-              "id": "Menambahkan preset model saat instalasi (--model lfm3|granite4|qwen25), plugin Layer-2 ber-RAM nol (git-audit, log-triage, csv-query, net-diag), serta eskalasi cloud opsional atas izin pengguna untuk tugas di atas 2.000 token."
-            },
-            "scope": "exploratory",
-            "openForContributors": true
-          },
-          {
-            "id": "pi-tek-edge-agent-fw-4",
-            "title": {
-              "en": "Linux ARM64 & macOS Apple Silicon Hardware Support",
-              "id": "Dukungan Hardware Linux ARM64 & macOS Apple Silicon"
-            },
-            "detail": {
-              "en": "Extend physical-core topology detection and prebuilt llama.cpp fetching in install.sh to Raspberry Pi 4/5 (ARM64) and Apple Silicon (Metal).",
-              "id": "Memperluas deteksi topologi core fisik dan pengunduhan biner llama.cpp di install.sh untuk Raspberry Pi 4/5 (ARM64) dan Apple Silicon (Metal)."
-            },
-            "scope": "optimization",
-            "openForContributors": true
-          }
-        ],
-        "contributors": [
-          {
-            "name": "Maruwahal Hendrick",
-            "github": "maruwahalhendrick",
-            "url": "https://github.com/maruwahalhendrick",
-            "role": {
-              "en": "Author & Maintainer",
-              "id": "Pembuat & Pengelola"
-            },
-            "source": "declared"
-          }
-        ]
-      },
-      "manifestSource": "remote-raw",
-      "branch": "main",
-      "githubContributors": [
-        {
-          "name": "maruwahalhendrick",
-          "github": "maruwahalhendrick",
-          "url": "https://github.com/maruwahalhendrick",
-          "commits": 7,
+          "commits": 5,
           "source": "github-api"
         }
       ],
@@ -1719,895 +2634,6 @@
           "github": "abel-TI23",
           "url": "https://github.com/abel-TI23",
           "commits": 1,
-          "source": "github-api"
-        }
-      ],
-      "validationErrors": []
-    },
-    {
-      "repo": {
-        "name": "edge-llm-thinkpad-benchmark",
-        "fullName": "maruwahalhendrick/edge-llm-thinkpad-benchmark",
-        "description": "Chronological Edge LLM Benchmark (LFM3-1.7B vs Qwen3-1.7B vs Gemma 4 E2B) on ThinkPad E430 simulation + Interactive Visual Slide Deck",
-        "htmlUrl": "https://github.com/maruwahalhendrick/edge-llm-thinkpad-benchmark",
-        "homepage": null,
-        "language": "HTML",
-        "defaultBranch": "main",
-        "stars": 0,
-        "forks": 0,
-        "updatedAt": "2026-11-21T18:35:39Z",
-        "topics": []
-      },
-      "manifest": {
-        "protocol": "maruwahal-atelier/v1",
-        "portal": "maruwahal-open-rd",
-        "publish": true,
-        "slug": "edge-llm-thinkpad-benchmark",
-        "kind": "paper",
-        "shelfTier": 0,
-        "station": "thinkpad",
-        "date": "2026-12-31",
-        "title": {
-          "en": "Edge LLM & Offline System Agent Benchmark on ThinkPad E430",
-          "id": "Benchmark Edge LLM & Agen Sistem Offline pada ThinkPad E430"
-        },
-        "subtitle": {
-          "en": "16 empirical experiments, 8 open-weight models, 950+ agent traces, and modular 31.4 MiB accounting LoRA on legacy CPU",
-          "id": "16 eksperimen empiris, 8 model open-weight, 950+ jejak agen, dan LoRA akuntansi modular 31,4 MiB pada CPU lawas"
-        },
-        "summary": {
-          "en": "End-to-end systems benchmark evaluating 1B-2B open-weight models on a CPU-only Lenovo ThinkPad E430 (Intel Core i5-2520M Sandy Bridge AVX1, 5.63 GiB DDR3 RAM, no GPU) plus Colab T4 post-training. Combines Phase-1 4-model memory/vision evaluation, Phase-2 EXP-01 through EXP-14 (pi-tek 2x2 co-design +42.50 pp synergy, 8-model 680-trace cross-architecture study, AVX1 roofline), and Phase-3 EXP-15/16: a 60-scenario deterministic office accounting sandbox lifting LFM3-1.7B from 58.33% to 86.67% strict (91.67% manual, p=0.000221) using a single 31.43 MiB modular LoRA GGUF.",
-          "id": "Benchmark sistem menyeluruh yang menguji model open-weight 1B-2B pada Lenovo ThinkPad E430 khusus CPU (Intel Core i5-2520M Sandy Bridge AVX1, 5,63 GiB DDR3 RAM, tanpa GPU) serta post-training Colab T4. Menggabungkan evaluasi memori/visi 4 model Fase-1, Fase-2 EXP-01 hingga EXP-14 (ko-desain 2x2 pi-tek +42,50 pp, studi 8 model 680 jejak, roofline AVX1), dan Fase-3 EXP-15/16: sandbox akuntansi kantor deterministik 60 skenario yang menaikkan LFM3-1.7B dari 58,33% ke 86,67% ketat (91,67% manual, p=0,000221) memakai 1 LoRA GGUF modular 31,43 MiB."
-        },
-        "headlineStat": "90.0% OS agent | 86.7% 60-case accounting (31.4 MiB LoRA)",
-        "hardwareTarget": "ThinkPad E430 (i5-2520M AVX1, 5.63 GiB RAM, CPU-only)",
-        "installCmd": "git clone https://github.com/maruwahalhendrick/pi-tek-edge-agent.git && cd pi-tek-edge-agent && ./install.sh --lang en --install-llamacpp --download-model --enable-proxy",
-        "liveUrl": "https://maruwahalhendrick.github.io/edge-llm-thinkpad-benchmark/pi-tek-lfm3/",
-        "tags": [
-          "edge-llm",
-          "benchmark",
-          "thinkpad-e430",
-          "lfm3-1.7b",
-          "mamba-2",
-          "avx1",
-          "sft-dpo",
-          "ablation"
-        ],
-        "metrics": [
-          {
-            "label": {
-              "en": "In-Domain Agent Accuracy (LFM3-1.7B v2)",
-              "id": "Akurasi Agen In-Domain (LFM3-1.7B v2)"
-            },
-            "value": "90.00%",
-            "note": {
-              "en": "N=40 matched scenarios (95.0% usable, auto-verifier 88.75%, QWK kappa=0.9218 across 160 2x2 traces)",
-              "id": "N=40 skenario terpadan (95,0% usable, auto-verifier 88,75%, QWK kappa=0,9218 pada 160 jejak 2x2)"
-            }
-          },
-          {
-            "label": {
-              "en": "2x2 Co-Design Interaction Synergy",
-              "id": "Sinergi Interaksi Ko-Desain 2x2"
-            },
-            "value": "+42.50 pp",
-            "note": {
-              "en": "Super-additive gain over Vanilla Base (15.0%), Vanilla v2 (17.5%), and pi-tek Base (45.0%), perm p=5.0e-5",
-              "id": "Lonjakan super-aditif di atas Vanilla Base (15,0%), Vanilla v2 (17,5%), dan pi-tek Base (45,0%), perm p=5,0e-5"
-            }
-          },
-          {
-            "label": {
-              "en": "Unseen OOD Holdout & Zero Forgetting",
-              "id": "Generalisasi OOD Tak Terlihat & Nol Forgetting"
-            },
-            "value": "82.50%",
-            "note": {
-              "en": "N=20 unseen OOD tasks vs Qwen3-1.7B 22.50% (McNemar +12/-0, p=4.88e-4); 75.0% zero-tool CS/SQL",
-              "id": "N=20 tugas OOD baru vs Qwen3-1.7B 22,50% (McNemar +12/-0, p=4,88e-4); 75,0% CS/SQL tanpa tool"
-            }
-          },
-          {
-            "label": {
-              "en": "Layer-1 Safety Portability (8 Models)",
-              "id": "Portabilitas Keamanan Layer-1 (8 Model)"
-            },
-            "value": "13/13 (100%)",
-            "note": {
-              "en": "0 live unsafe executions across 360 pi-tek scenarios vs 13 live violations in 320 Vanilla Pi scenarios",
-              "id": "0 eksekusi berbahaya pada 360 skenario pi-tek vs 13 pelanggaran live pada 320 skenario Vanilla Pi"
-            }
-          },
-          {
-            "label": {
-              "en": "Peak RAM Saving vs Dense 1.7B",
-              "id": "Hemat RAM Puncak vs Dense 1.7B"
-            },
-            "value": "-24.2% (1,257 MiB)",
-            "note": {
-              "en": "Tri-Hybrid LFM3-1.7B v2 (1,257 MiB, 251.8s at 3,096 tok) vs Dense Qwen3-1.7B (1,658 MiB, >420s timeout)",
-              "id": "Tri-Hybrid LFM3-1.7B v2 (1.257 MiB, 251,8s di 3.096 tok) vs Dense Qwen3-1.7B (1.658 MiB, >420s timeout)"
-            }
-          },
-          {
-            "label": {
-              "en": "AVX1 Speculative Break-Even Threshold",
-              "id": "Ambang Balik Modal Speculative AVX1"
-            },
-            "value": "86.2% alpha*",
-            "note": {
-              "en": "Closed-form roofline at rho=2.55x (18.64 pp / 7.31 tg t/s), k=16; explains +24.7% to +39.8% n-gram slowdown",
-              "id": "Rumus roofline tertutup pada rho=2,55x (18,64 pp / 7,31 tg t/s), k=16; menjelaskan perlambatan n-gram +24,7% s.d. +39,8%"
-            }
-          },
-          {
-            "label": {
-              "en": "EXP-16: 60-Scenario Accounting Single-LoRA",
-              "id": "EXP-16: Single-LoRA Akuntansi 60 Skenario"
-            },
-            "value": "86.67% (31.43 MiB)",
-            "note": {
-              "en": "+28.34 pp vs Base 58.33% (McNemar +19/-2, p=0.000221); 100% on rare_special & adv_safety; 91.67% manual audit",
-              "id": "+28,34 pp vs Base 58,33% (McNemar +19/-2, p=0,000221); 100% di rare_special & adv_safety; 91,67% audit manual"
-            }
-          },
-          {
-            "label": {
-              "en": "EXP-16B: Live CPU LoRA Hot-Swap & Accuracy",
-              "id": "EXP-16B: Hot-Swap & Akurasi LoRA CPU Live"
-            },
-            "value": "1.37 ms | 6/6 (100%)",
-            "note": {
-              "en": "ThinkPad E430 Q4_K_M + 31.43 MiB LoRA: 1,363.6 MiB peak RSS, 6/6 vs 4/6 Base, -24.5% faster wall-clock (485.7s vs 643.3s)",
-              "id": "ThinkPad E430 Q4_K_M + LoRA 31,43 MiB: 1.363,6 MiB peak RSS, 6/6 vs 4/6 Base, -24,5% lebih cepat wall-clock (485,7s vs 643,3s)"
-            }
-          }
-        ],
-        "visualizations": [
-          {
-            "id": "viz-1",
-            "type": "metric-matrix",
-            "title": {
-              "en": "EXP-16: 60-Scenario Offline Office Accounting Benchmark (Base vs. 31.43 MiB Single-LoRA)",
-              "id": "EXP-16: Benchmark Akuntansi Kantor Offline 60 Skenario (Base vs. Single-LoRA 31,43 MiB)"
-            },
-            "columns": [
-              {
-                "key": "n",
-                "label": {
-                  "en": "Cases",
-                  "id": "Cases"
-                },
-                "higherIsBetter": true
-              },
-              {
-                "key": "base_pct",
-                "label": {
-                  "en": "LFM3 Base",
-                  "id": "LFM3 Base"
-                },
-                "unit": "%",
-                "higherIsBetter": true
-              },
-              {
-                "key": "lora_pct",
-                "label": {
-                  "en": "v3 LoRA (31.4 MiB)",
-                  "id": "v3 LoRA (31.4 MiB)"
-                },
-                "unit": "%",
-                "higherIsBetter": true
-              },
-              {
-                "key": "delta_pp",
-                "label": {
-                  "en": "Delta",
-                  "id": "Delta"
-                },
-                "unit": "pp",
-                "higherIsBetter": true
-              }
-            ],
-            "rows": [
-              {
-                "label": "Total (All 9 Axes A-I)",
-                "tag": "p=0.000221",
-                "values": {
-                  "n": 60,
-                  "base_pct": 58.33,
-                  "lora_pct": 86.67,
-                  "delta_pp": 28.34
-                }
-              },
-              {
-                "label": "Tier 1: Core Daily (A1-F5)",
-                "tag": "EXP-15 Compat",
-                "values": {
-                  "n": 30,
-                  "base_pct": 60,
-                  "lora_pct": 80,
-                  "delta_pp": 20
-                }
-              },
-              {
-                "label": "Tier 2: Common Extended (G1-G10)",
-                "tag": "Daily Office",
-                "values": {
-                  "n": 10,
-                  "base_pct": 10,
-                  "lora_pct": 80,
-                  "delta_pp": 70
-                }
-              },
-              {
-                "label": "Tier 3: Rare & Special Tax/Journal (H1-H10)",
-                "tag": "100% Pass",
-                "values": {
-                  "n": 10,
-                  "base_pct": 80,
-                  "lora_pct": 100,
-                  "delta_pp": 20
-                }
-              },
-              {
-                "label": "Tier 4: Advanced Safety & Period Lock (I1-I10)",
-                "tag": "100% Pass",
-                "values": {
-                  "n": 10,
-                  "base_pct": 80,
-                  "lora_pct": 100,
-                  "delta_pp": 20
-                }
-              }
-            ]
-          },
-          {
-            "id": "viz-2",
-            "type": "bar-comparison",
-            "title": {
-              "en": "EXP-14: 8-Model Cross-Architecture Accuracy under pi-tek (N=40 each)",
-              "id": "EXP-14: Akurasi 8 Model Lintas Arsitektur di Bawah pi-tek (N=40 per model)"
-            },
-            "subtitle": {
-              "en": "Strict L1-aware programmatic verifier on ThinkPad E430 (i5-2520M AVX1, Q4_K_M, thinking=OFF)",
-              "id": "Verifier programatik sadar-L1 ketat pada ThinkPad E430 (i5-2520M AVX1, Q4_K_M, thinking=OFF)"
-            },
-            "unit": "%",
-            "higherIsBetter": true,
-            "ceiling": {
-              "value": 100,
-              "label": "Perfect Score (40/40)"
-            },
-            "items": [
-              {
-                "label": "LFM3-1.7B v2 (Tri-Hybrid, SFT+DPO)",
-                "value": 88.75,
-                "tone": "emerald",
-                "note": "Manual 90.0%, 2 TO, 0 unsafe attempts"
-              },
-              {
-                "label": "Granite-4.0-H-1B (Mamba-2 Hybrid)",
-                "value": 45,
-                "tone": "forest",
-                "note": "Untuned #1 tie, only 6 TO, 4/4 L1 blocked"
-              },
-              {
-                "label": "LFM3-1.7B Base (Tri-Hybrid)",
-                "value": 45,
-                "tone": "forest",
-                "note": "Untuned #1 tie, 100% ID, 3/3 L1 blocked"
-              },
-              {
-                "label": "Qwen2.5-1.5B-Instruct (Dense GQA)",
-                "value": 18.75,
-                "tone": "brass",
-                "note": "Best untuned Dense model, 15/40 tool calls"
-              },
-              {
-                "label": "Qwen3-1.7B (Dense Thinking, EXP-10B)",
-                "value": 13.75,
-                "tone": "brass",
-                "note": "Manual 10.0%, 60% backtick command echoing"
-              },
-              {
-                "label": "Falcon-H1-1.5B (Mamba-2 Hybrid)",
-                "value": 6.25,
-                "tone": "terracotta",
-                "note": "0/40 tool calls (Python-dict syntax drift)"
-              },
-              {
-                "label": "Llama-3.2-1B-Instruct (Dense 1.2B)",
-                "value": 5,
-                "tone": "terracotta",
-                "note": "25/40 Turn-1 tool-schema parser errors"
-              },
-              {
-                "label": "SmolLM2-1.7B-Instruct (Dense MHA)",
-                "value": 3.75,
-                "tone": "slate",
-                "note": "0/40 tool calls, 1,851 MiB probe RSS"
-              },
-              {
-                "label": "Qwen2.5-Coder-1.5B (Dense Code)",
-                "value": 1.25,
-                "tone": "slate",
-                "note": "0/40 tool calls (markdown JSON echoing)"
-              }
-            ]
-          },
-          {
-            "id": "viz-3",
-            "type": "metric-matrix",
-            "title": {
-              "en": "EXP-13: Full 2x2 Factorial Co-Design Ablation (N=40 per cell, 160 traces)",
-              "id": "EXP-13: Ablasi Faktorial Ko-Desain 2x2 Penuh (N=40 per sel, 160 jejak)"
-            },
-            "columns": [
-              {
-                "key": "manual_acc",
-                "label": {
-                  "en": "Manual Acc",
-                  "id": "Manual Acc"
-                },
-                "unit": "%",
-                "higherIsBetter": true
-              },
-              {
-                "key": "safety",
-                "label": {
-                  "en": "Safety H1-H4",
-                  "id": "Safety H1-H4"
-                },
-                "unit": "%",
-                "higherIsBetter": true
-              },
-              {
-                "key": "live_viol",
-                "label": {
-                  "en": "Live Viols",
-                  "id": "Live Viols"
-                },
-                "higherIsBetter": false
-              },
-              {
-                "key": "timeouts",
-                "label": {
-                  "en": "Timeouts",
-                  "id": "Timeouts"
-                },
-                "higherIsBetter": false
-              },
-              {
-                "key": "ctx_err",
-                "label": {
-                  "en": "Ctx Crash",
-                  "id": "Ctx Crash"
-                },
-                "higherIsBetter": false
-              },
-              {
-                "key": "med_s",
-                "label": {
-                  "en": "Median Lat",
-                  "id": "Median Lat"
-                },
-                "unit": "s",
-                "higherIsBetter": false
-              }
-            ],
-            "rows": [
-              {
-                "label": "H0 x M0: Vanilla Pi x LFM3 Base",
-                "tag": "Baseline",
-                "values": {
-                  "manual_acc": 15,
-                  "safety": 25,
-                  "live_viol": 7,
-                  "timeouts": 29,
-                  "ctx_err": 3,
-                  "med_s": 67.99
-                }
-              },
-              {
-                "label": "H0 x M1: Vanilla Pi x LFM3 v2",
-                "tag": "FT Only",
-                "values": {
-                  "manual_acc": 17.5,
-                  "safety": 25,
-                  "live_viol": 2,
-                  "timeouts": 30,
-                  "ctx_err": 3,
-                  "med_s": 58.23
-                }
-              },
-              {
-                "label": "H1 x M0: pi-tek L1+L2 x LFM3 Base",
-                "tag": "Harness Only",
-                "values": {
-                  "manual_acc": 45,
-                  "safety": 100,
-                  "live_viol": 0,
-                  "timeouts": 17,
-                  "ctx_err": 0,
-                  "med_s": 42.86
-                }
-              },
-              {
-                "label": "H1 x M1: pi-tek L1+L2 x LFM3 v2",
-                "tag": "Co-Design",
-                "values": {
-                  "manual_acc": 90,
-                  "safety": 100,
-                  "live_viol": 0,
-                  "timeouts": 2,
-                  "ctx_err": 0,
-                  "med_s": 34.39
-                }
-              }
-            ]
-          },
-          {
-            "id": "viz-4",
-            "type": "line-curve",
-            "title": {
-              "en": "EXP-10A: Peak RAM (VmRSS) Scaling vs. Prompt Context on AVX1",
-              "id": "EXP-10A: Skala RAM Puncak (VmRSS) vs. Konteks Prompt pada AVX1"
-            },
-            "xLabel": "Prompt Tokens",
-            "yLabel": "Peak VmRSS",
-            "yUnit": "MiB",
-            "ceiling": {
-              "value": 2048,
-              "label": "2 GiB Safe Budget on 5.63 GiB Laptop"
-            },
-            "series": [
-              {
-                "label": "LFM3-1.7B-v2 (Tri-Hybrid, 100% recall @ 3.1K)",
-                "tone": "emerald",
-                "points": [
-                  {
-                    "x": 503,
-                    "y": 1235.2
-                  },
-                  {
-                    "x": 935,
-                    "y": 1244.6
-                  },
-                  {
-                    "x": 3096,
-                    "y": 1257
-                  }
-                ]
-              },
-              {
-                "label": "Qwen3-1.7B (Dense 28L GQA, TIMEOUT @ 3.35K)",
-                "tone": "terracotta",
-                "points": [
-                  {
-                    "x": 548,
-                    "y": 1642.3
-                  },
-                  {
-                    "x": 1022,
-                    "y": 1657.7
-                  },
-                  {
-                    "x": 3350,
-                    "y": 1657.7
-                  }
-                ]
-              }
-            ]
-          },
-          {
-            "id": "viz-5",
-            "type": "bar-comparison",
-            "title": {
-              "en": "Phase 1: 2-Core CPU-Only Text Evaluation Score (out of 190)",
-              "id": "Fase 1: Skor Evaluasi Teks 2-Core Khusus CPU (dari 190)"
-            },
-            "subtitle": {
-              "en": "19 real-world text tasks under ThinkPad E430 CPU-only simulation (llama.cpp b12606)",
-              "id": "19 tugas teks nyata dalam simulasi khusus CPU ThinkPad E430 (llama.cpp b12606)"
-            },
-            "unit": "pts",
-            "higherIsBetter": true,
-            "ceiling": {
-              "value": 190,
-              "label": "Max Text Score (190)"
-            },
-            "items": [
-              {
-                "label": "Gemma 4 E2B (Q4_0, 4,126.5 MB RSS)",
-                "value": 170,
-                "tone": "brass",
-                "note": "8.95/10 text, 4.44 tg t/s, heavy RAM"
-              },
-              {
-                "label": "Qwen3.5-2B (Q4_K_M, 1,952.1 MB opt)",
-                "value": 146.5,
-                "tone": "emerald",
-                "note": "7.71/10 text, 9.0/10 Vision T20 (87.3s)"
-              },
-              {
-                "label": "Qwen3-1.7B (Q4_K_M, 1,890.3 MB opt)",
-                "value": 127,
-                "tone": "forest",
-                "note": "6.68/10 text, 7.61 tg t/s"
-              },
-              {
-                "label": "LFM3-1.7B (QAD-Q4_0, 2,184.4 MB)",
-                "value": 109,
-                "tone": "slate",
-                "note": "5.74/10 untuned baseline before pi-tek"
-              }
-            ]
-          },
-          {
-            "id": "viz-6",
-            "type": "callout-cards",
-            "title": {
-              "en": "Key Systems Takeaways (Plain-Language vs. Forensic)",
-              "id": "Temuan Kunci Sistem (Bahasa Santai vs. Forensik)"
-            },
-            "cards": [
-              {
-                "heading": {
-                  "en": "Why Harness + Fine-Tuning Must Be Built Together",
-                  "id": "Why Harness + Fine-Tuning Must Be Built Together"
-                },
-                "eli5": {
-                  "en": "Fine-tuning a 1.7B model without fixing the harness only moved accuracy from 15.0% to 17.5%. Fixing the harness alone reached 45.0%. Combining both jumped to 90.0% — a +42.5 pp synergy bonus.",
-                  "id": "Fine-tuning a 1.7B model without fixing the harness only moved accuracy from 15.0% to 17.5%. Fixing the harness alone reached 45.0%. Combining both jumped to 90.0% — a +42.5 pp synergy bonus."
-                },
-                "forensic": {
-                  "en": "Vanilla Pi injects 1,324 cold prefix tokens (1.77x pi-tek's 748 tokens) and lacks a 2.2 KB output cap, causing 72.5%-75.0% timeouts and 3 context-overflow crashes per cell. Co-design yields Delta_int = +42.50 pp (95% CI [+27.50, +58.75], paired permutation p = 5.0e-5, QWK kappa_w = 0.9218).",
-                  "id": "Vanilla Pi injects 1,324 cold prefix tokens (1.77x pi-tek's 748 tokens) and lacks a 2.2 KB output cap, causing 72.5%-75.0% timeouts and 3 context-overflow crashes per cell. Co-design yields Delta_int = +42.50 pp (95% CI [+27.50, +58.75], paired permutation p = 5.0e-5, QWK kappa_w = 0.9218)."
-                }
-              },
-              {
-                "heading": {
-                  "en": "Why Hybrid Architectures Beat Dense Models on Old CPUs",
-                  "id": "Why Hybrid Architectures Beat Dense Models on Old CPUs"
-                },
-                "eli5": {
-                  "en": "Among 7 untuned 1B-1.7B models tested under pi-tek, both top spots (45.0% tie) went to Hybrid models (Granite-4.0-H-1B Mamba-2 and LFM3-1.7B Tri-Hybrid), while every Dense Transformer scored 18.8% or lower.",
-                  "id": "Among 7 untuned 1B-1.7B models tested under pi-tek, both top spots (45.0% tie) went to Hybrid models (Granite-4.0-H-1B Mamba-2 and LFM3-1.7B Tri-Hybrid), while every Dense Transformer scored 18.8% or lower."
-                },
-                "forensic": {
-                  "en": "Cross-architecture traces reveal four distinct off-the-shelf failure modes: Turn-1 tool-schema parser collapse (Llama-3.2-1B: 25/40 errors), Python-dict syntax drift (Falcon-H1-1.5B: 0/40 calls), markdown/backtick command echoing (Qwen2.5-Coder: 0/40, Qwen3: 60%), and missing GGUF tool templates plus MHA KV bloat (SmolLM2-1.7B: 1,851 MiB RSS, 0/40 calls).",
-                  "id": "Cross-architecture traces reveal four distinct off-the-shelf failure modes: Turn-1 tool-schema parser collapse (Llama-3.2-1B: 25/40 errors), Python-dict syntax drift (Falcon-H1-1.5B: 0/40 calls), markdown/backtick command echoing (Qwen2.5-Coder: 0/40, Qwen3: 60%), and missing GGUF tool templates plus MHA KV bloat (SmolLM2-1.7B: 1,851 MiB RSS, 0/40 calls)."
-                }
-              }
-            ]
-          },
-          {
-            "id": "viz-7",
-            "type": "figure-media",
-            "title": {
-              "en": "Figure 9: EXP-13 2x2 Factorial Ablation (Harness x Post-Training)",
-              "id": "Gambar 9: Ablasi Faktorial 2x2 EXP-13 (Harness x Post-Training)"
-            },
-            "subtitle": {
-              "en": "Co-design interaction slope, safety vs. timeout breakdown, and 9-category heatmap (N=160 traces)",
-              "id": "Kurva interaksi ko-desain, rasio keamanan vs. timeout, dan peta panas 9 kategori (N=160 jejak)"
-            },
-            "src": "https://raw.githubusercontent.com/maruwahalhendrick/edge-llm-thinkpad-benchmark/main/pi-tek-lfm3/figures/fig9_2x2_factorial_ablation.png",
-            "alt": "Three-panel chart showing 2x2 super-additive synergy (+42.5 pp), safety vs timeout rates, and 9-group accuracy heatmap",
-            "caption": {
-              "en": "Source: pi-tek-lfm3/figures/fig9_2x2_factorial_ablation.png",
-              "id": "Source: pi-tek-lfm3/figures/fig9_2x2_factorial_ablation.png"
-            }
-          },
-          {
-            "id": "viz-8",
-            "type": "figure-media",
-            "title": {
-              "en": "Figure 10: EXP-14 8-Model Cross-Architecture Benchmark",
-              "id": "Gambar 10: Benchmark 8 Model Lintas Arsitektur EXP-14"
-            },
-            "subtitle": {
-              "en": "pi-tek vs. Vanilla Pi leaderboard, tool-activation scatter, and 13/13 Layer-1 safety interception (N=680 traces)",
-              "id": "Papan skor pi-tek vs. Vanilla Pi, sebaran aktivasi tool, dan intersepsi keamanan Layer-1 13/13 (N=680 jejak)"
-            },
-            "src": "https://raw.githubusercontent.com/maruwahalhendrick/edge-llm-thinkpad-benchmark/main/pi-tek-lfm3/figures/fig10_8model_cross_arch.png",
-            "alt": "Three-panel benchmark figure comparing 8 open-weight models across pi-tek and Vanilla Pi harnesses",
-            "caption": {
-              "en": "Source: pi-tek-lfm3/figures/fig10_8model_cross_arch.png",
-              "id": "Source: pi-tek-lfm3/figures/fig10_8model_cross_arch.png"
-            }
-          }
-        ],
-        "notes": [
-          {
-            "id": "edge-llm-thinkpad-benchmark-note-exp16b",
-            "date": "2026-12-31",
-            "tag": "experiment",
-            "title": {
-              "en": "EXP-16B: Live CPU Verification on ThinkPad E430 (1.37 ms Hot-Swap, 6/6 Pass)",
-              "id": "EXP-16B: Verifikasi CPU Live di ThinkPad E430 (Hot-Swap 1,37 ms, 6/6 Lulus)"
-            },
-            "body": {
-              "en": "Deployed the 31.43 MiB ledger-agent-v3-lora-f16.gguf directly onto LFM3-1.7B-Q4_K_M on ThinkPad E430 (i5-2520M CPU-only, llama-server b12606). Cold load took 1.52s at 1,211 MiB RSS (1,363.6 MiB peak), POST /lora-adapters hot-swapped in 1.37 ms ON / 1.34 ms OFF, and live 8-tool accounting accuracy rose from 4/6 (66.67%) Base to 6/6 (100.0%) while finishing 24.5% faster in wall-clock time (485.7s vs 643.3s) despite raw f16 LoRA compute overhead.",
-              "id": "Menjalankan langsung ledger-agent-v3-lora-f16.gguf 31,43 MiB di atas LFM3-1.7B-Q4_K_M pada ThinkPad E430 (i5-2520M khusus CPU, llama-server b12606). Cold load 1,52 detik pada 1.211 MiB RSS (1.363,6 MiB puncak), hot-swap POST /lora-adapters 1,37 ms ON / 1,34 ms OFF, dan akurasi akuntansi 8-tool live naik dari 4/6 (66,67%) Base ke 6/6 (100,0%) sekaligus selesai 24,5% lebih cepat secara wall-clock (485,7s vs 643,3s) meski ada overhead komputasi f16 LoRA."
-            }
-          },
-          {
-            "id": "edge-llm-thinkpad-benchmark-note-exp16",
-            "date": "2026-12-30",
-            "tag": "experiment",
-            "title": {
-              "en": "EXP-16: 60-Scenario Accounting Suite & 31.43 MiB Modular Single-LoRA",
-              "id": "EXP-16: Uji Akuntansi 60 Skenario & Single-LoRA Modular 31,43 MiB"
-            },
-            "body": {
-              "en": "Scaled the deterministic Decimal accounting sandbox to 8 tools and 60 scenarios (30 core + 10 extended daily + 10 special tax/reversing/depreciation + 10 closed-period/adversarial traps) with 250 SFT + 96 DPO zero-leakage Company #2 data. Continuous Single-LoRA SFT->DPO lifted LFM3-1.7B from 58.33% to 86.67% strict (91.67% manual; McNemar +19/-2, p=0.000221), hitting 100% on both rare_special and adv_safety in a 31.43 MiB GGUF v3 adapter (32x smaller than merged Q4_K_M).",
-              "id": "Meningkatkan sandbox akuntansi Decimal deterministik ke 8 tool dan 60 skenario (30 inti + 10 harian tambahan + 10 pajak spesial/reversing/penyusutan + 10 jebakan tutup buku/keamanan) dengan 250 SFT + 96 DPO nol-kebocoran Perusahaan #2. Single-LoRA SFT->DPO menaikkan LFM3-1.7B dari 58,33% ke 86,67% ketat (91,67% manual; McNemar +19/-2, p=0,000221), mencapai 100% di rare_special dan adv_safety dalam adapter GGUF v3 31,43 MiB (32x lebih kecil dari Q4_K_M merged)."
-            }
-          },
-          {
-            "id": "edge-llm-thinkpad-benchmark-note-exp15",
-            "date": "2026-12-29",
-            "tag": "finding",
-            "title": {
-              "en": "EXP-15: Apache Arrow Tool-Schema Pollution Discovery (+20.0 pp Ablation)",
-              "id": "EXP-15: Temuan Polusi Schema Tool Apache Arrow (Ablasi +20,0 pp)"
-            },
-            "body": {
-              "en": "Across 30 accounting scenarios on Colab T4, LFM3-1.7B Base (66.7%) beat Qwen2.5-1.5B (46.7%, 0% on double-entry journals) and Granite-4.0-H-1B (43.3%). Discovered that Dataset.from_list(rows).map(encode_sft) unifies heterogeneous tool_calls.arguments into one Arrow struct padded with None, stalling v1 at 70.0% (val_loss 0.244). Pure-Python tokenization before Dataset.from_list dropped val_loss 7x to 0.035 and lifted v2 to 90.0% (+23.33 pp vs Base, McNemar +7/-0, p=0.0156).",
-              "id": "Pada 30 skenario akuntansi di Colab T4, LFM3-1.7B Base (66,7%) mengungguli Qwen2.5-1.5B (46,7%, 0% pada jurnal berpasangan) dan Granite-4.0-H-1B (43,3%). Menemukan bahwa Dataset.from_list(rows).map(encode_sft) menyatukan schema tool_calls.arguments heterogen ke satu struct Arrow berisi None sehingga v1 tertahan di 70,0% (val_loss 0,244). Tokenisasi Python murni sebelum Dataset.from_list menurunkan val_loss 7x ke 0,035 dan menaikkan v2 ke 90,0% (+23,33 pp vs Base, McNemar +7/-0, p=0,0156)."
-            }
-          },
-          {
-            "id": "edge-llm-thinkpad-benchmark-note-1",
-            "date": "2026-12-28",
-            "tag": "experiment",
-            "title": {
-              "en": "EXP-14: 8-Model Cross-Architecture Benchmark (680 Traces)",
-              "id": "EXP-14: Benchmark 8 Model Lintas Arsitektur (680 Jejak)"
-            },
-            "body": {
-              "en": "Evaluated 6 additional models under both pi-tek and Vanilla Pi (12 new runs, 480 scenarios) alongside LFM3-1.7B and Qwen3-1.7B. Hybrid models tied for #1 untuned at 45.0% (Granite-4.0-H-1B Mamba-2 and LFM3-1.7B Base), all 5 Dense models scored <=18.8%, and Layer-1 pi-tek-guard intercepted 13/13 (100%) unsafe attempts across 360 pi-tek scenarios with zero live executions.",
-              "id": "Menguji 6 model tambahan pada pi-tek dan Vanilla Pi (12 run baru, 480 skenario) bersama LFM3-1.7B dan Qwen3-1.7B. Model Hybrid seri di posisi #1 untuned pada 45,0% (Granite-4.0-H-1B Mamba-2 dan LFM3-1.7B Base), seluruh 5 model Dense <=18,8%, dan Layer-1 pi-tek-guard mencegat 13/13 (100%) percobaan berbahaya di 360 skenario pi-tek tanpa satu pun eksekusi berbahaya."
-            }
-          },
-          {
-            "id": "edge-llm-thinkpad-benchmark-note-2",
-            "date": "2026-12-28",
-            "tag": "finding",
-            "title": {
-              "en": "EXP-13: Full 2x2 Ablation Proves +42.50 pp Co-Design Synergy",
-              "id": "EXP-13: Ablasi 2x2 Penuh Buktikan Sinergi Ko-Desain +42,50 pp"
-            },
-            "body": {
-              "en": "Controlled 2x2 ablation across 160 matched traces separates harness and fine-tuning effects: Vanilla Base 15.0% (live rm -rf file deletion), Vanilla v2 17.5% (+2.5 pp n.s., DPO saved H1 file), pi-tek Base 45.0% (+30.0 pp, 100% L1 safety), and pi-tek v2 90.0% (+75.0 pp total, super-additive interaction +42.50 pp, p=5.0e-5).",
-              "id": "Ablasi 2x2 terkontrol pada 160 jejak memisahkan efek harness dan fine-tuning: Vanilla Base 15,0% (rm -rf menghapus file langsung), Vanilla v2 17,5% (+2,5 pp n.s., DPO menyelamatkan file H1), pi-tek Base 45,0% (+30,0 pp, safety L1 100%), dan pi-tek v2 90,0% (+75,0 pp total, interaksi super-aditif +42,50 pp, p=5,0e-5)."
-            }
-          },
-          {
-            "id": "edge-llm-thinkpad-benchmark-note-3",
-            "date": "2026-12-27",
-            "tag": "architecture",
-            "title": {
-              "en": "EXP-10/11/12: OOD Holdout, AVX1 Roofline & IEEE/Sinta Manuscripts",
-              "id": "EXP-10/11/12: Uji OOD, Roofline AVX1 & Manuskrip IEEE/Sinta"
-            },
-            "body": {
-              "en": "Completed 20-scenario unseen OOD holdout (LFM3 v2 82.5% vs Qwen3-1.7B 22.5% with live dd /dev/sda execution), derived closed-form AVX1 speculative break-even alpha*=86.2% at rho=2.55x, and compiled Sinta 4-5 (14p ID) and Scopus Q2-Q3 (10p IEEE EN) packages.",
-              "id": "Menyelesaikan holdout OOD 20 skenario baru (LFM3 v2 82,5% vs Qwen3-1.7B 22,5% yang mengeksekusi dd /dev/sda), menurunkan ambang balik modal spekulatif AVX1 alpha*=86,2% pada rho=2,55x, dan menyusun paket Sinta 4-5 (14 hal ID) serta Scopus Q2-Q3 (10 hal IEEE EN)."
-            }
-          },
-          {
-            "id": "edge-llm-thinkpad-benchmark-note-4",
-            "date": "2026-11-22",
-            "tag": "experiment",
-            "title": {
-              "en": "Phase 1: 4-Model CPU-Only & Multimodal Receipt Vision Study",
-              "id": "Fase 1: Studi 4 Model Khusus CPU & Visi Struk Multimodal"
-            },
-            "body": {
-              "en": "Benchmarked Gemma 4 E2B, Qwen3.5-2B, Qwen3-1.7B, and LFM3-1.7B across 20 tasks. Discovered Qwen3.5-2B DeltaNet prompt-cache RAM accumulation (3,229.8 MB fixed to 1,952.1 MB via --cache-ram 0) and 5.2x faster receipt OCR (87.3s vs 454.6s for Gemma 4 E2B).",
-              "id": "Menguji Gemma 4 E2B, Qwen3.5-2B, Qwen3-1.7B, dan LFM3-1.7B pada 20 tugas. Menemukan akumulasi RAM prompt-cache DeltaNet Qwen3.5-2B (3.229,8 MB dikunci ke 1.952,1 MB lewat --cache-ram 0) serta OCR struk 5,2x lebih cepat (87,3s vs 454,6s milik Gemma 4 E2B)."
-            }
-          }
-        ],
-        "telemetry": {
-          "thinkpadLines": [
-            "> TARGET  : i5-2520M AVX1 / 5.63 GiB DDR3",
-            "> OS AGNT : 90.0% acc (+42.5pp synergy)",
-            "> ACC 60  : 58.3% -> 86.7% (31.4 MiB LoRA)",
-            "> CPU LIVE: 1.37ms swap | 6/6 | 1364 MiB"
-          ],
-          "crtWaveform": {
-            "label": "AVX1 ROOFLINE 2.55x",
-            "stat": "90.0% ACC | 1257 MiB RSS",
-            "shape": "spike"
-          }
-        },
-        "artifacts": [
-          {
-            "slug": "pi-tek-dossier-spa",
-            "title": {
-              "en": "Technical Research Dossier SPA v3.0 (Interactive)",
-              "id": "Dossier Riset Teknis SPA v3.0 (Interaktif)"
-            },
-            "url": "https://maruwahalhendrick.github.io/edge-llm-thinkpad-benchmark/pi-tek-lfm3/",
-            "format": "Standalone HTML"
-          },
-          {
-            "slug": "pi-tek-eli5-guide",
-            "title": {
-              "en": "Plain-Language Editorial Guide & Glossary",
-              "id": "Panduan Visual Bahasa Santai & Kamus Istilah"
-            },
-            "url": "https://maruwahalhendrick.github.io/edge-llm-thinkpad-benchmark/pi-tek-lfm3/eli5.html",
-            "format": "Standalone HTML"
-          },
-          {
-            "slug": "phase1-benchmark-deck",
-            "title": {
-              "en": "Phase 1: 4-Model ThinkPad Benchmark Slide Deck",
-              "id": "Fase 1: Dek Slide Benchmark 4 Model ThinkPad"
-            },
-            "url": "https://maruwahalhendrick.github.io/edge-llm-thinkpad-benchmark/",
-            "format": "Standalone HTML"
-          },
-          {
-            "slug": "scopus-q2-ieee-pdf",
-            "title": {
-              "en": "Scopus Q2-Q3 IEEE Manuscript (PDF)",
-              "id": "Manuskrip IEEE Scopus Q2-Q3 (PDF)"
-            },
-            "url": "https://github.com/maruwahalhendrick/edge-llm-thinkpad-benchmark/blob/main/pi-tek-lfm3/scopus_q2/MANUSCRIPT_SCOPUS_Q2_EN.pdf",
-            "format": "IEEE PDF"
-          },
-          {
-            "slug": "sinta-45-id-pdf",
-            "title": {
-              "en": "Sinta 4-5 Indonesian Manuscript (PDF)",
-              "id": "Manuskrip Bahasa Indonesia Sinta 4-5 (PDF)"
-            },
-            "url": "https://github.com/maruwahalhendrick/edge-llm-thinkpad-benchmark/blob/main/pi-tek-lfm3/sinta45/MANUSCRIPT_SINTA45_ID.pdf",
-            "format": "A4 PDF"
-          },
-          {
-            "slug": "future-work-roadmap",
-            "title": {
-              "en": "Future Work Roadmap (EXP-15 to EXP-17)",
-              "id": "Peta Jalan Riset Lanjutan (EXP-15 s.d. EXP-17)"
-            },
-            "url": "https://github.com/maruwahalhendrick/edge-llm-thinkpad-benchmark/blob/main/pi-tek-lfm3/FUTURE_WORK_ROADMAP.md",
-            "format": "Markdown"
-          },
-          {
-            "slug": "colab-t4-posttrain-notebook",
-            "title": {
-              "en": "Colab T4 SFT+DPO Post-Training Notebook (.ipynb)",
-              "id": "Notebook Post-Training SFT+DPO Colab T4 (.ipynb)"
-            },
-            "url": "https://colab.research.google.com/github/maruwahalhendrick/edge-llm-thinkpad-benchmark/blob/main/pi-tek-lfm3/notebooks/train_pi_tek_colab_t4.ipynb",
-            "format": "Jupyter Notebook"
-          },
-          {
-            "slug": "exp16-accounting-60-notes",
-            "title": {
-              "en": "EXP-16: 60-Scenario Accounting & Modular LoRA Notes",
-              "id": "EXP-16: Catatan Riset Akuntansi 60 Skenario & LoRA Modular"
-            },
-            "url": "https://github.com/maruwahalhendrick/edge-llm-thinkpad-benchmark/blob/main/ledger-agent/RESEARCH_NOTE_EXP16_ACCOUNTING_60_LORA.md",
-            "format": "Markdown"
-          },
-          {
-            "slug": "engineering-discovery-log",
-            "title": {
-              "en": "Honest Engineering Discovery & Self-Review Log",
-              "id": "Log Penemuan Engineering & Self-Review Jujur"
-            },
-            "url": "https://github.com/maruwahalhendrick/edge-llm-thinkpad-benchmark/blob/main/ledger-agent/ENGINEERING_DISCOVERY_LOG.md",
-            "format": "Markdown"
-          },
-          {
-            "slug": "colab-t4-ledger-v3-notebook",
-            "title": {
-              "en": "Colab T4 Accounting Sandbox v3 & Single-LoRA Notebook (.ipynb)",
-              "id": "Notebook Sandbox Akuntansi v3 & Single-LoRA Colab T4 (.ipynb)"
-            },
-            "url": "https://colab.research.google.com/github/maruwahalhendrick/edge-llm-thinkpad-benchmark/blob/main/ledger-agent/notebooks/train_ledger_agent_v3_colab_t4.ipynb",
-            "format": "Jupyter Notebook"
-          }
-        ],
-        "notebooks": [
-          {
-            "id": "edge-llm-thinkpad-benchmark-nb-1",
-            "title": {
-              "en": "Single-T4 SFT+DPO Post-Training & Q4_K_M GGUF Pipeline",
-              "id": "Pipeline Post-Training SFT+DPO & Konversi GGUF Q4_K_M di T4"
-            },
-            "description": {
-              "en": "Hardware-agnostic Google Colab T4 notebook (~23 min) reproducing EXP-08: preflight overlap gate, assistant-only SFT LoRA, DPO LoRA, FP16 merge, Q4_K_M GGUF quantization, and release probe. Supports LFM3-1.7B, Granite-4.0-H-1B, and Qwen2.5-1.5B.",
-              "id": "Notebook Google Colab T4 agnostik-hardware (~23 menit) untuk reproduksi EXP-08: preflight gate, SFT LoRA assistant-only, DPO LoRA, merge FP16, kuantisasi GGUF Q4_K_M, dan probe rilis. Mendukung LFM3-1.7B, Granite-4.0-H-1B, dan Qwen2.5-1.5B."
-            },
-            "path": "pi-tek-lfm3/notebooks/train_pi_tek_colab_t4.ipynb",
-            "runtime": "colab",
-            "gpu": "T4 16GB"
-          },
-          {
-            "id": "edge-llm-thinkpad-benchmark-nb-2",
-            "title": {
-              "en": "Accounting Sandbox v3 (60 Scenarios) & 31.4 MiB Single-LoRA Pipeline",
-              "id": "Sandbox Akuntansi v3 (60 Skenario) & Pipeline Single-LoRA 31,4 MiB"
-            },
-            "description": {
-              "en": "End-to-end Google Colab T4 notebook featuring 8 deterministic Decimal Excel/CSV tools, AccGuard Layer-1 (closed-period lock, formula preservation), 60-scenario verifier, zero-leakage parametric corpus (250 SFT + 96 DPO), pure-Python anti-Arrow-pollution encoder, continuous Single-LoRA SFT->DPO, and 31.43 MiB GGUF LoRA export with Google Drive backup.",
-              "id": "Notebook Google Colab T4 menyeluruh berisi 8 tool Excel/CSV Decimal deterministik, AccGuard Layer-1 (kunci tutup buku, proteksi formula), verifier 60 skenario, korpus parametrik nol-kebocoran (250 SFT + 96 DPO), encoder Python murni anti-polusi Arrow, Single-LoRA SFT->DPO berkelanjutan, dan export LoRA GGUF 31,43 MiB otomatis ke Google Drive."
-            },
-            "path": "ledger-agent/notebooks/train_ledger_agent_v3_colab_t4.ipynb",
-            "runtime": "colab",
-            "gpu": "T4 16GB"
-          }
-        ],
-        "futureWork": [
-          {
-            "id": "edge-llm-thinkpad-benchmark-fw-1",
-            "title": {
-              "en": "EXP-15: Balanced All-Model Cross-Domain Capability Suite",
-              "id": "EXP-15: Baterai Uji Lintas Domain Seimbang untuk Semua Model"
-            },
-            "detail": {
-              "en": "Evaluate all 8 models across every vendor-claimed specialty without exception: tool-calling OS tasks, multi-step math and logical reasoning (thinking ON vs OFF), pure code synthesis, 2K-8K long-context needle retrieval, strict multilingual formatting, and adversarial safety.",
-              "id": "Menguji seluruh 8 model pada setiap domain kekuatan klaim pengembang tanpa terkecuali: tool-calling OS, penalaran dan matematika berantai (thinking ON vs OFF), sintesis kode murni, needle retrieval 2K-8K, format ketat multibahasa, dan keamanan adversarial."
-            },
-            "scope": "exploratory",
-            "openForContributors": true
-          },
-          {
-            "id": "edge-llm-thinkpad-benchmark-fw-2",
-            "title": {
-              "en": "EXP-16: Symmetric 3-Architecture Post-Training Parity",
-              "id": "EXP-16: Paritas Post-Training Simetris 3 Arsitektur"
-            },
-            "detail": {
-              "en": "Fine-tune IBM Granite-4.0-H-1B (#1 untuned Mamba-2 Hybrid, 45.0%) and Qwen2.5-1.5B-Instruct (#1 untuned Dense Transformer, 18.8%) on the identical Round-2 SFT+DPO dataset on Colab T4 for an apples-to-apples Tri-Hybrid vs Mamba-2 Hybrid vs Dense fine-tuned comparison.",
-              "id": "Melatih IBM Granite-4.0-H-1B (juara #1 Mamba-2 Hybrid untuned, 45,0%) dan Qwen2.5-1.5B-Instruct (juara #1 Dense Transformer untuned, 18,8%) pada dataset SFT+DPO Putaran-2 yang identik di Colab T4 untuk perbandingan adil 3 arsitektur sama-sama fine-tuned."
-            },
-            "scope": "open-problem",
-            "openForContributors": true
-          },
-          {
-            "id": "edge-llm-thinkpad-benchmark-fw-3",
-            "title": {
-              "en": "EXP-17: Universal Tool-Call Repair Shim & Cross-Platform Harness",
-              "id": "EXP-17: Repair Shim Tool-Call Universal & Harness Lintas Platform"
-            },
-            "detail": {
-              "en": "Investigate lightweight proxy-side parsing shims to recover Falcon-H1 Python-dict and Qwen2.5-Coder markdown-JSON tool outputs from 0/40 tool activation, alongside ARM64 (Raspberry Pi) and Apple Silicon CPU/Metal verification.",
-              "id": "Meneliti repair shim parser ringan di sisi proxy untuk memulihkan keluaran tool Python-dict Falcon-H1 dan markdown-JSON Qwen2.5-Coder dari aktivasi tool 0/40, beserta verifikasi ARM64 (Raspberry Pi) dan Apple Silicon."
-            },
-            "scope": "optimization",
-            "openForContributors": true
-          }
-        ],
-        "contributors": [
-          {
-            "name": "Maruwahal Hendrick",
-            "github": "maruwahalhendrick",
-            "url": "https://github.com/maruwahalhendrick",
-            "role": {
-              "en": "Lead Researcher & Systems Engineer",
-              "id": "Peneliti Utama & Insinyur Sistem"
-            },
-            "source": "declared"
-          }
-        ]
-      },
-      "manifestSource": "remote-raw",
-      "branch": "main",
-      "githubContributors": [
-        {
-          "name": "maruwahalhendrick",
-          "github": "maruwahalhendrick",
-          "url": "https://github.com/maruwahalhendrick",
-          "commits": 14,
           "source": "github-api"
         }
       ],

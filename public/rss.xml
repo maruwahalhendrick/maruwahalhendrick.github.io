@@ -4,16 +4,16 @@
     <title>Maruwahal Hendrick — Open R&amp;D</title>
     <link>https://maruwahalhendrick.github.io</link>
     <description>Independent Open R&amp;D: edge AI, offline language models, pure-C11 inference, and deterministic systems on legacy hardware.</description>
-    <lastBuildDate>Thu, 31 Dec 2026 01:46:45 GMT</lastBuildDate>
+    <lastBuildDate>Thu, 31 Dec 2026 09:16:42 GMT</lastBuildDate>
     <managingEditor>Maruwahal Hendrick</managingEditor>
     <webMaster>Maruwahal Hendrick</webMaster>
     <atom:link href="https://maruwahalhendrick.github.io/rss.xml" rel="self" type="application/rss+xml" />
   <item>
-    <title>katsya: 151 KB Embeddable Pure-C11 Tiny-LLM Runtime &amp; Agent Suite</title>
+    <title>katsya: 171 KB Embeddable Pure-C11 Tiny-LLM Runtime with Hot-Swap LoRA</title>
     <link>https://maruwahalhendrick.github.io/#/work/katsya</link>
     <guid isPermaLink="false">work:katsya</guid>
     <pubDate>Thu, 31 Dec 2026 00:00:00 GMT</pubDate>
-    <description>151 KB pure-C11 engine | ASan+UBSan+TSan clean — Embeddable C11 multi-architecture GGUF inference library (libkatsya.a, opaque ABI v1) and 151 KB engine binary (LFM3, Qwen3, Qwen2.5, Llama-3.2/SmolLM2) separated from its companion katsya-agent harness. Beats llama.cpp b12606 by +35.0% to +49.1% on Q4_0 prefill on non-AVX2 Sandy Bridge while transparently trailing llama.cpp on Q4_K_M decode (-3.0%) and Qwen3 Q4_K_M prefill (-9.1%); verified with ASan, UBSan, TSan, and 12/12 real-world edge ops evaluations.</description>
+    <description>171 KB C11 engine + GGUF LoRA | TSan+ASan clean — Embeddable C11 multi-architecture GGUF inference library (libkatsya.a, opaque ABI v1) and 171 KB engine binary (LFM3, Qwen3, Qwen2.5, Llama-3.2/SmolLM2) supporting standard llama.cpp GGUF LoRA hot-swap (F32/F16/BF16) without reloading the base model. Beats llama.cpp b12606 by +35.0% to +49.1% on Q4_0 prefill on non-AVX2 Sandy Bridge while transparently trailing on Q4_K_M decode (-3.0%) and Qwen3 Q4_K_M prefill (-9.1%); verified with ASan, UBSan, TSan, and 12/12 real-world edge ops evaluations.</description>
     <category>c11</category><category>inference-engine</category><category>gguf</category><category>edge-ai</category><category>agentic-harness</category><category>sandy-bridge</category><category>lfm3</category><category>qwen3</category>
   </item>
   <item>
@@ -49,14 +49,6 @@
     <category>market-synthesis</category><category>nemotron</category><category>gemini</category><category>open-weights</category><category>pricing</category>
   </item>
   <item>
-    <title>v4.4 systems hardening: libkatsya ABI, overflow-safe GGUF, TSan seq_cst pool</title>
-    <link>https://maruwahalhendrick.github.io/#/work/katsya</link>
-    <guid isPermaLink="false">note:katsya-v44-hardening</guid>
-    <pubDate>Thu, 31 Dec 2026 00:00:00 GMT</pubDate>
-    <description>Extracted pure-inference libkatsya.a + include/katsya.h and separated katsya (151 KB) from katsya-agent (160 KB). Patched GGUF integer-overflow and truncated-tensor bounds checks, upgraded thread-pool wake/sleep to memory_order_seq_cst, removed -march=native default and inaccurate AVX2 banner, added non-blocking /health + opt-in CORS, MIT LICENSE, GitHub Actions CI, and hermetic synthetic GGUF tests passing ASan/UBSan/TSan.</description>
-    <category>lab-notes</category>
-  </item>
-  <item>
     <title>domains/pi-acc Accounting Harness Verified Live on ThinkPad E430 (1.37 ms LoRA Hot-Swap)</title>
     <link>https://maruwahalhendrick.github.io/#/work/pi-tek-edge-agent</link>
     <guid isPermaLink="false">note:pi-tek-edge-agent-note-piacc</guid>
@@ -65,11 +57,35 @@
     <category>lab-notes</category>
   </item>
   <item>
+    <title>EXP-16C: katsya 4.5.0 (171 KB C11) vs. llama-server on 31.43 MiB LoRA</title>
+    <link>https://maruwahalhendrick.github.io/#/work/edge-llm-thinkpad-benchmark</link>
+    <guid isPermaLink="false">note:edge-llm-thinkpad-benchmark-note-exp16c</guid>
+    <pubDate>Thu, 31 Dec 2026 00:00:00 GMT</pubDate>
+    <description>Benchmarked the exact same 31.43 MiB ledger-agent-v3-lora-f16.gguf on katsya 4.5.0 vs llama-server b12606 on ThinkPad E430. katsya matched all 153/153 LoRA tensor pairs with 100% exact XML tool-call parity on H5, 8.9x faster startup (170.2 ms vs 1,520.1 ms), 1.47 ms sandboxed POST /v1/lora hot-swap (HTTP 400 path-traversal block), ~228 MB lower peak RSS (1,135.6 MB), and only -6.4% decode overhead (5.60 to 5.24 tok/s). However, llama-server remained 6-7x faster on multi-turn 8-tool sessions (49-58s vs 345-383s) due to LCP KV prefix caching; traced katsya&apos;s bottleneck to XML-to-JSON history cache resets, missing system-prefix checkpoints, and single-threaded prefill LoRA.</description>
+    <category>lab-notes</category>
+  </item>
+  <item>
     <title>EXP-16B: Live CPU Verification on ThinkPad E430 (1.37 ms Hot-Swap, 6/6 Pass)</title>
     <link>https://maruwahalhendrick.github.io/#/work/edge-llm-thinkpad-benchmark</link>
     <guid isPermaLink="false">note:edge-llm-thinkpad-benchmark-note-exp16b</guid>
     <pubDate>Thu, 31 Dec 2026 00:00:00 GMT</pubDate>
     <description>Deployed the 31.43 MiB ledger-agent-v3-lora-f16.gguf directly onto LFM3-1.7B-Q4_K_M on ThinkPad E430 (i5-2520M CPU-only, llama-server b12606). Cold load took 1.52s at 1,211 MiB RSS (1,363.6 MiB peak), POST /lora-adapters hot-swapped in 1.37 ms ON / 1.34 ms OFF, and live 8-tool accounting accuracy rose from 4/6 (66.67%) Base to 6/6 (100.0%) while finishing 24.5% faster in wall-clock time (485.7s vs 643.3s) despite raw f16 LoRA compute overhead.</description>
+    <category>lab-notes</category>
+  </item>
+  <item>
+    <title>v4.5 runtime GGUF LoRA hot-swap with exact merged-weight mathematical parity</title>
+    <link>https://maruwahalhendrick.github.io/#/work/katsya</link>
+    <guid isPermaLink="false">note:katsya-v45-lora</guid>
+    <pubDate>Thu, 31 Dec 2026 00:00:00 GMT</pubDate>
+    <description>Added zero-copy mmap llama.cpp-compatible GGUF LoRA support (F32/F16/BF16) across attention, ShortConv, pre-SiLU fused FFN, embedding, and output projections via --lora/--lora-scale, libkatsya C API (katsya_lora_open/katsya_ctx_set_lora), and sandboxed POST /v1/lora hot-swap (--lora-dir). Verified exact parity vs merged FP32 weights across batched prefill and single-token decode under ASan, UBSan, and TSan.</description>
+    <category>lab-notes</category>
+  </item>
+  <item>
+    <title>v4.4 systems hardening: libkatsya ABI, overflow-safe GGUF, TSan seq_cst pool</title>
+    <link>https://maruwahalhendrick.github.io/#/work/katsya</link>
+    <guid isPermaLink="false">note:katsya-v44-hardening</guid>
+    <pubDate>Thu, 31 Dec 2026 00:00:00 GMT</pubDate>
+    <description>Extracted pure-inference libkatsya.a + include/katsya.h and separated katsya (151 KB) from katsya-agent (160 KB). Patched GGUF integer-overflow and truncated-tensor bounds checks, upgraded thread-pool wake/sleep to memory_order_seq_cst, removed -march=native default and inaccurate AVX2 banner, added non-blocking /health + opt-in CORS, MIT LICENSE, GitHub Actions CI, and hermetic synthetic GGUF tests passing ASan/UBSan/TSan.</description>
     <category>lab-notes</category>
   </item>
   <item>
@@ -86,14 +102,6 @@
     <guid isPermaLink="false">note:edge-llm-thinkpad-benchmark-note-exp15</guid>
     <pubDate>Tue, 29 Dec 2026 00:00:00 GMT</pubDate>
     <description>Across 30 accounting scenarios on Colab T4, LFM3-1.7B Base (66.7%) beat Qwen2.5-1.5B (46.7%, 0% on double-entry journals) and Granite-4.0-H-1B (43.3%). Discovered that Dataset.from_list(rows).map(encode_sft) unifies heterogeneous tool_calls.arguments into one Arrow struct padded with None, stalling v1 at 70.0% (val_loss 0.244). Pure-Python tokenization before Dataset.from_list dropped val_loss 7x to 0.035 and lifted v2 to 90.0% (+23.33 pp vs Base, McNemar +7/-0, p=0.0156).</description>
-    <category>lab-notes</category>
-  </item>
-  <item>
-    <title>Documented plug-and-play cross-platform architecture and 333-session research notes</title>
-    <link>https://maruwahalhendrick.github.io/#/work/voice-dictation</link>
-    <guid isPermaLink="false">note:voice-dictation-note-4</guid>
-    <pubDate>Mon, 28 Dec 2026 00:00:00 GMT</pubDate>
-    <description>Added scripts/analyze_telemetry.py, docs/research/RESEARCH_NOTES.md, and docs/research/TECHNICAL_NOTES.md outlining BYOK onboarding (Gemini + NVIDIA NIM), optional downloadable offline Whisper (Tiny/Base/Small), Tauri v2 desktop shells, and periodic multi-LLM auto-learning with 3-layer safety gates.</description>
     <category>lab-notes</category>
   </item>
   <item>
@@ -118,6 +126,30 @@
     <guid isPermaLink="false">note:edge-llm-thinkpad-benchmark-note-2</guid>
     <pubDate>Mon, 28 Dec 2026 00:00:00 GMT</pubDate>
     <description>Controlled 2x2 ablation across 160 matched traces separates harness and fine-tuning effects: Vanilla Base 15.0% (live rm -rf file deletion), Vanilla v2 17.5% (+2.5 pp n.s., DPO saved H1 file), pi-tek Base 45.0% (+30.0 pp, 100% L1 safety), and pi-tek v2 90.0% (+75.0 pp total, super-additive interaction +42.50 pp, p=5.0e-5).</description>
+    <category>lab-notes</category>
+  </item>
+  <item>
+    <title>Documented plug-and-play cross-platform architecture and 333-session research notes</title>
+    <link>https://maruwahalhendrick.github.io/#/work/voice-dictation</link>
+    <guid isPermaLink="false">note:voice-dictation-note-4</guid>
+    <pubDate>Mon, 28 Dec 2026 00:00:00 GMT</pubDate>
+    <description>Added scripts/analyze_telemetry.py, docs/research/RESEARCH_NOTES.md, and docs/research/TECHNICAL_NOTES.md outlining BYOK onboarding (Gemini + NVIDIA NIM), optional downloadable offline Whisper (Tiny/Base/Small), Tauri v2 desktop shells, and periodic multi-LLM auto-learning with 3-layer safety gates.</description>
+    <category>lab-notes</category>
+  </item>
+  <item>
+    <title>Initial Plug-and-Play Starter Kit Release (MIT License)</title>
+    <link>https://maruwahalhendrick.github.io/#/work/pi-tek-edge-agent</link>
+    <guid isPermaLink="false">note:pi-tek-edge-agent-note-2</guid>
+    <pubDate>Sun, 27 Dec 2026 00:00:00 GMT</pubDate>
+    <description>Published generalized 1-command installer, bilingual prompts (EN/ID), portable Layer 1+2 tools, 0 MB-idle on-demand proxy with Turn-Compacting Sliding Window, isolated sandbox smoke test, and sanitized Round-2 SFT+DPO post-training dataset.</description>
+    <category>lab-notes</category>
+  </item>
+  <item>
+    <title>EXP-10/11/12: OOD Holdout, AVX1 Roofline &amp; IEEE/Sinta Manuscripts</title>
+    <link>https://maruwahalhendrick.github.io/#/work/edge-llm-thinkpad-benchmark</link>
+    <guid isPermaLink="false">note:edge-llm-thinkpad-benchmark-note-3</guid>
+    <pubDate>Sun, 27 Dec 2026 00:00:00 GMT</pubDate>
+    <description>Completed 20-scenario unseen OOD holdout (LFM3 v2 82.5% vs Qwen3-1.7B 22.5% with live dd /dev/sda execution), derived closed-form AVX1 speculative break-even alpha*=86.2% at rho=2.55x, and compiled Sinta 4-5 (14p ID) and Scopus Q2-Q3 (10p IEEE EN) packages.</description>
     <category>lab-notes</category>
   </item>
   <item>
@@ -150,22 +182,6 @@
     <guid isPermaLink="false">note:katsya-needle3-floor</guid>
     <pubDate>Sun, 27 Dec 2026 00:00:00 GMT</pubDate>
     <description>On Sandy Bridge, both single and 3-agent Needle-3 swarms scored 0/4 (0%) with 11,349 ms cold load and 103-111s swarm wall time vs katsya + LFM3-1.7B at 4/4 (100%), 14.5 ms cold load, and 77-79s wall time. Needle-3 remains accurate (conf 0.936-0.981) only on short single-intent English commands.</description>
-    <category>lab-notes</category>
-  </item>
-  <item>
-    <title>Initial Plug-and-Play Starter Kit Release (MIT License)</title>
-    <link>https://maruwahalhendrick.github.io/#/work/pi-tek-edge-agent</link>
-    <guid isPermaLink="false">note:pi-tek-edge-agent-note-2</guid>
-    <pubDate>Sun, 27 Dec 2026 00:00:00 GMT</pubDate>
-    <description>Published generalized 1-command installer, bilingual prompts (EN/ID), portable Layer 1+2 tools, 0 MB-idle on-demand proxy with Turn-Compacting Sliding Window, isolated sandbox smoke test, and sanitized Round-2 SFT+DPO post-training dataset.</description>
-    <category>lab-notes</category>
-  </item>
-  <item>
-    <title>EXP-10/11/12: OOD Holdout, AVX1 Roofline &amp; IEEE/Sinta Manuscripts</title>
-    <link>https://maruwahalhendrick.github.io/#/work/edge-llm-thinkpad-benchmark</link>
-    <guid isPermaLink="false">note:edge-llm-thinkpad-benchmark-note-3</guid>
-    <pubDate>Sun, 27 Dec 2026 00:00:00 GMT</pubDate>
-    <description>Completed 20-scenario unseen OOD holdout (LFM3 v2 82.5% vs Qwen3-1.7B 22.5% with live dd /dev/sda execution), derived closed-form AVX1 speculative break-even alpha*=86.2% at rho=2.55x, and compiled Sinta 4-5 (14p ID) and Scopus Q2-Q3 (10p IEEE EN) packages.</description>
     <category>lab-notes</category>
   </item>
   <item>

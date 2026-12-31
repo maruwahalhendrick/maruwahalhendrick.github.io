@@ -1,7 +1,7 @@
 {
   "protocol": "maruwahal-atelier/v1",
   "gateMode": "strict-opt-in (portal=\"maruwahal-open-rd\" && publish=true && shelfTier in [0,1])",
-  "syncedAt": "2026-12-31T01:46:45.825Z",
+  "syncedAt": "2026-12-31T09:16:42.069Z",
   "scannedGithubRepos": 22,
   "includedEntries": 5,
   "protocolManifestsLoaded": 4,
