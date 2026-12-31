@@ -4,23 +4,23 @@
     <title>Maruwahal Hendrick — Open R&amp;D</title>
     <link>https://maruwahalhendrick.github.io</link>
     <description>Independent Open R&amp;D: edge AI, offline language models, pure-C11 inference, and deterministic systems on legacy hardware.</description>
-    <lastBuildDate>Wed, 30 Dec 2026 17:31:17 GMT</lastBuildDate>
+    <lastBuildDate>Thu, 31 Dec 2026 01:46:45 GMT</lastBuildDate>
     <managingEditor>Maruwahal Hendrick</managingEditor>
     <webMaster>Maruwahal Hendrick</webMaster>
     <atom:link href="https://maruwahalhendrick.github.io/rss.xml" rel="self" type="application/rss+xml" />
   <item>
-    <title>katsya: 189 KB Pure-C11 Tiny-Model Inference Engine &amp; Agentic Harness</title>
+    <title>katsya: 151 KB Embeddable Pure-C11 Tiny-LLM Runtime &amp; Agent Suite</title>
     <link>https://maruwahalhendrick.github.io/#/work/katsya</link>
     <guid isPermaLink="false">work:katsya</guid>
-    <pubDate>Sun, 27 Dec 2026 00:00:00 GMT</pubDate>
-    <description>189 KB C11 ELF | 12/12 real-world eval — Standalone C11 multi-architecture LLM inference engine (LFM3, Qwen3, Qwen2.5, Llama-3.2/SmolLM2), embedded tiny-model agentic harness, and OpenAI-compatible HTTP/SSE server built for &lt;=2B models on legacy hardware. Compiles to a 189 KB ELF binary (-lm -lpthread), beats llama.cpp b12606 by +35.0% to +49.1% on Q4_0 prefill, cuts Qwen3-1.7B KV state heap by 46.6% via native SSSE3 Q8_0 KV cache, and scores 12/12 (100%) across 3 local &lt;=2B models on real-world edge ops and security evaluations.</description>
+    <pubDate>Thu, 31 Dec 2026 00:00:00 GMT</pubDate>
+    <description>151 KB pure-C11 engine | ASan+UBSan+TSan clean — Embeddable C11 multi-architecture GGUF inference library (libkatsya.a, opaque ABI v1) and 151 KB engine binary (LFM3, Qwen3, Qwen2.5, Llama-3.2/SmolLM2) separated from its companion katsya-agent harness. Beats llama.cpp b12606 by +35.0% to +49.1% on Q4_0 prefill on non-AVX2 Sandy Bridge while transparently trailing llama.cpp on Q4_K_M decode (-3.0%) and Qwen3 Q4_K_M prefill (-9.1%); verified with ASan, UBSan, TSan, and 12/12 real-world edge ops evaluations.</description>
     <category>c11</category><category>inference-engine</category><category>gguf</category><category>edge-ai</category><category>agentic-harness</category><category>sandy-bridge</category><category>lfm3</category><category>qwen3</category>
   </item>
   <item>
     <title>Edge LLM &amp; Offline System Agent Benchmark on ThinkPad E430</title>
     <link>https://maruwahalhendrick.github.io/#/work/edge-llm-thinkpad-benchmark</link>
     <guid isPermaLink="false">work:edge-llm-thinkpad-benchmark</guid>
-    <pubDate>Wed, 30 Dec 2026 00:00:00 GMT</pubDate>
+    <pubDate>Thu, 31 Dec 2026 00:00:00 GMT</pubDate>
     <description>90.0% OS agent | 86.7% 60-case accounting (31.4 MiB LoRA) — End-to-end systems benchmark evaluating 1B-2B open-weight models on a CPU-only Lenovo ThinkPad E430 (Intel Core i5-2520M Sandy Bridge AVX1, 5.63 GiB DDR3 RAM, no GPU) plus Colab T4 post-training. Combines Phase-1 4-model memory/vision evaluation, Phase-2 EXP-01 through EXP-14 (pi-tek 2x2 co-design +42.50 pp synergy, 8-model 680-trace cross-architecture study, AVX1 roofline), and Phase-3 EXP-15/16: a 60-scenario deterministic office accounting sandbox lifting LFM3-1.7B from 58.33% to 86.67% strict (91.67% manual, p=0.000221) using a single 31.43 MiB modular LoRA GGUF.</description>
     <category>edge-llm</category><category>benchmark</category><category>thinkpad-e430</category><category>lfm3-1.7b</category><category>mamba-2</category><category>avx1</category><category>sft-dpo</category><category>ablation</category>
   </item>
@@ -28,7 +28,7 @@
     <title>pi-tek Edge Agent: Zero-RAM-Idle Offline PC Technician Harness</title>
     <link>https://maruwahalhendrick.github.io/#/work/pi-tek-edge-agent</link>
     <guid isPermaLink="false">work:pi-tek-edge-agent</guid>
-    <pubDate>Wed, 30 Dec 2026 00:00:00 GMT</pubDate>
+    <pubDate>Thu, 31 Dec 2026 00:00:00 GMT</pubDate>
     <description>0 MB idle model RAM | 13/13 (100%) L1 safety — One-command open-source starter kit turning any low-RAM CPU-only Linux laptop (&lt;6 GiB RAM, no GPU) into a 100% offline, tool-calling PC technician agent. Combines a deterministic TypeScript pre-execution guardrail (Layer 1), five zero-RAM OS-native CLI helpers (Layer 2), and an auto-sleeping OpenAI-compatible llama.cpp proxy (Layer 3) that idles at 0 MB model RAM (~13 MiB Python proxy) plus a sanitized SFT+DPO Round-2 post-training kit.</description>
     <category>edge-agent</category><category>cli-harness</category><category>llama-cpp</category><category>guardrails</category><category>zero-rag</category><category>offline-ai</category><category>lfm3-1.7b</category><category>modular-lora</category>
   </item>
@@ -49,11 +49,27 @@
     <category>market-synthesis</category><category>nemotron</category><category>gemini</category><category>open-weights</category><category>pricing</category>
   </item>
   <item>
-    <title>Added domains/pi-acc Offline Accounting Harness &amp; 31.43 MiB Single-LoRA Notebook</title>
+    <title>v4.4 systems hardening: libkatsya ABI, overflow-safe GGUF, TSan seq_cst pool</title>
+    <link>https://maruwahalhendrick.github.io/#/work/katsya</link>
+    <guid isPermaLink="false">note:katsya-v44-hardening</guid>
+    <pubDate>Thu, 31 Dec 2026 00:00:00 GMT</pubDate>
+    <description>Extracted pure-inference libkatsya.a + include/katsya.h and separated katsya (151 KB) from katsya-agent (160 KB). Patched GGUF integer-overflow and truncated-tensor bounds checks, upgraded thread-pool wake/sleep to memory_order_seq_cst, removed -march=native default and inaccurate AVX2 banner, added non-blocking /health + opt-in CORS, MIT LICENSE, GitHub Actions CI, and hermetic synthetic GGUF tests passing ASan/UBSan/TSan.</description>
+    <category>lab-notes</category>
+  </item>
+  <item>
+    <title>domains/pi-acc Accounting Harness Verified Live on ThinkPad E430 (1.37 ms LoRA Hot-Swap)</title>
     <link>https://maruwahalhendrick.github.io/#/work/pi-tek-edge-agent</link>
     <guid isPermaLink="false">note:pi-tek-edge-agent-note-piacc</guid>
-    <pubDate>Wed, 30 Dec 2026 00:00:00 GMT</pubDate>
-    <description>Extended the zero-mental-math Layer-1 guardrail pattern into domains/pi-acc with 8 deterministic Python Decimal + openpyxl tools, closed-period lock (&lt; 2026-12-01), append-only =SUM formula preservation, a 60-scenario verifier, and a Colab T4 notebook exporting a 31.43 MiB GGUF LoRA loadable via llama-server --lora on top of 1 shared LFM3-1.7B base model.</description>
+    <pubDate>Thu, 31 Dec 2026 00:00:00 GMT</pubDate>
+    <description>Extended Layer-1 zero-mental-math guardrails into domains/pi-acc (8 Decimal tools, closed-period lock, =SUM protection, 60-case verifier) and verified the 31.43 MiB GGUF LoRA live on ThinkPad E430 CPU: 1.52s cold load, 1.37 ms POST /lora-adapters hot-swap, 1,363.6 MiB peak RSS, 6/6 (100%) live CPU pass vs 4/6 Base, and -24.5% faster wall-clock completion.</description>
+    <category>lab-notes</category>
+  </item>
+  <item>
+    <title>EXP-16B: Live CPU Verification on ThinkPad E430 (1.37 ms Hot-Swap, 6/6 Pass)</title>
+    <link>https://maruwahalhendrick.github.io/#/work/edge-llm-thinkpad-benchmark</link>
+    <guid isPermaLink="false">note:edge-llm-thinkpad-benchmark-note-exp16b</guid>
+    <pubDate>Thu, 31 Dec 2026 00:00:00 GMT</pubDate>
+    <description>Deployed the 31.43 MiB ledger-agent-v3-lora-f16.gguf directly onto LFM3-1.7B-Q4_K_M on ThinkPad E430 (i5-2520M CPU-only, llama-server b12606). Cold load took 1.52s at 1,211 MiB RSS (1,363.6 MiB peak), POST /lora-adapters hot-swapped in 1.37 ms ON / 1.34 ms OFF, and live 8-tool accounting accuracy rose from 4/6 (66.67%) Base to 6/6 (100.0%) while finishing 24.5% faster in wall-clock time (485.7s vs 643.3s) despite raw f16 LoRA compute overhead.</description>
     <category>lab-notes</category>
   </item>
   <item>

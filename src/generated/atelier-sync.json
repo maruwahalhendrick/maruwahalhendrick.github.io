@@ -1,6 +1,6 @@
 {
   "protocol": "maruwahal-atelier/v1",
-  "syncedAt": "2026-12-30T17:31:16.798Z",
+  "syncedAt": "2026-12-31T01:46:45.825Z",
   "username": "maruwahalhendrick",
   "source": "github-api",
   "entries": [
@@ -626,20 +626,20 @@
         "kind": "project",
         "shelfTier": 1,
         "station": "harness",
-        "date": "2026-12-27",
+        "date": "2026-12-31",
         "title": {
-          "en": "katsya: 189 KB Pure-C11 Tiny-Model Inference Engine & Agentic Harness",
-          "id": "katsya: Engine Inferensi & Harness Agentik Model Kecil 189 KB Pure-C11"
+          "en": "katsya: 151 KB Embeddable Pure-C11 Tiny-LLM Runtime & Agent Suite",
+          "id": "katsya: Runtime Tiny-LLM Pure-C11 Embeddable 151 KB & Suite Agen"
         },
         "subtitle": {
-          "en": "Zero-dependency 4-architecture GGUF runtime, deterministic C pre-digest tools, and OpenAI SSE server for legacy non-AVX2 CPUs",
-          "id": "Runtime GGUF 4-arsitektur tanpa dependensi, alat pre-digest C deterministik, dan server OpenAI SSE untuk CPU lawas non-AVX2"
+          "en": "Zero-dependency 4-architecture libkatsya.a + katsya CLI/SSE server and companion katsya-agent for constrained non-AVX2 CPUs",
+          "id": "libkatsya.a + CLI/server SSE katsya 4-arsitektur tanpa dependensi serta pendamping katsya-agent untuk CPU terbatas non-AVX2"
         },
         "summary": {
-          "en": "Standalone C11 multi-architecture LLM inference engine (LFM3, Qwen3, Qwen2.5, Llama-3.2/SmolLM2), embedded tiny-model agentic harness, and OpenAI-compatible HTTP/SSE server built for <=2B models on legacy hardware. Compiles to a 189 KB ELF binary (-lm -lpthread), beats llama.cpp b12606 by +35.0% to +49.1% on Q4_0 prefill, cuts Qwen3-1.7B KV state heap by 46.6% via native SSSE3 Q8_0 KV cache, and scores 12/12 (100%) across 3 local <=2B models on real-world edge ops and security evaluations.",
-          "id": "Engine inferensi LLM multi-arsitektur C11 mandiri (LFM3, Qwen3, Qwen2.5, Llama-3.2/SmolLM2), harness agentik model kecil terintegrasi, dan server HTTP/SSE kompatibel OpenAI untuk model <=2B di perangkat lawas. Dikompilasi menjadi satu binary ELF 189 KB (-lm -lpthread), mengungguli llama.cpp b12606 sebesar +35,0% hingga +49,1% pada prefill Q4_0, memangkas heap state KV Qwen3-1.7B sebesar 46,6% lewat cache KV Q8_0 SSSE3 native, dan mencapai 12/12 (100%) pada 3 model lokal <=2B untuk evaluasi operasional dan keamanan edge."
+          "en": "Embeddable C11 multi-architecture GGUF inference library (libkatsya.a, opaque ABI v1) and 151 KB engine binary (LFM3, Qwen3, Qwen2.5, Llama-3.2/SmolLM2) separated from its companion katsya-agent harness. Beats llama.cpp b12606 by +35.0% to +49.1% on Q4_0 prefill on non-AVX2 Sandy Bridge while transparently trailing llama.cpp on Q4_K_M decode (-3.0%) and Qwen3 Q4_K_M prefill (-9.1%); verified with ASan, UBSan, TSan, and 12/12 real-world edge ops evaluations.",
+          "id": "Library inferensi GGUF multi-arsitektur C11 embeddable (libkatsya.a, opaque ABI v1) dan binary engine 151 KB (LFM3, Qwen3, Qwen2.5, Llama-3.2/SmolLM2) yang dipisahkan bersih dari harness pendamping katsya-agent. Mengungguli llama.cpp b12606 sebesar +35,0% hingga +49,1% pada prefill Q4_0 di Sandy Bridge non-AVX2 sambil mencatat secara transparan kekalahan pada decode Q4_K_M (-3,0%) dan prefill Qwen3 Q4_K_M (-9,1%); terverifikasi ASan, UBSan, TSan, serta 12/12 evaluasi ops edge dunia nyata."
         },
-        "headlineStat": "189 KB C11 ELF | 12/12 real-world eval",
+        "headlineStat": "151 KB pure-C11 engine | ASan+UBSan+TSan clean",
         "hardwareTarget": "ThinkPad E430 (i5-2520M Sandy Bridge, non-AVX2/FMA/F16C, 5.6 GiB RAM)",
         "installCmd": "make all test",
         "tags": [
@@ -655,13 +655,13 @@
         "metrics": [
           {
             "label": {
-              "en": "Binary footprint",
-              "id": "Ukuran binary"
+              "en": "Engine binary footprint",
+              "id": "Ukuran binary engine"
             },
-            "value": "189 KB",
+            "value": "151 KB",
             "note": {
-              "en": "v4.3 4-arch ELF (-lm -lpthread); 181 KB in v4.2",
-              "id": "ELF 4-arsitektur v4.3 (-lm -lpthread); 181 KB di v4.2"
+              "en": "v4.4 pure engine ELF (-lm -lpthread); companion katsya-agent 160 KB",
+              "id": "ELF engine murni v4.4 (-lm -lpthread); pendamping katsya-agent 160 KB"
             }
           },
           {
@@ -688,13 +688,13 @@
           },
           {
             "label": {
-              "en": "Qwen3 Q8_0 KV RAM savings",
-              "id": "Hemat RAM KV Q8_0 Qwen3"
+              "en": "Qwen3 Q8_0 vs FP16 KV heap",
+              "id": "Heap KV Q8_0 vs FP16 Qwen3"
             },
             "value": "-46.6%",
             "note": {
-              "en": "225.51 -> 120.51 MB state heap at ctx=2048 (-105 MB)",
-              "id": "Heap state 225,51 -> 120,51 MB di ctx=2048 (-105 MB)"
+              "en": "Internal q8_0 vs f16 at ctx=2048 (-105 MB); -23.6 MiB RSS vs llama.cpp q8_0",
+              "id": "q8_0 vs f16 internal di ctx=2048 (-105 MB); -23,6 MiB RSS vs llama.cpp q8_0"
             }
           },
           {
@@ -1079,6 +1079,19 @@
         ],
         "notes": [
           {
+            "id": "katsya-v44-hardening",
+            "date": "2026-12-31",
+            "tag": "release",
+            "title": {
+              "en": "v4.4 systems hardening: libkatsya ABI, overflow-safe GGUF, TSan seq_cst pool",
+              "id": "Hardening sistem v4.4: ABI libkatsya, GGUF bebas-overflow, pool seq_cst TSan"
+            },
+            "body": {
+              "en": "Extracted pure-inference libkatsya.a + include/katsya.h and separated katsya (151 KB) from katsya-agent (160 KB). Patched GGUF integer-overflow and truncated-tensor bounds checks, upgraded thread-pool wake/sleep to memory_order_seq_cst, removed -march=native default and inaccurate AVX2 banner, added non-blocking /health + opt-in CORS, MIT LICENSE, GitHub Actions CI, and hermetic synthetic GGUF tests passing ASan/UBSan/TSan.",
+              "id": "Memisahkan library inferensi murni libkatsya.a + include/katsya.h serta memecah katsya (151 KB) dari katsya-agent (160 KB). Menambal cek batas overflow & tensor terpotong GGUF, menaikkan protokol wake/sleep thread pool ke memory_order_seq_cst, menghapus default -march=native dan banner AVX2 palsu, menambah /health non-blocking + CORS opt-in, LICENSE MIT, CI GitHub Actions, serta tes GGUF sintetis hermetik yang lolos ASan/UBSan/TSan."
+            }
+          },
+          {
             "id": "katsya-madv-normal",
             "date": "2026-12-27",
             "tag": "finding",
@@ -1120,15 +1133,15 @@
         ],
         "telemetry": {
           "thinkpadLines": [
-            "> BINARY  : 189 KB C11 ELF (-lm -lpthread)",
+            "> ENGINE  : 151 KB ELF + libkatsya.a (MIT)",
             "> ARCHS   : LFM3, Qwen3, Qwen2.5, Llama",
-            "> LOAD    : 14.5 ms mmap (LFM3-1.7B Q4_K_M)",
+            "> SAFETY  : ASan + UBSan + TSan clean",
             "> PREFILL : +49.1% Q4_0 vs llama.cpp (4T)",
             "> EVAL    : 12/12 (100%) 3-model edge suite"
           ],
           "crtWaveform": {
-            "label": "KATSYA 189 KB C11",
-            "stat": "14.5ms LOAD | 12/12 PASS",
+            "label": "KATSYA 151 KB C11",
+            "stat": "LIBKATSYA | TSAN+ASAN OK",
             "shape": "square"
           }
         },
@@ -1221,7 +1234,7 @@
         "kind": "project",
         "shelfTier": 1,
         "station": "harness",
-        "date": "2026-12-30",
+        "date": "2026-12-31",
         "title": {
           "en": "pi-tek Edge Agent: Zero-RAM-Idle Offline PC Technician Harness",
           "id": "pi-tek Edge Agent: Harness Teknisi PC Offline 0 MB Idle RAM"
@@ -1298,10 +1311,10 @@
               "en": "Accounting Domain Harness (domains/pi-acc)",
               "id": "Harness Domain Akuntansi (domains/pi-acc)"
             },
-            "value": "86.67% (31.43 MiB LoRA)",
+            "value": "86.67% | 1.37 ms swap",
             "note": {
-              "en": "60-scenario Decimal sandbox (+28.34 pp vs Base, p=0.000221), 100% special tax/journal & advanced safety",
-              "id": "Sandbox Decimal 60 skenario (+28,34 pp vs Base, p=0,000221), 100% pajak/jurnal spesial & keamanan lanjutan"
+              "en": "60-case Decimal sandbox (+28.34 pp vs Base, p=0.000221); verified live on ThinkPad CPU (6/6 pass, 1,363.6 MiB peak RSS)",
+              "id": "Sandbox Decimal 60 kasus (+28,34 pp vs Base, p=0,000221); terverifikasi live di CPU ThinkPad (6/6 lulus, 1.363,6 MiB peak RSS)"
             }
           }
         ],
@@ -1502,15 +1515,15 @@
         "notes": [
           {
             "id": "pi-tek-edge-agent-note-piacc",
-            "date": "2026-12-30",
+            "date": "2026-12-31",
             "tag": "release",
             "title": {
-              "en": "Added domains/pi-acc Offline Accounting Harness & 31.43 MiB Single-LoRA Notebook",
-              "id": "Menambahkan Harness Akuntansi Offline domains/pi-acc & Notebook Single-LoRA 31,43 MiB"
+              "en": "domains/pi-acc Accounting Harness Verified Live on ThinkPad E430 (1.37 ms LoRA Hot-Swap)",
+              "id": "Harness Akuntansi domains/pi-acc Terverifikasi Live di ThinkPad E430 (Hot-Swap LoRA 1,37 ms)"
             },
             "body": {
-              "en": "Extended the zero-mental-math Layer-1 guardrail pattern into domains/pi-acc with 8 deterministic Python Decimal + openpyxl tools, closed-period lock (< 2026-12-01), append-only =SUM formula preservation, a 60-scenario verifier, and a Colab T4 notebook exporting a 31.43 MiB GGUF LoRA loadable via llama-server --lora on top of 1 shared LFM3-1.7B base model.",
-              "id": "Memperluas pola guardrail Layer-1 zero-mental-math ke domains/pi-acc berisi 8 tool Python Decimal + openpyxl deterministik, kunci tutup buku (< 2026-12-01), proteksi formula =SUM append-only, verifier 60 skenario, dan notebook Colab T4 yang mengekspor LoRA GGUF 31,43 MiB siap pasang lewat llama-server --lora di atas 1 model dasar LFM3-1.7B bersama."
+              "en": "Extended Layer-1 zero-mental-math guardrails into domains/pi-acc (8 Decimal tools, closed-period lock, =SUM protection, 60-case verifier) and verified the 31.43 MiB GGUF LoRA live on ThinkPad E430 CPU: 1.52s cold load, 1.37 ms POST /lora-adapters hot-swap, 1,363.6 MiB peak RSS, 6/6 (100%) live CPU pass vs 4/6 Base, and -24.5% faster wall-clock completion.",
+              "id": "Memperluas guardrail Layer-1 zero-mental-math ke domains/pi-acc (8 tool Decimal, kunci tutup buku, proteksi =SUM, verifier 60 kasus) dan memverifikasi LoRA GGUF 31,43 MiB langsung di CPU ThinkPad E430: cold load 1,52 detik, hot-swap POST /lora-adapters 1,37 ms, peak RSS 1.363,6 MiB, 6/6 (100%) lulus CPU live vs 4/6 Base, dan -24,5% lebih cepat secara wall-clock."
             }
           },
           {
@@ -1733,7 +1746,7 @@
         "kind": "paper",
         "shelfTier": 0,
         "station": "thinkpad",
-        "date": "2026-12-30",
+        "date": "2026-12-31",
         "title": {
           "en": "Edge LLM & Offline System Agent Benchmark on ThinkPad E430",
           "id": "Benchmark Edge LLM & Agen Sistem Offline pada ThinkPad E430"
@@ -1836,6 +1849,17 @@
             "note": {
               "en": "+28.34 pp vs Base 58.33% (McNemar +19/-2, p=0.000221); 100% on rare_special & adv_safety; 91.67% manual audit",
               "id": "+28,34 pp vs Base 58,33% (McNemar +19/-2, p=0,000221); 100% di rare_special & adv_safety; 91,67% audit manual"
+            }
+          },
+          {
+            "label": {
+              "en": "EXP-16B: Live CPU LoRA Hot-Swap & Accuracy",
+              "id": "EXP-16B: Hot-Swap & Akurasi LoRA CPU Live"
+            },
+            "value": "1.37 ms | 6/6 (100%)",
+            "note": {
+              "en": "ThinkPad E430 Q4_K_M + 31.43 MiB LoRA: 1,363.6 MiB peak RSS, 6/6 vs 4/6 Base, -24.5% faster wall-clock (485.7s vs 643.3s)",
+              "id": "ThinkPad E430 Q4_K_M + LoRA 31,43 MiB: 1.363,6 MiB peak RSS, 6/6 vs 4/6 Base, -24,5% lebih cepat wall-clock (485,7s vs 643,3s)"
             }
           }
         ],
@@ -2296,6 +2320,19 @@
         ],
         "notes": [
           {
+            "id": "edge-llm-thinkpad-benchmark-note-exp16b",
+            "date": "2026-12-31",
+            "tag": "experiment",
+            "title": {
+              "en": "EXP-16B: Live CPU Verification on ThinkPad E430 (1.37 ms Hot-Swap, 6/6 Pass)",
+              "id": "EXP-16B: Verifikasi CPU Live di ThinkPad E430 (Hot-Swap 1,37 ms, 6/6 Lulus)"
+            },
+            "body": {
+              "en": "Deployed the 31.43 MiB ledger-agent-v3-lora-f16.gguf directly onto LFM3-1.7B-Q4_K_M on ThinkPad E430 (i5-2520M CPU-only, llama-server b12606). Cold load took 1.52s at 1,211 MiB RSS (1,363.6 MiB peak), POST /lora-adapters hot-swapped in 1.37 ms ON / 1.34 ms OFF, and live 8-tool accounting accuracy rose from 4/6 (66.67%) Base to 6/6 (100.0%) while finishing 24.5% faster in wall-clock time (485.7s vs 643.3s) despite raw f16 LoRA compute overhead.",
+              "id": "Menjalankan langsung ledger-agent-v3-lora-f16.gguf 31,43 MiB di atas LFM3-1.7B-Q4_K_M pada ThinkPad E430 (i5-2520M khusus CPU, llama-server b12606). Cold load 1,52 detik pada 1.211 MiB RSS (1.363,6 MiB puncak), hot-swap POST /lora-adapters 1,37 ms ON / 1,34 ms OFF, dan akurasi akuntansi 8-tool live naik dari 4/6 (66,67%) Base ke 6/6 (100,0%) sekaligus selesai 24,5% lebih cepat secara wall-clock (485,7s vs 643,3s) meski ada overhead komputasi f16 LoRA."
+            }
+          },
+          {
             "id": "edge-llm-thinkpad-benchmark-note-exp16",
             "date": "2026-12-30",
             "tag": "experiment",
@@ -2379,7 +2416,7 @@
             "> TARGET  : i5-2520M AVX1 / 5.63 GiB DDR3",
             "> OS AGNT : 90.0% acc (+42.5pp synergy)",
             "> ACC 60  : 58.3% -> 86.7% (31.4 MiB LoRA)",
-            "> SAFETY  : 100% L1 OS + 100% AdvSafe ACC"
+            "> CPU LIVE: 1.37ms swap | 6/6 | 1364 MiB"
           ],
           "crtWaveform": {
             "label": "AVX1 ROOFLINE 2.55x",
