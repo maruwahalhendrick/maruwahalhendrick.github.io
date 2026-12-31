@@ -1,6 +1,6 @@
 {
   "protocol": "maruwahal-atelier/v1",
-  "syncedAt": "2026-12-31T09:16:42.069Z",
+  "syncedAt": "2026-12-31T11:03:44.784Z",
   "username": "maruwahalhendrick",
   "source": "github-api",
   "entries": [
@@ -1084,6 +1084,19 @@
         ],
         "notes": [
           {
+            "id": "edge-llm-thinkpad-benchmark-note-exp16d",
+            "date": "2026-12-31",
+            "tag": "experiment",
+            "title": {
+              "en": "EXP-16D: katsya 4.5.1 (184 KB C11) Closes Multi-Turn Gap (6x-14.3x Speedup, 0.96 ms LoRA Swap)",
+              "id": "EXP-16D: katsya 4.5.1 (184 KB C11) Tutup Jarak Multi-Turn (6x-14,3x Lebih Cepat, Swap LoRA 0,96 ms)"
+            },
+            "body": {
+              "en": "Re-benchmarked the exact 6-case 8-tool accounting suite on katsya 4.5.1 (commit 430f9ff: LCP rollback, LFM3 checkpoints, XML tool replay, parallel LoRA). Multi-turn latency dropped 6.1x-14.3x (B2 turn-2 194.4s -> 32.0s, G1 turn-1 145.6s -> 10.2s), hot-swap hit sub-millisecond 0.96 ms ON / 0.78 ms OFF, cold startup hit 157.2 ms (9.7x faster than llama-server), peak 4K-ctx live RSS dropped to 1,166.8 MiB (-196.8 MiB vs llama-server), bench LoRA reached 12.67 pp / 6.59 tg tok/s, and all 4 steady-state cases (H1/H2/H5/I1) passed in 63.8-69.1s (5/6 strict; G1 self-recovered cleanly on step 1-2 before hitting the 3-step loop cap).",
+              "id": "Menguji ulang 6 kasus akuntansi 8-tool identik pada katsya 4.5.1 (commit 430f9ff: LCP rollback, checkpoint LFM3, XML tool replay, parallel LoRA). Latensi multi-turn anjlok 6,1x-14,3x (B2 turn-2 194,4s -> 32,0s, G1 turn-1 145,6s -> 10,2s), hot-swap tembus sub-milidetik 0,96 ms ON / 0,78 ms OFF, cold startup 157,2 ms (9,7x lebih cepat dari llama-server), peak RSS live 4K-ctx turun ke 1.166,8 MiB (-196,8 MiB vs llama-server), bench LoRA mencapai 12,67 pp / 6,59 tg tok/s, dan seluruh 4 kasus steady-state (H1/H2/H5/I1) lulus dalam 63,8-69,1s (5/6 strict; G1 berhasil self-recovery di step 1-2 sebelum terpotong batas loop 3 step)."
+            }
+          },
+          {
             "id": "edge-llm-thinkpad-benchmark-note-exp16c",
             "date": "2026-12-31",
             "tag": "experiment",
@@ -2014,18 +2027,18 @@
         "station": "harness",
         "date": "2026-12-31",
         "title": {
-          "en": "katsya: 171 KB Embeddable Pure-C11 Tiny-LLM Runtime with Hot-Swap LoRA",
-          "id": "katsya: Runtime Tiny-LLM Pure-C11 Embeddable 171 KB dengan LoRA Hot-Swap"
+          "en": "katsya: 184 KB Embeddable Pure-C11 Tiny-LLM Runtime with Hot-Swap LoRA & LCP Checkpoints",
+          "id": "katsya: Runtime Tiny-LLM Pure-C11 Embeddable 184 KB dengan LoRA Hot-Swap & Checkpoint LCP"
         },
         "subtitle": {
-          "en": "Zero-dependency 4-architecture libkatsya.a + katsya CLI/SSE server with runtime GGUF LoRA and companion katsya-agent",
-          "id": "libkatsya.a + CLI/server SSE katsya 4-arsitektur tanpa dependensi dengan GGUF LoRA runtime serta pendamping katsya-agent"
+          "en": "Zero-dependency 4-architecture libkatsya.a + katsya CLI/SSE server with runtime GGUF LoRA, multi-turn prefix checkpoints, and companion katsya-agent",
+          "id": "libkatsya.a + CLI/server SSE katsya 4-arsitektur tanpa dependensi dengan GGUF LoRA runtime, checkpoint prefix multi-turn, serta pendamping katsya-agent"
         },
         "summary": {
-          "en": "Embeddable C11 multi-architecture GGUF inference library (libkatsya.a, opaque ABI v1) and 171 KB engine binary (LFM3, Qwen3, Qwen2.5, Llama-3.2/SmolLM2) supporting standard llama.cpp GGUF LoRA hot-swap (F32/F16/BF16) without reloading the base model. Beats llama.cpp b12606 by +35.0% to +49.1% on Q4_0 prefill on non-AVX2 Sandy Bridge while transparently trailing on Q4_K_M decode (-3.0%) and Qwen3 Q4_K_M prefill (-9.1%); verified with ASan, UBSan, TSan, and 12/12 real-world edge ops evaluations.",
-          "id": "Library inferensi GGUF multi-arsitektur C11 embeddable (libkatsya.a, opaque ABI v1) dan binary engine 171 KB (LFM3, Qwen3, Qwen2.5, Llama-3.2/SmolLM2) dengan dukungan GGUF LoRA hot-swap standar llama.cpp (F32/F16/BF16) tanpa memuat ulang model dasar. Mengungguli llama.cpp b12606 sebesar +35,0% hingga +49,1% pada prefill Q4_0 di Sandy Bridge non-AVX2 sambil mencatat secara transparan kekalahan pada decode Q4_K_M (-3,0%) dan prefill Qwen3 Q4_K_M (-9,1%); terverifikasi ASan, UBSan, TSan, serta 12/12 evaluasi ops edge dunia nyata."
+          "en": "Embeddable C11 multi-architecture GGUF inference library (libkatsya.a, opaque ABI v1) and 184 KB engine binary (LFM3, Qwen3, Qwen2.5, Llama-3.2/SmolLM2) supporting standard llama.cpp GGUF LoRA hot-swap (F32/F16/BF16, thread-pool parallelized) plus O(1) LCP rollback and lightweight 3.1 MB LFM3 ShortConv/SWA checkpoints for 22.9x-30.5x faster warm 8-tool multi-turn prefill. Beats llama.cpp b12606 by +35.0% to +49.1% on Q4_0 prefill on non-AVX2 Sandy Bridge while transparently trailing on Q4_K_M decode (-3.0%) and Qwen3 Q4_K_M prefill (-9.1%); verified with ASan, UBSan, TSan, and 12/12 real-world edge ops evaluations.",
+          "id": "Library inferensi GGUF multi-arsitektur C11 embeddable (libkatsya.a, opaque ABI v1) dan binary engine 184 KB (LFM3, Qwen3, Qwen2.5, Llama-3.2/SmolLM2) dengan dukungan GGUF LoRA hot-swap standar llama.cpp (F32/F16/BF16, terparalelisasi thread-pool) serta rollback LCP O(1) dan checkpoint ringan ShortConv/SWA LFM3 3,1 MB untuk prefill multi-turn 8-tool 22,9x-30,5x lebih cepat. Mengungguli llama.cpp b12606 sebesar +35,0% hingga +49,1% pada prefill Q4_0 di Sandy Bridge non-AVX2 sambil mencatat secara transparan kekalahan pada decode Q4_K_M (-3,0%) dan prefill Qwen3 Q4_K_M (-9,1%); terverifikasi ASan, UBSan, TSan, serta 12/12 evaluasi ops edge dunia nyata."
         },
-        "headlineStat": "171 KB C11 engine + GGUF LoRA | TSan+ASan clean",
+        "headlineStat": "184 KB C11 engine + LoRA + LCP cache | TSan+ASan clean",
         "hardwareTarget": "ThinkPad E430 (i5-2520M Sandy Bridge, non-AVX2/FMA/F16C, 5.6 GiB RAM)",
         "installCmd": "make all test",
         "tags": [
@@ -2044,10 +2057,10 @@
               "en": "Engine binary footprint",
               "id": "Ukuran binary engine"
             },
-            "value": "171 KB",
+            "value": "184 KB",
             "note": {
-              "en": "v4.5 pure engine w/ GGUF LoRA (-lm -lpthread); v4.4 base 151 KB",
-              "id": "ELF engine murni v4.5 + GGUF LoRA (-lm -lpthread); v4.4 151 KB"
+              "en": "v4.5.1 pure engine w/ GGUF LoRA + LCP checkpoints (-lm -lpthread); v4.4 151 KB",
+              "id": "ELF engine murni v4.5.1 + GGUF LoRA + checkpoint LCP (-lm -lpthread); v4.4 151 KB"
             }
           },
           {
@@ -2465,6 +2478,19 @@
         ],
         "notes": [
           {
+            "id": "katsya-v451-lcp-checkpoints",
+            "date": "2026-12-31",
+            "tag": "release",
+            "title": {
+              "en": "v4.5.1 multi-turn LCP rollback, LFM3 system+tools checkpoints, and parallel LoRA prefill",
+              "id": "v4.5.1 rollback LCP multi-turn, checkpoint system+tools LFM3, dan prefill LoRA paralel"
+            },
+            "body": {
+              "en": "Eliminated the 6-7x multi-turn 8-tool server bottleneck via three fixes: (1) exact Turn-2 tool-call replay cache plus native LFM3 XML <function=...> re-serialization, (2) O(1) LCP rollback for dense GQA plus lightweight 3.1 MB LFM3 ShortConv/SWA multi-slot checkpoints (0.00e+00 parity vs cold prefill), and (3) thread-pool parallelized lfm3_lora_apply_pool. Live 8-tool LFM3-1.7B serve tests cut prefill from 95.38s cold (874 tok) to 4.16s on Turn-2 tool response (cached=895/926, 22.9x) and 3.13-3.39s across new questions (cached=852/881, 28.1x-30.5x; 4.02-5.42s wall).",
+              "id": "Menghilangkan bottleneck 6-7x pada server multi-turn 8-tool melalui tiga perbaikan: (1) cache replay eksak Turn-2 plus re-serialisasi XML native LFM3 <function=...>, (2) rollback LCP O(1) untuk GQA padat serta checkpoint multi-slot ringan ShortConv/SWA LFM3 3,1 MB (paritas 0,00e+00 terhadap prefill dingin), dan (3) paralelisasi thread-pool lfm3_lora_apply_pool. Uji live serve LFM3-1.7B 8-tool memangkas prefill dari 95,38 detik dingin (874 tok) menjadi 4,16 detik pada respons tool Turn-2 (cached=895/926, 22,9x) dan 3,13-3,39 detik lintas pertanyaan baru (cached=852/881, 28,1x-30,5x; wall 4,02-5,42 detik)."
+            }
+          },
+          {
             "id": "katsya-v45-lora",
             "date": "2026-12-31",
             "tag": "release",
@@ -2532,15 +2558,15 @@
         ],
         "telemetry": {
           "thinkpadLines": [
-            "> ENGINE  : 171 KB ELF + libkatsya.a (MIT)",
+            "> ENGINE  : 184 KB ELF + libkatsya.a (MIT)",
             "> ARCHS   : LFM3, Qwen3, Qwen2.5, Llama",
-            "> LORA    : Runtime GGUF hot-swap F32/F16/BF16",
-            "> SAFETY  : ASan + UBSan + TSan clean",
-            "> EVAL    : 12/12 (100%) 3-model edge suite"
+            "> LORA    : Parallel GGUF hot-swap F32/F16/BF16",
+            "> CACHE   : LCP + 3.1MB LFM3 sys+tools ckpts",
+            "> SAFETY  : ASan + UBSan + TSan clean"
           ],
           "crtWaveform": {
-            "label": "KATSYA 171 KB LORA",
-            "stat": "HOT-SWAP GGUF | TSAN OK",
+            "label": "KATSYA 184 KB v4.5.1",
+            "stat": "LCP CKPT | LORA | TSAN",
             "shape": "square"
           }
         },

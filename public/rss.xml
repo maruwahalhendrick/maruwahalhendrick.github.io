@@ -4,16 +4,16 @@
     <title>Maruwahal Hendrick — Open R&amp;D</title>
     <link>https://maruwahalhendrick.github.io</link>
     <description>Independent Open R&amp;D: edge AI, offline language models, pure-C11 inference, and deterministic systems on legacy hardware.</description>
-    <lastBuildDate>Thu, 31 Dec 2026 09:16:42 GMT</lastBuildDate>
+    <lastBuildDate>Thu, 31 Dec 2026 11:03:44 GMT</lastBuildDate>
     <managingEditor>Maruwahal Hendrick</managingEditor>
     <webMaster>Maruwahal Hendrick</webMaster>
     <atom:link href="https://maruwahalhendrick.github.io/rss.xml" rel="self" type="application/rss+xml" />
   <item>
-    <title>katsya: 171 KB Embeddable Pure-C11 Tiny-LLM Runtime with Hot-Swap LoRA</title>
+    <title>katsya: 184 KB Embeddable Pure-C11 Tiny-LLM Runtime with Hot-Swap LoRA &amp; LCP Checkpoints</title>
     <link>https://maruwahalhendrick.github.io/#/work/katsya</link>
     <guid isPermaLink="false">work:katsya</guid>
     <pubDate>Thu, 31 Dec 2026 00:00:00 GMT</pubDate>
-    <description>171 KB C11 engine + GGUF LoRA | TSan+ASan clean — Embeddable C11 multi-architecture GGUF inference library (libkatsya.a, opaque ABI v1) and 171 KB engine binary (LFM3, Qwen3, Qwen2.5, Llama-3.2/SmolLM2) supporting standard llama.cpp GGUF LoRA hot-swap (F32/F16/BF16) without reloading the base model. Beats llama.cpp b12606 by +35.0% to +49.1% on Q4_0 prefill on non-AVX2 Sandy Bridge while transparently trailing on Q4_K_M decode (-3.0%) and Qwen3 Q4_K_M prefill (-9.1%); verified with ASan, UBSan, TSan, and 12/12 real-world edge ops evaluations.</description>
+    <description>184 KB C11 engine + LoRA + LCP cache | TSan+ASan clean — Embeddable C11 multi-architecture GGUF inference library (libkatsya.a, opaque ABI v1) and 184 KB engine binary (LFM3, Qwen3, Qwen2.5, Llama-3.2/SmolLM2) supporting standard llama.cpp GGUF LoRA hot-swap (F32/F16/BF16, thread-pool parallelized) plus O(1) LCP rollback and lightweight 3.1 MB LFM3 ShortConv/SWA checkpoints for 22.9x-30.5x faster warm 8-tool multi-turn prefill. Beats llama.cpp b12606 by +35.0% to +49.1% on Q4_0 prefill on non-AVX2 Sandy Bridge while transparently trailing on Q4_K_M decode (-3.0%) and Qwen3 Q4_K_M prefill (-9.1%); verified with ASan, UBSan, TSan, and 12/12 real-world edge ops evaluations.</description>
     <category>c11</category><category>inference-engine</category><category>gguf</category><category>edge-ai</category><category>agentic-harness</category><category>sandy-bridge</category><category>lfm3</category><category>qwen3</category>
   </item>
   <item>
@@ -57,6 +57,14 @@
     <category>lab-notes</category>
   </item>
   <item>
+    <title>EXP-16D: katsya 4.5.1 (184 KB C11) Closes Multi-Turn Gap (6x-14.3x Speedup, 0.96 ms LoRA Swap)</title>
+    <link>https://maruwahalhendrick.github.io/#/work/edge-llm-thinkpad-benchmark</link>
+    <guid isPermaLink="false">note:edge-llm-thinkpad-benchmark-note-exp16d</guid>
+    <pubDate>Thu, 31 Dec 2026 00:00:00 GMT</pubDate>
+    <description>Re-benchmarked the exact 6-case 8-tool accounting suite on katsya 4.5.1 (commit 430f9ff: LCP rollback, LFM3 checkpoints, XML tool replay, parallel LoRA). Multi-turn latency dropped 6.1x-14.3x (B2 turn-2 194.4s -&gt; 32.0s, G1 turn-1 145.6s -&gt; 10.2s), hot-swap hit sub-millisecond 0.96 ms ON / 0.78 ms OFF, cold startup hit 157.2 ms (9.7x faster than llama-server), peak 4K-ctx live RSS dropped to 1,166.8 MiB (-196.8 MiB vs llama-server), bench LoRA reached 12.67 pp / 6.59 tg tok/s, and all 4 steady-state cases (H1/H2/H5/I1) passed in 63.8-69.1s (5/6 strict; G1 self-recovered cleanly on step 1-2 before hitting the 3-step loop cap).</description>
+    <category>lab-notes</category>
+  </item>
+  <item>
     <title>EXP-16C: katsya 4.5.0 (171 KB C11) vs. llama-server on 31.43 MiB LoRA</title>
     <link>https://maruwahalhendrick.github.io/#/work/edge-llm-thinkpad-benchmark</link>
     <guid isPermaLink="false">note:edge-llm-thinkpad-benchmark-note-exp16c</guid>
@@ -70,6 +78,14 @@
     <guid isPermaLink="false">note:edge-llm-thinkpad-benchmark-note-exp16b</guid>
     <pubDate>Thu, 31 Dec 2026 00:00:00 GMT</pubDate>
     <description>Deployed the 31.43 MiB ledger-agent-v3-lora-f16.gguf directly onto LFM3-1.7B-Q4_K_M on ThinkPad E430 (i5-2520M CPU-only, llama-server b12606). Cold load took 1.52s at 1,211 MiB RSS (1,363.6 MiB peak), POST /lora-adapters hot-swapped in 1.37 ms ON / 1.34 ms OFF, and live 8-tool accounting accuracy rose from 4/6 (66.67%) Base to 6/6 (100.0%) while finishing 24.5% faster in wall-clock time (485.7s vs 643.3s) despite raw f16 LoRA compute overhead.</description>
+    <category>lab-notes</category>
+  </item>
+  <item>
+    <title>v4.5.1 multi-turn LCP rollback, LFM3 system+tools checkpoints, and parallel LoRA prefill</title>
+    <link>https://maruwahalhendrick.github.io/#/work/katsya</link>
+    <guid isPermaLink="false">note:katsya-v451-lcp-checkpoints</guid>
+    <pubDate>Thu, 31 Dec 2026 00:00:00 GMT</pubDate>
+    <description>Eliminated the 6-7x multi-turn 8-tool server bottleneck via three fixes: (1) exact Turn-2 tool-call replay cache plus native LFM3 XML &lt;function=...&gt; re-serialization, (2) O(1) LCP rollback for dense GQA plus lightweight 3.1 MB LFM3 ShortConv/SWA multi-slot checkpoints (0.00e+00 parity vs cold prefill), and (3) thread-pool parallelized lfm3_lora_apply_pool. Live 8-tool LFM3-1.7B serve tests cut prefill from 95.38s cold (874 tok) to 4.16s on Turn-2 tool response (cached=895/926, 22.9x) and 3.13-3.39s across new questions (cached=852/881, 28.1x-30.5x; 4.02-5.42s wall).</description>
     <category>lab-notes</category>
   </item>
   <item>
