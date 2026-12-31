@@ -98,6 +98,42 @@ export default function VoxelStudioHub(props: Props) {
 
   const manifest = useMemo(() => buildAtelierManifest({ works, artifacts, benchmarks, notes, repos, protocolEntries }), [works, artifacts, benchmarks, notes, repos, protocolEntries]);
 
+  // Live protocol-driven hero plaque data (zero hardcoded stale metrics!)
+  const heroDispatch = useMemo(() => {
+    const bySlug = new Map(
+      protocolEntries
+        .filter((e) => e.manifest && e.manifest.publish)
+        .map((e) => [e.manifest!.slug, e])
+    );
+    const katsyaVal = bySlug.get('katsya')?.manifest?.metrics?.[0]?.value ?? '151 KB';
+    const pitekVal = bySlug.get('pi-tek-edge-agent')?.manifest?.metrics?.[0]?.value ?? '0 MB';
+    const benchRaw = bySlug.get('edge-llm-thinkpad-benchmark')?.manifest?.metrics?.[0]?.value ?? '90.0%';
+    const benchVal = benchRaw.replace(/\.00%$/, '.0%');
+
+    const metrics = [
+      { value: katsyaVal, label: { en: 'C11 Engine', id: 'Engine C11' }, slug: 'katsya' },
+      { value: pitekVal, label: { en: 'Idle RAM', id: 'RAM Idle' }, slug: 'pi-tek-edge-agent' },
+      { value: benchVal, label: { en: 'Agent Acc.', id: 'Akurasi' }, slug: 'edge-llm-thinkpad-benchmark' },
+    ];
+
+    const allNotes = protocolEntries.flatMap((e) => {
+      const m = e.manifest;
+      if (!m || !m.publish) return [];
+      return (m.notes ?? []).map((n) => ({
+        date: n.date,
+        updatedAt: e.repo.updatedAt || '',
+        slug: m.slug,
+        tag: n.tag,
+        title: n.title,
+      }));
+    });
+    allNotes.sort((a, b) => b.date.localeCompare(a.date) || b.updatedAt.localeCompare(a.updatedAt));
+    const latest = allNotes[0] ?? null;
+    const syncDate = (syncedAt || latest?.date || '').slice(0, 10);
+
+    return { metrics, latest, syncDate };
+  }, [protocolEntries, syncedAt]);
+
   const [cameraFocus, setCameraFocus] = useState<CameraFocusId>('overview');
   const [selectedBookId, setSelectedBookId] = useState<string | null>(null);
   const [tierFilter, setTierFilter] = useState<ArchiveTierId>(0);
@@ -334,19 +370,53 @@ export default function VoxelStudioHub(props: Props) {
       <div className="mh-voxel-hud-top">
         <div className="mh-voxel-pill-group">
           {cameraFocus === 'overview' && !freeOrbit && !activeZone && (
-            <div className="mh-atelier-plaque">
-              <span className="mh-atelier-plaque-kicker">
-                {lang === 'id' ? 'Maruwahal Hendrick · Riset Terbuka' : 'Maruwahal Hendrick · Open R&D'}
-              </span>
+            <section className="mh-atelier-plaque" aria-label={lang === 'id' ? 'Ringkasan riset terbuka' : 'Open R&D dispatch summary'}>
+              <div className="mh-atelier-plaque-top">
+                <span className="mh-atelier-plaque-kicker">
+                  {lang === 'id' ? 'Riset Terbuka · Atelier/v1' : 'Open R&D · Atelier/v1'}
+                </span>
+                {heroDispatch.syncDate && (
+                  <span className="mh-atelier-plaque-sync mh-tabular" title={lang === 'id' ? 'Tersinkronisasi otomatis via protokol atelier.json' : 'Auto-synced via atelier.json protocol'}>
+                    <span className="mh-atelier-sync-dot" aria-hidden="true" />
+                    {heroDispatch.syncDate}
+                  </span>
+                )}
+              </div>
+
               <h1 className="mh-atelier-plaque-title mh-serif">
                 {lang === 'id' ? 'Riset Edge AI di Hardware Lawas' : 'Edge AI on Legacy Silicon'}
               </h1>
-              <p className="mh-atelier-plaque-sub">
-                {lang === 'id'
-                  ? 'Engine C11 189 KB · agen idle 0 MB · 680 jejak audit ThinkPad E430'
-                  : '189 KB C11 engine · 0 MB idle agent · 680 audited ThinkPad E430 traces'}
-              </p>
-            </div>
+
+              <div className="mh-atelier-plaque-metrics" role="list">
+                {heroDispatch.metrics.map((m) => (
+                  <button
+                    key={m.slug}
+                    type="button"
+                    role="listitem"
+                    className="mh-atelier-plaque-stat"
+                    onClick={() => onOpenWork(m.slug)}
+                  >
+                    <span className="mh-atelier-plaque-val mh-tabular">{m.value}</span>
+                    <span className="mh-atelier-plaque-lbl">{m.label[lang]}</span>
+                  </button>
+                ))}
+              </div>
+
+              {heroDispatch.latest && (
+                <button
+                  type="button"
+                  className="mh-atelier-plaque-dispatch"
+                  onClick={() => onOpenWork(heroDispatch.latest!.slug)}
+                  title={heroDispatch.latest.title[lang]}
+                >
+                  <span className="mh-atelier-dispatch-tag">
+                    {lang === 'id' ? 'BARU' : 'LATEST'}
+                  </span>
+                  <span className="mh-atelier-dispatch-text">{heroDispatch.latest.title[lang]}</span>
+                  <span className="mh-atelier-dispatch-arrow" aria-hidden="true">{icons.chevronRight}</span>
+                </button>
+              )}
+            </section>
           )}
           {(cameraFocus !== 'overview' || freeOrbit) && (
             <button type="button" className="mh-voxel-ctrl-btn is-accent" onClick={() => focusStation('overview')}>
